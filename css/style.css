@@ -370,3 +370,23 @@ body.modal-open #app { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Express: chat with the AI coach ---------- */
+.express-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.seg.light { border-color: var(--line-strong); }
+.seg.light .seg-btn { color: var(--ink); }
+.seg.light .seg-btn.on { background: var(--ink); color: #fff; }
+.timer { font: 600 15px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); }
+.chat { display: flex; flex-direction: column; gap: 10px; margin: 18px 0; }
+.msg { max-width: 86%; border-radius: 16px; padding: 10px 14px; }
+.msg p { margin: 2px 0 0; white-space: pre-wrap; font: 16px/1.55 var(--serif); }
+.msg-who { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .65; }
+.msg.me { align-self: flex-end; background: var(--ink); color: #fff; border-bottom-right-radius: 6px; }
+.msg.coach { align-self: flex-start; background: var(--soft); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+.msg.pending p { color: var(--muted); font-style: italic; animation: breathe 1.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .4; } }
+.chat-input { font: 17px/1.55 var(--serif); min-height: 120px; }
+.chat-status { margin: 4px 0 0; font-size: 14px; font-weight: 600; }
+.chat-status:empty { display: none; }
+.btn:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 560px) { .msg { max-width: 94%; } }

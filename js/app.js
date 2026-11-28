@@ -77,6 +77,7 @@
         title: lang.langName + " words: " + lang.day.words.map(function (w) { return w.word; }).join(", ")
       };
     }
+    e.items.express = { id: "express", title: "Express: your thoughts on today's edition", type: "practice", topic: "language" };
     e.list = Object.keys(e.items).map(function (key) { return e.items[key]; });
     return e;
   }
@@ -496,7 +497,7 @@
           onkeydown: function (e) { if (e.key === "Enter") { e.stopPropagation(); openExpress(); } }
         }, [
           el("span", { class: "chip", text: "Short · 2 min" }), el("span", { class: "chip", text: "Deep · 5 min" }),
-          el("span", { class: "soon", text: "Coming soon" })
+          el("span", { class: "soon", html: (Store.chat(TODAY, "express").length ? "Continue" : "Talk to your coach") + " " + ICON.arrow })
         ])
       ])
     ], function () { openPractice(ed); });
@@ -515,7 +516,7 @@
         ]);
       })));
       body.appendChild(el("div", { class: "express-tile wide", onclick: openExpress }, [
-        el("strong", { text: "Step 2 · Express" }), el("span", { class: "soon", text: "Coming soon" })
+        el("strong", { text: "Step 2 · Express" }), el("span", { class: "soon", html: "Talk to your coach " + ICON.arrow })
       ]));
       body.appendChild(notesArea(TODAY, "practice", "Daily Practice"));
     }, { label: "Daily Practice" });
@@ -534,14 +535,130 @@
     }, { label: r.title });
   }
   function openExpress() {
-    Modal.open(function (body) {
-      body.appendChild(popHeader("Daily Practice · Step 2", "Express", "Put what you explored into your own words."));
-      body.appendChild(el("div", { class: "modes" }, [
-        el("div", { class: "mode" }, [el("strong", { text: "Short mode · 2 min" }), el("p", { text: "One clear thought about today's edition, spoken or written." }), el("span", { class: "soon", text: "Coming soon" })]),
-        el("div", { class: "mode" }, [el("strong", { text: "Deep mode · 5 min" }), el("p", { text: "A longer answer with feedback on your speaking and writing." }), el("span", { class: "soon", text: "Coming soon" })])
+    var ed = editionFor(TODAY);
+    var server = (window.APP_CONFIG && window.APP_CONFIG.feedbackServer || "").replace(/\/+$/, "");
+    Modal.open(function (body, m) {
+      var mode = Store.settings().expressMode === "deep" ? "deep" : "short";
+      body.appendChild(popHeader("Daily Practice · Step 2", "Express", "Write what you think. Your AI coach answers with feedback on your ideas and your English."));
+
+      // Mode switch: Short (2 min) / Deep (5 min)
+      function modeBtn(value, text) {
+        return el("button", {
+          type: "button", class: "seg-btn" + (mode === value ? " on" : ""), text: text, "aria-pressed": mode === value ? "true" : "false",
+          onclick: function () { Store.setSetting("expressMode", value); openExpress(); }
+        });
+      }
+      body.appendChild(el("div", { class: "express-top" }, [
+        el("div", { class: "seg light", role: "group", "aria-label": "Mode" }, [modeBtn("short", "Short · 2 min"), modeBtn("deep", "Deep · 5 min")]),
+        el("span", { class: "timer", id: "express-timer", text: mode === "deep" ? "5:00" : "2:00" })
       ]));
-      body.appendChild(el("p", { class: "placeholder", text: "Until then, use the notes below to write what you think." }));
+      var question = (C.express && C.express[mode]) || "";
+      body.appendChild(el("div", { class: "think" }, [el("strong", { text: "Today's question" }), el("p", { text: question })]));
+      body.appendChild(el("p", { class: "meta-line", text: "Today's edition: " + ed.recs.map(function (r) { return r.title; }).join(" · ") }));
+
+      // Conversation
+      var thread = el("div", { class: "chat", "aria-live": "polite" });
+      body.appendChild(thread);
+      function bubble(role, text, extra) {
+        return el("div", { class: "msg " + (role === "user" ? "me" : "coach") + (extra ? " " + extra : "") }, [
+          el("span", { class: "msg-who", text: role === "user" ? "You" : "Coach" }),
+          el("p", { text: text })
+        ]);
+      }
+      function renderThread() {
+        thread.innerHTML = "";
+        Store.chat(TODAY, "express").forEach(function (msg) { thread.appendChild(bubble(msg.role, msg.text)); });
+      }
+      renderThread();
+
+      // Writing box (the draft saves by itself)
+      var box = el("textarea", { class: "ex-input chat-input", rows: 5, placeholder: "Start writing… (your draft saves by itself)", "aria-label": "Your answer" });
+      box.value = Store.answer(TODAY, "express:draft");
+      var sendBtn = el("button", { type: "button", class: "btn", text: "Send for feedback" });
+      var status = el("p", { class: "chat-status", "aria-live": "polite" });
+
+      // Gentle timer: starts when you begin writing. It never stops you.
+      var seconds = mode === "deep" ? 300 : 120, timerId = null;
+      function tick() {
+        seconds = Math.max(0, seconds - 1);
+        var t = document.getElementById("express-timer");
+        if (t) t.textContent = seconds ? Math.floor(seconds / 60) + ":" + ("0" + seconds % 60).slice(-2) : "Time's up. Finish your thought.";
+        if (!seconds) { clearInterval(timerId); timerId = null; }
+      }
+      m.onClose(function () { if (timerId) clearInterval(timerId); });
+
+      box.addEventListener("input", function () {
+        autosize(box);
+        Store.setAnswer(TODAY, "express:draft", box.value);
+        if (!timerId && seconds > 0) timerId = setInterval(tick, 1000);
+      });
+      box.addEventListener("keydown", function (e) { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
+
+      var busy = false;
+      function send() {
+        var text = box.value.trim();
+        if (!text || busy) return;
+        if (!server) { status.textContent = "The AI coach is not connected yet. Your text is saved."; return; }
+        busy = true; sendBtn.disabled = true; status.textContent = "";
+        Store.addChatMessage(TODAY, "express", "user", text);
+        box.value = ""; Store.setAnswer(TODAY, "express:draft", ""); autosize(box);
+        renderThread();
+        var thinking = bubble("assistant", "Reading what you wrote…", "pending");
+        thread.appendChild(thinking);
+        thinking.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        var failed = false;
+        var history = Store.chat(TODAY, "express").map(function (msg) { return { role: msg.role, content: msg.text }; });
+        fetch(server, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: mode, question: question,
+            edition: ed.recs.map(function (r) { return { type: r.type, title: r.title, summary: r.summary }; }),
+            messages: history
+          })
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, data: data }; });
+        }).then(function (r) {
+          if (r.ok && r.data.reply) {
+            Store.addChatMessage(TODAY, "express", "assistant", r.data.reply);
+          } else {
+            failed = true;
+            status.textContent = (r.data && r.data.error) || "The coach could not answer. Please try again.";
+          }
+        }).catch(function () {
+          failed = true;
+          status.textContent = "No connection to the coach. Check your internet and try again.";
+        }).then(function () {
+          // If sending failed, give the text back so nothing is lost.
+          if (failed) {
+            var d = Store.dayData(TODAY);
+            var lastMsg = d.chats.express.pop();
+            if (!d.chats.express.length) Store.clearChat(TODAY, "express");
+            box.value = lastMsg.text;
+            Store.setAnswer(TODAY, "express:draft", box.value);
+            autosize(box);
+          }
+          busy = false; sendBtn.disabled = false;
+          renderThread();
+          var last = thread.lastElementChild;
+          if (last) last.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
+      sendBtn.addEventListener("click", send);
+
+      body.appendChild(el("div", { class: "chat-compose" }, [
+        box,
+        el("div", { class: "actions" }, [
+          sendBtn,
+          el("span", { class: "muted", text: Store.chat(TODAY, "express").length ? "Reply to your coach, or ask a question." : "Ctrl + Enter also sends." })
+        ]),
+        status
+      ]));
+      if (!server) body.appendChild(el("p", { class: "placeholder", text: "The AI coach is not connected yet. You can already write; everything is saved." }));
+      body.appendChild(el("div", { class: "actions" }, doneButton(TODAY, ed.items.express, "Done")));
       body.appendChild(notesArea(TODAY, "express", "Express"));
+      requestAnimationFrame(function () { autosize(box); });
     }, { label: "Express" });
   }
 
@@ -779,13 +896,23 @@
           }))
         : el("p", { class: "muted", text: "No stars this day." }));
 
-      var answerKeys = Object.keys(d.answers || {});
+      var answerKeys = Object.keys(d.answers || {}).filter(function (key) { return key.indexOf("lang:") === 0; });
       if (answerKeys.length) {
         body.appendChild(el("h3", { class: "sec-title", text: "Language answers" }));
         body.appendChild(el("ul", { class: "plain-list" }, answerKeys.map(function (key) {
           var i = +key.split(":")[1];
           var x = ed.lang.available && ed.lang.day.exercises[i];
           return el("li", {}, [x ? el("span", { class: "muted", text: x.prompt }) : null, el("div", { text: "→ " + d.answers[key] })]);
+        })));
+      }
+
+      var chat = (d.chats && d.chats.express) || [];
+      if (chat.length) {
+        body.appendChild(el("h3", { class: "sec-title", text: "Express · conversation with your coach" }));
+        body.appendChild(el("div", { class: "chat" }, chat.map(function (msg) {
+          return el("div", { class: "msg " + (msg.role === "user" ? "me" : "coach") }, [
+            el("span", { class: "msg-who", text: msg.role === "user" ? "You" : "Coach" }), el("p", { text: msg.text })
+          ]);
         })));
       }
 

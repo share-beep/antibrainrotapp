@@ -118,6 +118,22 @@
       persist();
     },
 
+    /* ---- conversations with the AI coach (Express) ---- */
+    chat: function (date, key) {
+      return (state.days[date] && state.days[date].chats && state.days[date].chats[key]) || [];
+    },
+    addChatMessage: function (date, key, role, text) {
+      var d = day(date);
+      d.chats = d.chats || {};
+      (d.chats[key] = d.chats[key] || []).push({ role: role, text: text, at: Date.now() });
+      persist();
+    },
+    clearChat: function (date, key) {
+      var d = day(date);
+      if (d.chats) delete d.chats[key];
+      persist();
+    },
+
     /* ---- small flags, e.g. "creative box opened" ---- */
     flag: function (date, key) { return !!(state.days[date] && state.days[date].opened && state.days[date].opened[key]); },
     setFlag: function (date, key) { day(date).opened[key] = true; persist(); },
@@ -134,7 +150,8 @@
       if (!d) return false;
       return Object.keys(d.done || {}).length > 0 ||
              Object.keys(d.notes || {}).length > 0 ||
-             Object.keys(d.answers || {}).length > 0;
+             Object.keys(d.answers || {}).length > 0 ||
+             Object.keys(d.chats || {}).length > 0;
     }
   };
 })();

@@ -241,6 +241,13 @@ window.CONTENT = {
     }
   ],
 
+  /* ---------- Daily Practice → Express ----------
+     The question shown above the chat with the AI coach.              */
+  express: {
+    short: "In two minutes: which idea from today's edition stayed with you, and why?",
+    deep: "In five minutes: choose one of today's picks. What does it say, do you agree, and where do you see it in your own life?"
+  },
+
   /* ---------- Poem of the Day (public domain only) ---------- */
   poems: [
     {

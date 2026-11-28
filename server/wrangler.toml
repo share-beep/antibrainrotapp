@@ -1,0 +1,16 @@
+# Cloudflare Worker settings for the feedback server.
+name = "anti-brain-rot-feedback"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# At most 6 messages per minute from one person (protects your costs).
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 6
+  period = 60
+
+# The API key is NOT written here. It is added in Cloudflare as a secret
+# named ANTHROPIC_API_KEY (see README).
