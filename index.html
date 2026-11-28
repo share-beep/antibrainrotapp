@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Anti-Brain Rot</title>
+  <meta name="description" content="One calm daily edition to learn, think deeper and express yourself better.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='black'/%3E%3Cpath d='M16 6l2.4 7.6L26 16l-7.6 2.4L16 26l-2.4-7.6L6 16l7.6-2.4z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <header class="top">
+      <div class="brand">
+        <h1 class="logo">Anti-Brain Rot</h1>
+        <p class="edition" id="edition-date"></p>
+      </div>
+      <div class="today-meter" id="today-meter" aria-live="polite"></div>
+    </header>
+
+    <!-- Curiosity Map preview: click to open the full map -->
+    <section class="sky-hero" id="sky-hero" role="button" tabindex="0" aria-label="Open your Curiosity Map">
+      <div class="sky-wrap"></div>
+      <div class="sky-overlay">
+        <div>
+          <p class="kicker light">Curiosity Map</p>
+          <p class="sky-stats" id="sky-stats"></p>
+        </div>
+        <span class="sky-open">Open map
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </div>
+    </section>
+
+    <section class="grid" id="grid" aria-label="Today's edition"></section>
+
+    <footer class="bottom">
+      <button type="button" class="btn-archive" id="archive-btn">Archive · past days</button>
+      <p class="fine">One edition a day. No feeds. Everything is saved on this device.</p>
+    </footer>
+  </main>
+
+  <!-- The pop-up. The dark margin around it closes it. -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-panel" role="dialog" aria-modal="true" tabindex="-1">
+      <button type="button" class="modal-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <div class="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <!-- Order matters: content first, then storage, then the sky, then the app. -->
+  <script src="js/content.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
