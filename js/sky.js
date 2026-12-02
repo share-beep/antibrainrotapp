@@ -220,12 +220,14 @@
 
     // 2. Background stars (always a few, more as the galaxy grows).
     var nBg = 70 + Math.min(total * 6, 310);
+    var boost = 1;
+    if (this.opts.background) { nBg = Math.min(BG.length, nBg + 160); boost = 1.7; }
     for (var tile = 0; tile * H < VH; tile++) {        // repeat the star dust down a tall sky
       for (var i = 0; i < nBg; i++) {
         var b = BG[(i + tile * 97) % BG.length];
         var by = (b.y + tile) * H;
         if (by < off - 2 || by > off + H + 2) continue;
-        var a = b.a * (0.75 + 0.25 * Math.sin(time * b.sp * tw + b.p));
+        var a = Math.min(1, b.a * boost) * (0.75 + 0.25 * Math.sin(time * b.sp * tw + b.p));
         ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
         ctx.fillRect(b.x * W, by, b.s, b.s);
       }
@@ -336,6 +338,26 @@
       ctx.beginPath(); ctx.arc(pt.x, pt.y, 4 + age * 28, 0, Math.PI * 2); ctx.stroke();
       return true;
     });
+
+    // 6b. Now and then a shooting star crosses the background sky.
+    if (this.opts.background && tw) {
+      if (!this.shoot && time - (this.lastShoot || 0) > 9 + (hash(String(Math.floor(time))) % 7)) {
+        var sr = rng(hash("s" + Math.floor(time)));
+        this.shoot = { t0: time, x: W * (0.15 + sr() * 0.7), y: off + H * (0.05 + sr() * 0.4), dx: (sr() > 0.5 ? 1 : -1) * (220 + sr() * 160), dy: 120 + sr() * 80 };
+      }
+      if (this.shoot) {
+        var st = (time - this.shoot.t0) / 0.9;
+        if (st >= 1) { this.shoot = null; this.lastShoot = time; }
+        else {
+          var hx = this.shoot.x + this.shoot.dx * st, hy = this.shoot.y + this.shoot.dy * st;
+          var tg = ctx.createLinearGradient(hx, hy, hx - this.shoot.dx * 0.25, hy - this.shoot.dy * 0.25);
+          tg.addColorStop(0, "rgba(255,255,255," + (0.9 * (1 - st)).toFixed(3) + ")");
+          tg.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.strokeStyle = tg; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - this.shoot.dx * 0.25, hy - this.shoot.dy * 0.25); ctx.stroke();
+        }
+      }
+    }
 
     // 7. Empty sky message.
     if (!points.length && !this.opts.background) {

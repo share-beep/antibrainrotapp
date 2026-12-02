@@ -251,7 +251,7 @@
       '<path d="M100 160 C97 135 104 112 100 84"/>' +
       '<path d="M100 132 C112 120 126 120 134 111 C121 108 107 115 100 130"/>' +
       '<path d="M99 146 C88 138 76 139 68 132 C80 128 93 133 99 143"/>' + petals +
-      '<circle cx="100" cy="60" r="11" fill="#fff"/><path d="M95 57h.1M101 55h.1M104 61h.1M98 63h.1"/>' +
+      '<circle cx="100" cy="60" r="11" style="fill: var(--disk, #fff)"/><path d="M95 57h.1M101 55h.1M104 61h.1M98 63h.1"/>' +
       '<path d="M30 161 Q100 155 170 162M46 161 l-3 -8 M52 161 l1 -9 M150 162 l-2 -7 M157 162 l2 -8"/></g></svg>';
   })();
   var CHILD = '<svg viewBox="0 0 200 170" aria-hidden="true">' + rough("rough-child") +

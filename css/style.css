@@ -727,3 +727,48 @@ body[data-view="today"] .card { box-shadow: 0 20px 50px -24px rgba(0,0,0,.9); }
 .card.flip { isolation: isolate; z-index: 0; }
 .card-explore, .card-artic, .card-progress { position: relative; z-index: 1; }
 body[data-view="today"] .tabs { background: rgba(10,10,10,.88); }
+
+/* =====================================================================
+   v4: frosted dark glass cards on the Today sky
+   ===================================================================== */
+body[data-view="today"] .grid { gap: 22px; }
+body[data-view="today"] .sky-strip { min-height: 170px; border-color: rgba(255,255,255,.12); }
+body[data-view="today"] .grid .card,
+body[data-view="today"] .grid .face {
+  --card: rgba(16, 16, 20, .42);
+  --ink: #fff;
+  --paper: rgba(255, 255, 255, .06);
+  --soft: rgba(255, 255, 255, .08);
+  --line: rgba(255, 255, 255, .16);
+  --line-strong: rgba(255, 255, 255, .32);
+  --muted: rgba(255, 255, 255, .64);
+  --disk: #1b1b20;
+  color: #fff;
+}
+body[data-view="today"] .grid .card:not(.flip) {
+  background: var(--card);
+  border-color: var(--line);
+  -webkit-backdrop-filter: blur(5px) saturate(120%); backdrop-filter: blur(5px) saturate(120%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 20px 50px -28px rgba(0,0,0,.9);
+}
+body[data-view="today"] .grid .card[role="button"]:hover { border-color: rgba(255,255,255,.4); }
+/* flip cards: glass faces, white chalk-like drawings */
+body[data-view="today"] .grid .face { background: rgba(16, 16, 20, .55); border-color: var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+body[data-view="today"] .grid .face-back { background: rgba(16, 16, 20, .38); }
+body[data-view="today"] .drawing { color: rgba(255,255,255,.92); }
+body[data-view="today"] .flip-hint { color: rgba(255,255,255,.7); }
+/* buttons and controls on dark glass */
+body[data-view="today"] .grid .btn { background: #fff; color: #000; border-color: #fff; }
+body[data-view="today"] .grid .btn-done { background: transparent; }
+body[data-view="today"] .grid .btn-done:hover { background: rgba(255,255,255,.1); }
+body[data-view="today"] .grid .btn-done.is-done { background: #fff; color: #000; }
+body[data-view="today"] .grid .btn-icon { background: transparent; }
+body[data-view="today"] .grid .btn-icon:hover { background: #fff; color: #000; }
+body[data-view="today"] .grid .lang-settings select {
+  color: #fff; background-color: rgba(255,255,255,.06); border-color: var(--line-strong);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+body[data-view="today"] .grid select option { color: #000; background: #fff; }
+body[data-view="today"] .grid .chart rect[fill="#d6d6d6"] { fill: rgba(255,255,255,.25); }
+body[data-view="today"] .ig-visual { border-color: rgba(255,255,255,.14); }
+body[data-view="today"] .v-article, body[data-view="today"] .v-news, body[data-view="today"] .v-poem { color: #111; }
