@@ -31,11 +31,15 @@
     };
   }
 
+  // Regions are laid out like seeds in a sunflower / arms of a galaxy, each a little
+  // off its ideal place, so the sky looks natural rather than a neat circle.
   function topicCenter(topic) {
     var i = TOPIC_ORDER.indexOf(topic);
     if (i < 0) i = 0;
-    var a = (i / TOPIC_ORDER.length) * Math.PI * 2 - Math.PI / 2 + 0.39;
-    return { x: 0.5 + 0.39 * Math.cos(a), y: 0.5 + 0.36 * Math.sin(a) };
+    var n = TOPIC_ORDER.length, r = rng(hash("region-" + topic));
+    var a = i * 2.39996 + 0.6 + (r() - 0.5) * 0.5;                 // golden angle + a little wobble
+    var d = 0.08 + 0.27 * Math.sqrt((i + 0.6) / n) + (r() - 0.5) * 0.04;
+    return { x: 0.5 + d * 1.12 * Math.cos(a), y: 0.5 + d * Math.sin(a), axis: r() * Math.PI, stretch: 1.3 + r() * 0.9 };
   }
 
   // Background "dust": fixed random positions, generated once.
@@ -286,25 +290,34 @@
       var list = byTopic[topic].slice().sort(function (a, b) { return a.at - b.at; });
       var c = topicCenter(topic);
       var cx = c.x * W, cy = c.y * VH;
-      var R = S * 0.085 * (0.6 + 0.4 * Math.min(1, list.length / 12)); // cluster slowly spreads
+      var R = S * 0.06 * (0.7 + 0.5 * Math.min(1, list.length / 15)); // cluster slowly spreads as it grows
+      var ca = Math.cos(c.axis), sa = Math.sin(c.axis);
       var pts = list.map(function (s) {
         var r = rng(hash(s.id));
-        var ang = r() * Math.PI * 2;
-        var rad = R * (0.12 + 0.88 * Math.sqrt(r()));
-        return { star: s, x: cx + Math.cos(ang) * rad * 1.25, y: cy + Math.sin(ang) * rad, ph: r() * 6.28, sp: 0.6 + r() * 1.2 };
+        // Soft, uneven cloud: most stars near the middle, a few drifting far away.
+        var u = Math.max(1e-6, r()), v = r();
+        var g1 = Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * v), g2 = Math.sqrt(-2 * Math.log(u)) * Math.sin(6.2832 * v);
+        var spread = r() < 0.15 ? 2.4 : 1;                               // some stray stars
+        var lx = g1 * R * c.stretch * spread, ly = g2 * R * 0.65 * spread; // stretched along the region's own axis
+        var px = cx + lx * ca - ly * sa, py = cy + lx * sa + ly * ca, m = 16;
+        // keep stray stars inside the sky (bounce back from the edges)
+        if (px < m) px = m + (m - px) * 0.3; if (px > W - m) px = W - m - (px - W + m) * 0.3;
+        if (py < m) py = m + (m - py) * 0.3; if (py > VH - m) py = VH - m - (py - VH + m) * 0.3;
+        return { star: s, x: px, y: py, ph: r() * 6.28, sp: 0.6 + r() * 1.2 };
       }).filter(function (p) { return visible[p.star.id]; });
 
       // Region glow
       if (pts.length) {
-        var rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.6);
-        rg.addColorStop(0, "rgba(255,255,255," + Math.min(0.02 + pts.length * 0.006, 0.07) + ")");
+        var rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 2.6);
+        rg.addColorStop(0, "rgba(255,255,255," + Math.min(0.015 + pts.length * 0.004, 0.05) + ")");
         rg.addColorStop(1, "rgba(255,255,255,0)");
         ctx.fillStyle = rg;
-        ctx.beginPath(); ctx.arc(cx, cy, R * 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, R * 2.6, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Constellation lines: each star links to its nearest earlier star.
+      // Constellation lines: each star links to its nearest earlier star, but only if it is close.
       if (pts.length >= 3) {
+        var maxLink = R * 2.2;
         ctx.strokeStyle = "rgba(255,255,255," + Math.min(0.1 + pts.length * 0.02, 0.32).toFixed(3) + ")";
         ctx.lineWidth = 0.7;
         ctx.beginPath();
@@ -314,6 +327,7 @@
             var dd = Math.hypot(pts[k].x - pts[m].x, pts[k].y - pts[m].y);
             if (dd < bd) { bd = dd; best = pts[m]; }
           }
+          if (bd > maxLink) continue;
           ctx.moveTo(best.x, best.y); ctx.lineTo(pts[k].x, pts[k].y);
         }
         ctx.stroke();
@@ -330,7 +344,7 @@
         var has = (byTopic[topic] || []).length > 0;
         ctx.fillStyle = "rgba(255,255,255," + (has ? 0.5 : 0.2) + ")";
         var label = ((window.CONTENT.topics[topic] || {}).label || topic).toUpperCase().split("").join(" ");
-        ctx.fillText(label, c.x * W, c.y * VH - S * 0.085 - 8);
+        ctx.fillText(label, c.x * W, c.y * VH - S * 0.09 - 6);
       });
     }
 
