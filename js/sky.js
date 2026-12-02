@@ -7,7 +7,7 @@
 
 (function () {
   // Order of topic regions around the galaxy (a ring around the centre).
-  var TOPIC_ORDER = ["philosophy", "psychology", "sociology", "language", "art", "creativity", "nature", "mindfulness"];
+  var TOPIC_ORDER = ["philosophy", "psychology", "sociology", "history", "language", "art", "creativity", "nature", "science", "astronomy", "astrology", "mindfulness"];
   var TYPE_LABEL = {
     book: "Book", article: "Article", video: "Video", course: "Course", poem: "Poem", song: "Song",
     creative: "Creative prompt", moment: "Moment", language: "Language", practice: "Practice",
@@ -35,7 +35,7 @@
     var i = TOPIC_ORDER.indexOf(topic);
     if (i < 0) i = 0;
     var a = (i / TOPIC_ORDER.length) * Math.PI * 2 - Math.PI / 2 + 0.39;
-    return { x: 0.5 + 0.37 * Math.cos(a), y: 0.5 + 0.33 * Math.sin(a) };
+    return { x: 0.5 + 0.39 * Math.cos(a), y: 0.5 + 0.36 * Math.sin(a) };
   }
 
   // Background "dust": fixed random positions, generated once.
@@ -286,7 +286,7 @@
       var list = byTopic[topic].slice().sort(function (a, b) { return a.at - b.at; });
       var c = topicCenter(topic);
       var cx = c.x * W, cy = c.y * VH;
-      var R = S * 0.12 * (0.6 + 0.4 * Math.min(1, list.length / 12)); // cluster slowly spreads
+      var R = S * 0.085 * (0.6 + 0.4 * Math.min(1, list.length / 12)); // cluster slowly spreads
       var pts = list.map(function (s) {
         var r = rng(hash(s.id));
         var ang = r() * Math.PI * 2;
@@ -330,7 +330,7 @@
         var has = (byTopic[topic] || []).length > 0;
         ctx.fillStyle = "rgba(255,255,255," + (has ? 0.5 : 0.2) + ")";
         var label = ((window.CONTENT.topics[topic] || {}).label || topic).toUpperCase().split("").join(" ");
-        ctx.fillText(label, c.x * W, c.y * VH - S * 0.12 - 10);
+        ctx.fillText(label, c.x * W, c.y * VH - S * 0.085 - 8);
       });
     }
 

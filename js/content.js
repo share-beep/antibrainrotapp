@@ -14,8 +14,8 @@
                       and give it a NEW unique "id".
 
    "topic" decides where the star goes on the Curiosity Map. Use one of:
-     sociology, philosophy, psychology, nature, art,
-     language, creativity, mindfulness
+     sociology, philosophy, psychology, nature, art, language,
+     creativity, mindfulness, astronomy, astrology, history, science
 
    Later, an AI service can replace this file with real daily content
    that has the same shape.
@@ -32,7 +32,11 @@ window.CONTENT = {
     art:         { label: "Art" },
     language:    { label: "Language" },
     creativity:  { label: "Creativity" },
-    mindfulness: { label: "Mindfulness" }
+    mindfulness: { label: "Mindfulness" },
+    astronomy:   { label: "Astronomy" },
+    astrology:   { label: "Astrology" },
+    history:     { label: "History" },
+    science:     { label: "Science" }
   },
 
   /* =================================================================
@@ -56,6 +60,33 @@ window.CONTENT = {
      "summary" is our own short description (never copied text).
      ================================================================= */
   articles: [
+    { id: "art-pale-blue-dot", topic: "astronomy", title: "Pale Blue Dot", source: "Wikipedia", minutes: 8,
+      summary: "The famous 1990 photo of Earth from six billion kilometres away, and why it changed how many people see our planet.",
+      link: "https://en.wikipedia.org/wiki/Pale_Blue_Dot" },
+    { id: "art-andromeda", topic: "astronomy", title: "The Andromeda Galaxy", source: "Wikipedia", minutes: 10,
+      summary: "Our nearest big neighbour galaxy: visible to the naked eye on a dark night, and slowly coming towards us.",
+      link: "https://en.wikipedia.org/wiki/Andromeda_Galaxy" },
+    { id: "art-zodiac", topic: "astrology", title: "The zodiac", source: "Wikipedia", minutes: 8,
+      summary: "Where the twelve signs come from: a band of the sky the ancient Babylonians divided into twelve parts.",
+      link: "https://en.wikipedia.org/wiki/Zodiac" },
+    { id: "art-babylonian-astrology", topic: "astrology", title: "Babylonian astrology", source: "Wikipedia", minutes: 10,
+      summary: "The oldest known astrology: how priests read the sky as messages from the gods, more than 3,000 years ago.",
+      link: "https://en.wikipedia.org/wiki/Babylonian_astrology" },
+    { id: "art-astrology", topic: "astrology", title: "Astrology: history and science", source: "Wikipedia", minutes: 15,
+      summary: "A balanced overview: astrology's long cultural history, and what scientific tests have found about it.",
+      link: "https://en.wikipedia.org/wiki/Astrology" },
+    { id: "art-alexandria", topic: "history", title: "The Library of Alexandria", source: "Wikipedia", minutes: 12,
+      summary: "The great library of the ancient world: what it really was, and the myths about how it was lost.",
+      link: "https://en.wikipedia.org/wiki/Library_of_Alexandria" },
+    { id: "art-silk-road", topic: "history", title: "The Silk Road", source: "Wikipedia", minutes: 12,
+      summary: "Not one road but a web of routes that carried silk, spices, ideas and religions between East and West.",
+      link: "https://en.wikipedia.org/wiki/Silk_Road" },
+    { id: "art-scientific-method", topic: "science", title: "The scientific method", source: "Wikipedia", minutes: 12,
+      summary: "Question, guess, test, doubt, repeat: how science tries to stop us from fooling ourselves.",
+      link: "https://en.wikipedia.org/wiki/Scientific_method" },
+    { id: "art-tardigrade", topic: "science", title: "Tardigrades", source: "Wikipedia", minutes: 6,
+      summary: "Tiny eight-legged animals that can survive boiling, freezing and even the vacuum of space.",
+      link: "https://en.wikipedia.org/wiki/Tardigrade" },
     { id: "art-camus", topic: "philosophy", title: "Albert Camus", source: "Stanford Encyclopedia of Philosophy", minutes: 20,
       summary: "Absurdity, revolt and the search for meaning: a clear, scholarly introduction to the life and thought of Camus.",
       link: "https://plato.stanford.edu/entries/camus/" },
@@ -106,6 +137,16 @@ window.CONTENT = {
   /* News: links to the news section of a reliable source.
      (Later, an AI service will pick one real headline per day.) */
   news: [
+    { id: "news-apod", topic: "astronomy", title: "Astronomy Picture of the Day", source: "NASA", link: "https://apod.nasa.gov/apod/",
+      summary: "Every day a new image of the universe, explained by a professional astronomer." },
+    { id: "news-nasa", topic: "astronomy", title: "Space news", source: "NASA", link: "https://www.nasa.gov/news/",
+      summary: "The latest missions, discoveries and images from NASA." },
+    { id: "news-smithsonian-history", topic: "history", title: "History stories", source: "Smithsonian Magazine", link: "https://www.smithsonianmag.com/history/",
+      summary: "Well-researched stories about the past and the people who lived it." },
+    { id: "news-quanta", topic: "science", title: "Science, explained clearly", source: "Quanta Magazine", link: "https://www.quantamagazine.org/",
+      summary: "Deep, readable reporting on mathematics, physics, biology and computer science." },
+    { id: "news-sciencenews", topic: "science", title: "Science news", source: "Science News", link: "https://www.sciencenews.org/",
+      summary: "Independent news about research across all fields of science." },
     { id: "news-guardian-society", topic: "sociology", title: "Society today", source: "The Guardian", link: "https://www.theguardian.com/society",
       summary: "Housing, health, communities and inequality: today's reporting on how we live together." },
     { id: "news-ap-world", topic: "sociology", title: "World news", source: "AP News", link: "https://apnews.com/world-news",
@@ -128,6 +169,12 @@ window.CONTENT = {
 
   /* Videos: TED talks (TED allows embedding its talks). */
   videos: [
+    { id: "vid-hawking", topic: "astronomy", title: "Questioning the universe", by: "Stephen Hawking", minutes: 10, ted: "stephen_hawking_asks_big_questions_about_the_universe",
+      summary: "How did the universe begin? Are we alone? The great physicist on the biggest questions we can ask." },
+    { id: "vid-big-history", topic: "history", title: "The history of our world in 18 minutes", by: "David Christian", minutes: 18, ted: "david_christian_the_history_of_our_world_in_18_minutes",
+      summary: "From the Big Bang to the internet: the whole story of the universe and humanity, in one talk." },
+    { id: "vid-rosling", topic: "science", title: "The best stats you've ever seen", by: "Hans Rosling", minutes: 20, ted: "hans_rosling_the_best_stats_you_ve_ever_seen",
+      summary: "A doctor and statistician makes world data come alive and shows how wrong our picture of the world can be." },
     { id: "vid-vulnerability", topic: "psychology", title: "The power of vulnerability", by: "Brené Brown", minutes: 20, ted: "brene_brown_the_power_of_vulnerability",
       summary: "A researcher on shame and connection explains why the courage to be imperfect is the root of real connection." },
     { id: "vid-happiness", topic: "psychology", title: "The surprising science of happiness", by: "Dan Gilbert", minutes: 21, ted: "dan_gilbert_the_surprising_science_of_happiness",
