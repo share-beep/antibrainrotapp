@@ -879,3 +879,42 @@ body[data-view="today"] .grid .face::before { opacity: .05; }
 /* text stays easy to read over the stars */
 body[data-view="today"] .grid .card, body[data-view="today"] .grid .face { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
 body[data-view="today"] .grid .btn, body[data-view="today"] .grid .btn-done.is-done, body[data-view="today"] .ig-visual { text-shadow: none; }
+
+/* =====================================================================
+   Music button (bottom-left, on every page)
+   ===================================================================== */
+.music { position: fixed; left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 70; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.music-btn {
+  position: relative; width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); cursor: pointer;
+  background: rgba(12,12,14,.82); color: #fff; display: flex; align-items: center; justify-content: center;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.35), 0 10px 24px -8px rgba(0,0,0,.6);
+}
+.music-btn:hover { transform: translateY(-1px); }
+.music-btn .eq { position: absolute; right: 7px; bottom: 8px; display: none; gap: 1.5px; align-items: flex-end; height: 9px; }
+.music-btn.playing .eq { display: flex; }
+.music-btn .eq i { width: 2px; background: #fff; border-radius: 1px; animation: eq 1s ease-in-out infinite; }
+.music-btn .eq i:nth-child(2) { animation-delay: -.4s; }
+.music-btn .eq i:nth-child(3) { animation-delay: -.7s; }
+@keyframes eq { 0%, 100% { height: 3px; } 50% { height: 9px; } }
+.music-panel {
+  width: min(320px, calc(100vw - 32px)); background: #fff; color: #111; border-radius: 18px; padding: 14px 16px;
+  box-shadow: 0 20px 50px -10px rgba(0,0,0,.5); border: 1px solid var(--line); font-size: 14px;
+}
+.mp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.mp-head strong { font: 600 18px/1 var(--serif); }
+.mp-seg { display: flex; width: 100%; }
+.mp-seg .seg-btn { flex: 1; }
+.mp-now { margin: 10px 0; color: var(--muted); font-size: 13px; }
+.mp-controls { display: flex; align-items: center; gap: 12px; }
+.mp-vol { display: flex; align-items: center; gap: 6px; flex: 1; font-size: 13px; }
+.vol { flex: 1; accent-color: #111; }
+.mp-links { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.mp-links summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.mp-links .field { margin-top: 8px; }
+.field.small { padding: 8px 10px; font-size: 14px; }
+.mp-links .btn-done { margin-top: 8px; }
+.yt-mini { width: 200px; height: 200px; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 16px 40px -10px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.2); }
+.yt-mini iframe { width: 200px; height: 200px; display: block; border: 0; }
+/* keep the newspaper page-turn bar clear of the music button */
+.modal.paper-mode ~ .music, body.modal-open .music { bottom: max(16px, env(safe-area-inset-bottom)); }

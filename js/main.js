@@ -29,6 +29,7 @@
 
   function start() {
     A.Modal.init();
+    A.music.init();
     window.addEventListener("hashchange", function () { show(fromHash()); });
     // After a pop-up closes, refresh the page behind it.
     A.Modal.afterClose(function () { if (current && current !== "articulate") A.views[current].render(); else A.views.today.updateHeaderStats(); });

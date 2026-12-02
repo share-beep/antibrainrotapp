@@ -258,6 +258,7 @@
       timer = A.countdown(SPEAK_SECONDS, function (txt) { timeLabel.textContent = txt; }, stopRec);
       try { rec.start(); } catch (err) { status.textContent = "Could not start the microphone."; return; }
       recording = true; timer.start();
+      if (A.music) A.music.holdForMic();
       btn.classList.add("recording"); btn.innerHTML = ICON.stop; btn.setAttribute("aria-label", "Stop");
       status.textContent = "Recording. It stops by itself after 2 minutes.";
       show();
@@ -277,7 +278,7 @@
       if (!text) { status.textContent = "We didn't hear anything. Check your microphone and try again."; saved = false; return; }
       saveSpeak(promptText, text, timer ? Math.max(1, timer.elapsed()) : SPEAK_SECONDS);
     }
-    function setIdle() { btn.classList.remove("recording"); btn.innerHTML = ICON.mic; btn.setAttribute("aria-label", "Start speaking"); }
+    function setIdle() { if (A.music) A.music.releaseMic(); btn.classList.remove("recording"); btn.innerHTML = ICON.mic; btn.setAttribute("aria-label", "Start speaking"); }
     btn.addEventListener("click", function () { if (recording) stopRec(); else start(); });
     cleanups.push(function () { if (recording) { recording = false; saved = true; try { rec.abort(); } catch (e) { /* */ } } if (timer) timer.stop(); });
 
