@@ -21,14 +21,16 @@
     var m = Store.settings().music || {};
     return {
       source: m.source || defaults.source || (defaults.playlist ? "youtube" : "radio"),
-      radioUrl: m.radioUrl != null ? m.radioUrl : (defaults.radioUrl || ""),
-      radioName: m.radioName || defaults.radioName || "Radio",
-      playlist: m.playlist != null ? m.playlist : (defaults.playlist || ""),
+      // An empty saved link means "use the link from config.js".
+      radioUrl: m.radioUrl || defaults.radioUrl || "",
+      radioName: (m.radioName && m.radioName !== "Radio" ? m.radioName : defaults.radioName) || "Radio",
+      playlist: m.playlist || defaults.playlist || "",
       volume: m.volume != null ? m.volume : 0.5,
       on: !!m.on
     };
   }
-  function save(patch) { Store.setSetting("music", Object.assign(cfg(), patch)); }
+  // Saves only what changed, so later links in config.js are never hidden by old empty ones.
+  function save(patch) { Store.setSetting("music", Object.assign({}, Store.settings().music || {}, patch)); }
 
   /** Reads a YouTube link and returns { list, video } ids. */
   function parseYouTube(link) {
