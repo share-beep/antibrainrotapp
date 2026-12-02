@@ -11,14 +11,18 @@
   function renderHeader() {
     document.getElementById("edition-date").textContent = A.pretty(TODAY) + " · Edition No. " + A.editionNo(TODAY);
     updateHeaderStats();
-    var hero = document.getElementById("sky-hero");
     if (!headerSky) {
-      headerSky = new SkyView(hero.querySelector(".sky-wrap"), {
-        interactive: false,
+      headerSky = new SkyView(document.getElementById("sky-bg"), {
+        interactive: false, background: true,
         pauseWhen: function () { return Modal.isOpen() || document.body.getAttribute("data-view") !== "today"; }
       });
-      hero.addEventListener("click", openMap);
-      hero.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMap(); } });
+      document.getElementById("sky-strip").addEventListener("click", openMap);
+      // Clicking the sky between the cards also opens the map.
+      document.getElementById("app").addEventListener("click", function (e) {
+        if (document.body.getAttribute("data-view") !== "today") return;
+        var t = e.target;
+        if (t.id === "app" || t.id === "view-today" || t.id === "grid" || t.classList.contains("top") || t.classList.contains("bottom")) openMap();
+      });
     }
   }
   function updateHeaderStats() {
@@ -85,33 +89,48 @@
     var grid = document.getElementById("grid");
     var day = A.dayItems(TODAY);
     grid.innerHTML = "";
-    grid.appendChild(articCard());
     grid.appendChild(progressCard());
+    grid.appendChild(articCard());
+    grid.appendChild(exploreCard());
     grid.appendChild(creativeCard(day));
     grid.appendChild(momentCard(day));
-    grid.appendChild(exploreCard());
     grid.appendChild(languageCard(day));
   }
 
   /* ---- Articulation call to action ---- */
   function articCard() {
     var a = Store.artic(TODAY), book = Store.currentBook();
-    var steps = [["Read", !!a.read], ["Speak", !!a.speak], ["Coach", !!a.coach], ["Write", !!(a.write && a.write.feedback)]];
-    var started = steps.some(function (s) { return s[1]; });
-    var line = book
-      ? (a.read ? "Today you read p. " + a.read.from + (a.read.to > a.read.from ? "–" + a.read.to : "") + " of " + book.title
-                : "Today: page " + book.nextPage + " of " + book.title)
-      : "Choose a book you have at home to begin.";
-    return card("artic", "Articulation · your daily practice", [
-      el("h3", { class: "card-title big", text: a.finished ? "Done for today. Well spoken." : "Read one page. Then say what you think." }),
-      el("p", { class: "book-line" }, [el("span", { class: "book-ico", html: ICON.book }), line]),
-      el("ol", { class: "mini-steps" }, steps.map(function (s, i) {
-        return el("li", { class: s[1] ? "on" : "" }, [el("span", { text: s[1] ? "✓" : String(i + 1) }), s[0]]);
-      })),
-      el("div", { class: "card-foot" }, [
-        el("span", { class: "muted", text: "About 20 minutes · 10 min reading, 2 min speaking, 5 min writing" }),
-        el("span", { class: "btn", html: (a.finished ? "See today's result" : started ? "Continue" : "Start") + " " + ICON.arrow })
-      ])
+    var steps = [
+      { name: "Read", time: "10 min", done: !!a.read },
+      { name: "Speak", time: "2 min", done: !!a.speak },
+      { name: "Coach", time: "1 min", done: !!a.coach },
+      { name: "Write", time: "5 min", done: !!(a.write && (a.write.feedback || a.write.noCoach)) }
+    ];
+    var next = steps.findIndex(function (x) { return !x.done; });
+    var action = a.finished || next < 0 ? "See today's result"
+      : next === 0 ? (book ? "Start reading" : "Choose your book")
+      : next === 2 ? "See your coach" : "Continue: " + steps[next].name;
+    var sub = !book ? "Pick a book you have at home. One page a day is enough."
+      : a.finished ? "Done for today. Well spoken."
+      : a.read ? "Read today: p. " + a.read.from + (a.read.to > a.read.from ? "–" + a.read.to : "") + (book.author ? " · " + book.author : "")
+      : "Today: page " + book.nextPage + (book.author ? " · " + book.author : "");
+
+    return card("artic", "Articulation · today's practice", [
+      el("div", { class: "artic-main" }, [
+        el("div", { class: "artic-text" }, [
+          el("h3", { class: "artic-book", text: book ? book.title : "Read. Speak. Write." }),
+          el("p", { class: "artic-sub", text: sub })
+        ]),
+        el("span", { class: "btn btn-lg", html: action + " " + ICON.arrow })
+      ]),
+      el("ol", { class: "artic-steps" }, steps.map(function (x, i) {
+        var cls = x.done ? "done" : i === next ? "current" : "";
+        return el("li", { class: cls }, [
+          el("span", { class: "as-bar" }),
+          el("span", { class: "as-name", text: (x.done ? "✓ " : "") + x.name }),
+          el("span", { class: "as-time", text: x.time })
+        ]);
+      }))
     ], function () { location.hash = "#articulate"; });
   }
 
@@ -138,12 +157,25 @@
     return el("div", { class: "chart-wrap" + (big ? " big" : ""), html: svg + "</svg>" });
   }
   function progressCard() {
-    var days = weekKeys(TODAY).filter(function (k) { return A.doneCount(k) > 0; }).length, st = streak();
+    var days = weekKeys(TODAY).filter(function (k) { return A.doneCount(k) > 0; }).length, st = streak(), t = A.totals();
+    function mini(n, label) { return el("div", { class: "mini-stat" }, [el("strong", { text: String(n) }), el("span", { text: label })]); }
     return card("progress", "My Progress", [
-      el("h3", { class: "card-title", text: days + " of 7 days" }),
-      el("p", { class: "card-sub", text: "practised this week" + (st > 1 ? " · " + st + "-day streak" : "") }),
-      weekChart(false),
-      el("span", { class: "more", html: "Details " + ICON.arrow })
+      el("div", { class: "progress-strip" }, [
+        el("div", { class: "ps-week" }, [
+          el("div", {}, [
+            el("h3", { class: "card-title", text: days + " of 7 days" }),
+            el("p", { class: "card-sub", text: "practised this week" + (st > 1 ? " · " + st + "-day streak" : "") })
+          ]),
+          weekChart(false)
+        ]),
+        el("div", { class: "ps-stats" }, [
+          mini(t.pages, t.pages === 1 ? "page read" : "pages read"),
+          mini(t.learned, "words learned"),
+          mini(Math.round(t.spokenSeconds / 60), "min spoken"),
+          mini(t.starCount, t.starCount === 1 ? "star" : "stars")
+        ]),
+        el("span", { class: "more", html: "Details " + ICON.arrow })
+      ])
     ], openProgress);
   }
   function stat(n, label) { return el("div", { class: "stat" }, [el("strong", { text: String(n) }), el("span", { text: label })]); }
@@ -180,15 +212,70 @@
     }, { label: "My Progress" });
   }
 
-  /* ---- Daily Creative Prompt (always open) ---- */
+  /* ---- Flip cards: a hand-drawn back; tap to turn and read ---- */
+  var flipped = {}; // which cards are turned over (this visit only)
+
+  function flipCard(area, kicker, drawing, hint, front) {
+    var c = el("article", { class: "card card-" + area + " flip" + (flipped[area] ? " flipped" : ""), tabindex: "0", role: "button", "aria-pressed": flipped[area] ? "true" : "false" });
+    var inner = el("div", { class: "flip-inner" }, [
+      el("div", { class: "face face-back", "aria-hidden": flipped[area] ? "true" : "false" }, [
+        el("p", { class: "kicker", text: kicker }),
+        el("div", { class: "drawing", html: drawing }),
+        el("p", { class: "flip-hint", text: hint })
+      ]),
+      el("div", { class: "face face-front", "aria-hidden": flipped[area] ? "false" : "true" }, [el("p", { class: "kicker", text: kicker }), front])
+    ]);
+    c.appendChild(inner);
+    function toggle() {
+      flipped[area] = !flipped[area];
+      c.classList.toggle("flipped", flipped[area]);
+      c.setAttribute("aria-pressed", flipped[area] ? "true" : "false");
+    }
+    c.addEventListener("click", function (e) { if (!e.target.closest("button, a, .more")) toggle(); });
+    c.addEventListener("keydown", function (e) { if (e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggle(); } });
+    return c;
+  }
+
+  // Simple drawings with a slightly wobbly, hand-drawn line.
+  function rough(id) {
+    return '<defs><filter id="' + id + '" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter></defs>';
+  }
+  var DAISY = (function () {
+    var petals = "";
+    for (var i = 0; i < 11; i++) {
+      var ang = i * (360 / 11) + (i % 2 ? 4 : -3), len = 21 + (i % 3) * 2;
+      petals += '<ellipse cx="100" cy="' + (60 - len) + '" rx="6.5" ry="' + len / 1.55 + '" transform="rotate(' + ang + ' 100 60)"/>';
+    }
+    return '<svg viewBox="0 0 200 170" aria-hidden="true">' + rough("rough-daisy") +
+      '<g filter="url(#rough-daisy)" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M100 160 C97 135 104 112 100 84"/>' +
+      '<path d="M100 132 C112 120 126 120 134 111 C121 108 107 115 100 130"/>' +
+      '<path d="M99 146 C88 138 76 139 68 132 C80 128 93 133 99 143"/>' + petals +
+      '<circle cx="100" cy="60" r="11" fill="#fff"/><path d="M95 57h.1M101 55h.1M104 61h.1M98 63h.1"/>' +
+      '<path d="M30 161 Q100 155 170 162M46 161 l-3 -8 M52 161 l1 -9 M150 162 l-2 -7 M157 162 l2 -8"/></g></svg>';
+  })();
+  var CHILD = '<svg viewBox="0 0 200 170" aria-hidden="true">' + rough("rough-child") +
+    '<g filter="url(#rough-child)" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M150 22 a16 16 0 1 0 14 24 a12 12 0 1 1 -14 -24 z"/>' +
+    '<path d="M40 30 v8 M36 34 h8 M80 18 v6 M77 21 h6 M118 44 v5 M115.5 46.5 h5"/>' +
+    '<path d="M8 162 Q100 112 192 162"/>' +
+    '<circle cx="100" cy="86" r="14"/>' +
+    '<path d="M88 80 C92 71 108 71 112 80 M90 84 c4 -3 8 -4 12 -2"/>' +
+    '<path d="M90 100 C80 106 76 122 79 136 C92 141 108 141 121 136 C124 122 120 106 110 100"/>' +
+    '<path d="M79 134 C70 137 66 140 64 143 M121 134 C130 137 134 140 136 143"/>' +
+    '<path d="M100 104 v28"/></g></svg>';
+
   function creativeCard(day) {
     var c = day.creative;
-    return card("creative", "Daily Creative Prompt", [
+    return flipCard("creative", "Daily Creative Prompt", DAISY, "Tap to turn over", [
       el("h3", { class: "card-title", text: c.title }),
       el("p", { class: "open-text", text: c.task }),
       el("p", { class: "meta-line", text: c.minutes + " min · " + c.materials }),
-      el("div", { class: "card-foot" }, [el("span", { class: "more", html: "Notes " + ICON.arrow }), A.doneButton(TODAY, day.items.creative, "Done")])
-    ], function () { openCreative(); });
+      el("div", { class: "card-foot" }, [
+        el("button", { type: "button", class: "btn-link", text: "Notes", onclick: function (e) { e.stopPropagation(); openCreative(); } }),
+        A.doneButton(TODAY, day.items.creative, "Done")
+      ])
+    ]);
   }
   function openCreative() {
     var day = A.dayItems(TODAY), c = day.creative;
@@ -200,14 +287,17 @@
     }, { label: c.title });
   }
 
-  /* ---- Be in the Moment (always open) ---- */
+  /* ---- Be in the Moment ---- */
   function momentCard(day) {
     var m = day.moment;
-    return card("moment", "Be in the Moment", [
+    return flipCard("moment", "Be in the Moment", CHILD, "Tap to turn over", [
       el("p", { class: "moment-text", text: m.text }),
       el("p", { class: "open-text muted-text", text: m.longer }),
-      el("div", { class: "card-foot" }, [el("span", { class: "more", html: "Notes " + ICON.arrow }), A.doneButton(TODAY, day.items.moment, "Done")])
-    ], function () { openMoment(); });
+      el("div", { class: "card-foot" }, [
+        el("button", { type: "button", class: "btn-link", text: "Notes", onclick: function (e) { e.stopPropagation(); openMoment(); } }),
+        A.doneButton(TODAY, day.items.moment, "Done")
+      ])
+    ]);
   }
   function openMoment() {
     var day = A.dayItems(TODAY), m = day.moment;
@@ -220,18 +310,25 @@
     }, { label: m.title });
   }
 
-  /* ---- Explore teaser ---- */
+  /* ---- Explore: a small feed of five tiles ---- */
   function exploreCard() {
     var feed = A.exploreFor(TODAY);
     var n = feed.filter(function (x) { return Store.isDone(TODAY, x.item.id); }).length;
-    return card("explore", "Explore", [
-      el("h3", { class: "card-title", text: "Five small things for you" }),
-      el("ul", { class: "teaser-list" }, feed.map(function (x) {
+    var c = card("explore", "Explore · five small things for you", [
+      el("div", { class: "ig-feed" }, feed.map(function (x) {
         var done = Store.isDone(TODAY, x.item.id);
-        return el("li", { class: done ? "on" : "" }, [el("span", { class: "tag", text: x.kind }), " " + x.data.title]);
+        return el("button", { type: "button", class: "ig-tile" + (done ? " done" : ""), "aria-label": x.kind + ": " + x.data.title, onclick: function (e) { e.stopPropagation(); A.views.explore.open(x); } }, [
+          A.views.explore.visual(x),
+          el("span", { class: "ig-cap" }, [
+            el("span", { class: "ig-kind", text: x.kind + " · " + A.topicLabel(x.data.topic) }),
+            el("strong", { class: "ig-title", text: x.data.title })
+          ]),
+          done ? el("span", { class: "ig-done", text: "✓" }) : null
+        ]);
       })),
-      el("div", { class: "card-foot" }, [el("span", { class: "muted", text: n + " of 5 explored" }), el("span", { class: "more", html: "Explore " + ICON.arrow })])
+      el("div", { class: "card-foot" }, [el("span", { class: "muted", text: n + " of 5 explored · that's all for today" }), el("span", { class: "more", html: "Open Explore " + ICON.arrow })])
     ], function () { location.hash = "#explore"; });
+    return c;
   }
 
   /* ---- Language Corner ---- */

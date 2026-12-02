@@ -11,9 +11,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=UnifrakturMaguntia&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body data-view="today">
+  <div class="sky-bg" id="sky-bg" aria-hidden="true"></div>
   <main id="app">
     <header class="top">
       <div class="brand">
@@ -32,18 +33,14 @@
 
     <!-- TODAY -->
     <div id="view-today" class="view">
-      <section class="sky-hero" id="sky-hero" role="button" tabindex="0" aria-label="Open your Curiosity Map">
-        <div class="sky-wrap"></div>
-        <div class="sky-overlay">
-          <div>
-            <p class="kicker light">Curiosity Map</p>
-            <p class="sky-stats" id="sky-stats"></p>
-          </div>
-          <span class="sky-open">Open map
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </span>
-        </div>
-      </section>
+      <!-- Curiosity Map: the whole sky is the background of this page. Click it to open the map. -->
+      <button type="button" class="sky-strip" id="sky-strip" aria-label="Open your Curiosity Map">
+        <span class="kicker light">Curiosity Map</span>
+        <span class="sky-stats" id="sky-stats"></span>
+        <span class="sky-open">Open map
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </button>
       <section class="grid" id="grid" aria-label="Today"></section>
     </div>
 
@@ -75,15 +72,15 @@
 
   <!-- Order matters. When you change any file, raise every ?v= number by 1
        so browsers download the new files instead of old saved copies. -->
-  <script src="js/config.js?v=6"></script>
-  <script src="js/content.js?v=6"></script>
-  <script src="js/storage.js?v=6"></script>
-  <script src="js/sky.js?v=6"></script>
-  <script src="js/core.js?v=6"></script>
-  <script src="js/today.js?v=6"></script>
-  <script src="js/articulate.js?v=6"></script>
-  <script src="js/explore.js?v=6"></script>
-  <script src="js/archive.js?v=6"></script>
-  <script src="js/main.js?v=6"></script>
+  <script src="js/config.js?v=7"></script>
+  <script src="js/content.js?v=7"></script>
+  <script src="js/storage.js?v=7"></script>
+  <script src="js/sky.js?v=7"></script>
+  <script src="js/core.js?v=7"></script>
+  <script src="js/today.js?v=7"></script>
+  <script src="js/articulate.js?v=7"></script>
+  <script src="js/explore.js?v=7"></script>
+  <script src="js/archive.js?v=7"></script>
+  <script src="js/main.js?v=7"></script>
 </body>
 </html>

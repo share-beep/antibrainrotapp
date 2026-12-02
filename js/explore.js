@@ -18,6 +18,40 @@
   function host(url) { try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return url; } }
   function tedLink(slug) { return "https://www.ted.com/talks/" + slug; }
 
+  /* ---------------- Visual previews (also used on Today) ----------------
+     Made from type and simple shapes, so nothing is copied from other sites.
+     Songs use the official YouTube thumbnail, shown in black and white. */
+  function visual(x, wide) {
+    var d = x.data, v;
+    var cls = "ig-visual v-" + x.kind + (wide ? " wide" : "");
+    if (x.kind === "article") {
+      v = el("span", { class: cls }, [el("span", { class: "v-quote", text: "“" }), el("span", { class: "v-title", text: d.title }), el("span", { class: "v-src", text: d.source })]);
+    } else if (x.kind === "news") {
+      v = el("span", { class: cls }, [
+        el("span", { class: "v-mast", text: d.source }),
+        el("span", { class: "v-head", text: d.title }),
+        el("span", { class: "v-cols" }, [el("i"), el("i"), el("i"), el("i"), el("i"), el("i")])
+      ]);
+    } else if (x.kind === "video") {
+      v = el("span", { class: cls }, [el("span", { class: "v-play", html: ICON.play }), el("span", { class: "v-title", text: d.title }), el("span", { class: "v-src", text: d.by + " · TED" })]);
+    } else if (x.kind === "song") {
+      var img = el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(d.youtubeId) + "/hqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+      img.addEventListener("error", function () { img.remove(); });
+      v = el("span", { class: cls }, [img, el("span", { class: "v-shade" }), el("span", { class: "v-play", html: ICON.play }), el("span", { class: "v-title", text: d.title }), el("span", { class: "v-src", text: d.artist })]);
+    } else {
+      var lines = d.text.split("\n").filter(function (l) { return l.trim(); }).slice(0, 3).join("\n");
+      v = el("span", { class: cls }, [el("span", { class: "v-lines", text: lines }), el("span", { class: "v-src", text: d.poet })]);
+    }
+    return v;
+  }
+
+  function open(x) {
+    if (x.kind === "article" || x.kind === "news") window.open(x.data.link, "_blank", "noopener");
+    else if (x.kind === "video") openVideo(x);
+    else if (x.kind === "song") openSong(x);
+    else openPoem(x);
+  }
+
   /* ---------------- Interests ---------------- */
   function interestPicker(onSave, onCancel) {
     var selected = (Store.settings().interests || []).slice();
@@ -94,6 +128,7 @@
   function shell(x, children, onOpen) {
     var d = x.data, k = KIND[x.kind];
     var c = el("article", { class: "ex-card ex-" + x.kind, tabindex: "0", role: "button" }, [
+      visual(x, true),
       el("p", { class: "kicker", text: k.label + " · " + A.topicLabel(d.topic) + (d.minutes ? " · " + d.minutes + " min" : "") }),
       children,
       el("div", { class: "card-foot" }, [
@@ -117,7 +152,6 @@
     }
     if (x.kind === "video") {
       return shell(x, [
-        el("div", { class: "video-preview" }, [el("span", { class: "play", html: ICON.play }), el("span", { class: "vp-title", text: d.title })]),
         el("h3", { class: "card-title", text: d.title }),
         el("p", { class: "source", text: d.by + " · TED" }),
         el("p", { class: "open-text", text: d.summary })
@@ -185,5 +219,5 @@
     }, { label: p.title });
   }
 
-  A.views.explore = { render: render };
+  A.views.explore = { render: render, visual: visual, open: open };
 })();

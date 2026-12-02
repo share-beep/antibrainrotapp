@@ -14,6 +14,7 @@
     news: "News", reading: "Reading", speaking: "Speaking", writing: "Writing"
   };
 
+  var PARALLAX = 0.6; // background sky moves at 60% of the page's scroll speed
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function hash(str) {
@@ -191,13 +192,23 @@
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, W, H);
 
+    // Background mode: the sky is as tall as the page and scrolls with it (a little slower).
+    var VH = H, off = 0;
+    if (this.opts.background) {
+      var docH = document.documentElement.scrollHeight;
+      VH = H + Math.max(0, docH - H) * PARALLAX;
+      off = window.scrollY * PARALLAX;
+    }
+    ctx.save();
+    ctx.translate(0, -off);
+
     // 1. Galaxy haze: grows with the number of stars.
     if (total > 0) {
       ctx.save();
-      ctx.translate(W / 2, H / 2);
-      ctx.rotate(-0.32);
+      ctx.translate(W / 2, VH / 2);
+      ctx.rotate(VH > W * 1.3 ? -1.25 : -0.32);
       ctx.scale(1, 0.5);
-      var R = Math.max(W, H) * 0.55;
+      var R = Math.max(W, VH) * 0.55;
       var g = ctx.createRadialGradient(0, 0, 0, 0, 0, R);
       g.addColorStop(0, "rgba(255,255,255," + (0.03 + growth * 0.09) + ")");
       g.addColorStop(0.4, "rgba(255,255,255," + (0.01 + growth * 0.035) + ")");
@@ -209,17 +220,21 @@
 
     // 2. Background stars (always a few, more as the galaxy grows).
     var nBg = 70 + Math.min(total * 6, 310);
-    for (var i = 0; i < nBg; i++) {
-      var b = BG[i];
-      var a = b.a * (0.75 + 0.25 * Math.sin(time * b.sp * tw + b.p));
-      ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
-      ctx.fillRect(b.x * W, b.y * H, b.s, b.s);
+    for (var tile = 0; tile * H < VH; tile++) {        // repeat the star dust down a tall sky
+      for (var i = 0; i < nBg; i++) {
+        var b = BG[(i + tile * 97) % BG.length];
+        var by = (b.y + tile) * H;
+        if (by < off - 2 || by > off + H + 2) continue;
+        var a = b.a * (0.75 + 0.25 * Math.sin(time * b.sp * tw + b.p));
+        ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")";
+        ctx.fillRect(b.x * W, by, b.s, b.s);
+      }
     }
     // Spiral arm dust.
     var nArm = Math.floor(growth * ARMS.length);
     for (var j = 0; j < nArm; j++) {
       var d = ARMS[j];
-      var ax = W / 2 + (d.x - 0.5) * W * 0.95, ay = H / 2 + (d.y - 0.5) * H * 1.1;
+      var ax = W / 2 + (d.x - 0.5) * W * 0.95, ay = VH / 2 + (d.y - 0.5) * VH * 1.1;
       ctx.fillStyle = "rgba(255,255,255," + (d.a * (0.8 + 0.2 * Math.sin(time * 0.6 * tw + d.p))).toFixed(3) + ")";
       ctx.fillRect(ax, ay, d.s, d.s);
     }
@@ -235,7 +250,7 @@
     Object.keys(byTopic).forEach(function (topic) {
       var list = byTopic[topic].slice().sort(function (a, b) { return a.at - b.at; });
       var c = topicCenter(topic);
-      var cx = c.x * W, cy = c.y * H;
+      var cx = c.x * W, cy = c.y * VH;
       var R = S * 0.12 * (0.6 + 0.4 * Math.min(1, list.length / 12)); // cluster slowly spreads
       var pts = list.map(function (s) {
         var r = rng(hash(s.id));
@@ -280,7 +295,7 @@
         var has = (byTopic[topic] || []).length > 0;
         ctx.fillStyle = "rgba(255,255,255," + (has ? 0.5 : 0.2) + ")";
         var label = ((window.CONTENT.topics[topic] || {}).label || topic).toUpperCase().split("").join(" ");
-        ctx.fillText(label, c.x * W, c.y * H - S * 0.12 - 10);
+        ctx.fillText(label, c.x * W, c.y * VH - S * 0.12 - 10);
       });
     }
 
@@ -323,7 +338,7 @@
     });
 
     // 7. Empty sky message.
-    if (!points.length) {
+    if (!points.length && !this.opts.background) {
       ctx.textAlign = "center";
       ctx.fillStyle = "rgba(255,255,255,0.75)";
       ctx.font = "italic " + (S < 260 ? 17 : 22) + "px Georgia, 'Iowan Old Style', serif";
@@ -331,6 +346,7 @@
       ctx.fillText(msg, W / 2, this.opts.interactive ? H / 2 + 6 : H * 0.62);
     }
 
+    ctx.restore();
     this.points = points;
   };
 

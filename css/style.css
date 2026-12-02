@@ -72,25 +72,17 @@ body.modal-open #app { visibility: hidden; }
 .grid {
   display: grid; gap: 16px;
   grid-template-columns: 1fr;
-  grid-template-areas: "artic" "creative" "moment" "explore" "progress" "language";
+  grid-template-areas: "progress" "artic" "explore" "creative" "moment" "language";
 }
 @media (min-width: 680px) {
   .grid {
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
+      "progress progress"
       "artic    artic"
+      "explore  explore"
       "creative moment"
-      "explore  progress"
       "language language";
-  }
-}
-@media (min-width: 1040px) {
-  .grid {
-    grid-template-columns: 1fr 1fr 1fr;
-    grid-template-areas:
-      "artic    artic   progress"
-      "creative moment  explore"
-      "language language language";
   }
 }
 .card-artic    { grid-area: artic; }
@@ -411,15 +403,6 @@ body.modal-open #app { visibility: hidden; }
 .view-title { font: 600 clamp(26px, 4.4vw, 40px)/1.1 var(--serif); margin: 0; letter-spacing: -0.015em; }
 
 /* ---------- Today cards ---------- */
-.card-artic { background: var(--ink); color: #fff; border-color: var(--ink); }
-.card-artic .kicker, .card-artic .muted { color: rgba(255,255,255,.65); }
-.card-artic .btn { background: #fff; color: var(--ink); border-color: #fff; }
-.book-line { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 15px; }
-.book-ico { display: inline-flex; }
-.mini-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.mini-steps li { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.3); border-radius: 99px; padding: 5px 12px 5px 5px; font-size: 14px; }
-.mini-steps li span { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,.5); }
-.mini-steps li.on span { background: #fff; color: var(--ink); }
 .open-text { margin: 8px 0 0; font: 16px/1.55 var(--serif); }
 .muted-text { color: var(--muted); font-size: 15px; }
 .teaser-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: 14px; }
@@ -635,3 +618,112 @@ mark.hl { background: linear-gradient(transparent 12%, rgba(255, 230, 0, .55) 12
   position: fixed; z-index: 4; border: 0; border-radius: 99px; padding: 8px 14px; font-weight: 600; font-size: 14px;
   background: #111; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer;
 }
+
+/* =====================================================================
+   v3: Today with the sky as background
+   ===================================================================== */
+.sky-bg { position: fixed; inset: 0; z-index: 0; display: none; }
+body[data-view="today"] { background: #000; }
+body[data-view="today"] .sky-bg { display: block; }
+#app { position: relative; z-index: 1; }
+body[data-view="today"] #app, body[data-view="today"] #view-today, body[data-view="today"] .grid { cursor: zoom-in; }
+body[data-view="today"] .card, body[data-view="today"] .tabs, body[data-view="today"] .top > * { cursor: auto; }
+body[data-view="today"] .card[role="button"] { cursor: pointer; }
+body[data-view="today"] .logo { color: #fff; }
+body[data-view="today"] .edition, body[data-view="today"] .today-meter, body[data-view="today"] .fine { color: rgba(255,255,255,.7); }
+body[data-view="today"] .meter-bar { background: rgba(255,255,255,.2); }
+body[data-view="today"] .meter-bar > span { background: #fff; }
+body[data-view="today"] .tabs { background: rgba(10,10,10,.6); border-color: rgba(255,255,255,.15); }
+body[data-view="today"] .tabs a { color: rgba(255,255,255,.7); }
+body[data-view="today"] .tabs a:hover { color: #fff; }
+body[data-view="today"] .tabs a.on { background: #fff; color: #000; }
+body[data-view="today"] .card { box-shadow: 0 20px 50px -24px rgba(0,0,0,.9); }
+
+.sky-strip {
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 120px; margin: 0 0 16px; padding: 16px 18px;
+  background: transparent; border: 1px solid rgba(255,255,255,.18); border-radius: var(--radius); color: #fff; cursor: zoom-in; text-align: left;
+  transition: border-color .2s ease, background .2s ease;
+}
+.sky-strip:hover { border-color: rgba(255,255,255,.45); background: rgba(255,255,255,.03); }
+.sky-strip .kicker { margin: 0; }
+.sky-strip .sky-stats { flex: 1; }
+.sky-strip .sky-open { position: static; }
+
+/* My Progress strip */
+.progress-strip { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.ps-week { display: flex; align-items: center; gap: 24px; flex: 1 1 340px; }
+.ps-week .chart-wrap { margin: 0; flex: 1; }
+.ps-week .chart { max-width: 220px; }
+.ps-stats { display: grid; grid-template-columns: repeat(4, minmax(70px, 1fr)); gap: 8px; flex: 2 1 380px; }
+.mini-stat { border-left: 1px solid var(--line); padding: 2px 12px; }
+.mini-stat strong { display: block; font: 600 26px/1.1 var(--serif); }
+.mini-stat span { font-size: 12px; color: var(--muted); }
+.card-progress .more { margin: 0; padding: 0; }
+
+/* Articulation card: clear hierarchy */
+.artic-main { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.artic-book { font: 600 clamp(26px, 3.4vw, 36px)/1.1 var(--serif); margin: 0; letter-spacing: -0.015em; }
+.artic-sub { margin: 6px 0 0; font-size: 16px; color: var(--muted); }
+.artic-steps { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.artic-steps li { display: flex; flex-direction: column; gap: 6px; }
+.as-bar { height: 6px; border-radius: 99px; background: var(--line); }
+.artic-steps li.done .as-bar { background: var(--ink); }
+.artic-steps li.current .as-bar { background: repeating-linear-gradient(90deg, var(--ink) 0 8px, transparent 8px 12px); }
+.as-name { font-weight: 600; font-size: 15px; }
+.artic-steps li:not(.done):not(.current) .as-name { color: var(--muted); }
+.as-time { font-size: 12px; color: var(--muted); }
+
+/* Flip cards (Creative prompt, Be in the moment) */
+.card.flip { padding: 0; background: transparent; border: 0; box-shadow: none; perspective: 1400px; min-height: 340px; }
+.flip-inner { position: relative; display: grid; height: 100%; transition: transform .7s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+.card.flip.flipped .flip-inner { transform: rotateY(180deg); }
+.face {
+  grid-area: 1 / 1; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
+  display: flex; flex-direction: column; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 20px 50px -24px rgba(0,0,0,.9);
+}
+.face-front { transform: rotateY(180deg); }
+.face-back { align-items: center; text-align: center; background: #fbfaf6; }
+.face-back .kicker { align-self: flex-start; }
+.drawing { flex: 1; display: flex; align-items: center; justify-content: center; color: #111; width: 100%; }
+.drawing svg { width: min(240px, 80%); height: auto; }
+.flip-hint { margin: 6px 0 0; font: 500 20px/1 "Caveat", cursive; color: #555; }
+.card.flip:hover .face-back { border-color: var(--line-strong); }
+@media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }
+
+/* Explore: small insta-like feed */
+.ig-feed { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+.ig-tile { position: relative; display: flex; flex-direction: column; gap: 8px; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; scroll-snap-align: start; color: inherit; }
+.ig-tile:hover .ig-visual { transform: translateY(-3px); box-shadow: 0 14px 30px -18px rgba(0,0,0,.6); }
+.ig-cap { display: flex; flex-direction: column; gap: 2px; padding: 0 2px; }
+.ig-kind { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.ig-title { font: 600 15px/1.3 var(--serif); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ig-done { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #000; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.ig-tile.done .ig-visual { opacity: .55; }
+
+.ig-visual {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; aspect-ratio: 4 / 5; padding: 14px;
+  border-radius: 14px; overflow: hidden; border: 1px solid var(--line); transition: transform .2s ease, box-shadow .2s ease;
+}
+.ig-visual.wide { aspect-ratio: 16 / 6; margin-bottom: 14px; }
+.v-src { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; opacity: .75; position: relative; }
+.v-title { font: 600 19px/1.15 var(--serif); position: relative; }
+.v-article { background: #fff; justify-content: space-between; }
+.v-article .v-quote { font: 700 80px/0.7 var(--serif); }
+.v-news { background: #fbfaf6; justify-content: flex-start; }
+.v-mast { font: 15px/1 "UnifrakturMaguntia", var(--serif); border-bottom: 3px double #111; padding-bottom: 6px; }
+.v-head { font: 700 20px/1.12 var(--serif); }
+.v-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: auto; }
+.v-cols i { height: 5px; border-radius: 3px; background: #d8d8d4; }
+.v-video { background: #000; color: #fff; border-color: #000; }
+.v-video .v-title { font-style: italic; font-weight: 400; }
+.v-play { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.75); display: flex; align-items: center; justify-content: center; color: #fff; }
+.v-song { background: #111; color: #fff; border-color: #111; }
+.v-song img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+.v-shade { position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(0,0,0,.8)); }
+.v-poem { background: #f3f1ea; justify-content: center; }
+.v-lines { font: italic 15px/1.5 var(--serif); white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.ig-visual.wide .v-title, .ig-visual.wide .v-head { font-size: 24px; }
+/* keep the flip cards' shadow from showing on the card above them */
+.card.flip { isolation: isolate; z-index: 0; }
+.card-explore, .card-artic, .card-progress { position: relative; z-index: 1; }
+body[data-view="today"] .tabs { background: rgba(10,10,10,.88); }
