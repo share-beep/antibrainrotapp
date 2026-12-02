@@ -178,7 +178,7 @@
     var notes = [];
     Object.keys(d.notes || {}).forEach(function (ctx) { (d.notes[ctx] || []).forEach(function (n) { notes.push({ ctx: ctx, n: n }); }); });
     notes.sort(function (x, y) { return x.n.at - y.n.at; });
-    var wide = window.innerWidth >= 1100;
+    var wide = window.innerWidth >= 760;
     var left = stage.querySelector(".margin.left"), right = stage.querySelector(".margin.right"), foot = sheet.querySelector(".scribbles");
     [left, right, foot].forEach(function (z) { z.innerHTML = ""; });
     notes.forEach(function (x, i) {
