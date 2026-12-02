@@ -122,13 +122,14 @@
     notes: function (date, ctx) {
       return (state.days[date] && state.days[date].notes && state.days[date].notes[ctx]) || [];
     },
-    saveNote: function (date, ctx, id, text, label) {
+    saveNote: function (date, ctx, id, text, label, extra) {
       var d = day(date);
       var list = d.notes[ctx] = d.notes[ctx] || [];
       var n = list.find(function (x) { return x.id === id; });
       if (!n) { n = { id: id || uid(), text: "", at: Date.now() }; list.push(n); }
       n.text = text; n.updated = Date.now();
       if (label) n.label = label;
+      if (extra) Object.assign(n, extra);
       persist();
       return n.id;
     },

@@ -154,9 +154,15 @@
 
   function handNote(k, ctx, n, onEmpty) {
     var tilt = (seeded(n.id || String(n.at)) * 5 - 2.5).toFixed(2);
+    var style = "transform: rotate(" + tilt + "deg)";
+    if (n.pos) {
+      // A note written at a spot on the page: placed there, growing left if near the right edge.
+      var shift = n.pos.x > 72 ? "translate(-100%, -55%)" : "translate(-6px, -55%)";
+      style = "left:" + n.pos.x + "%; top:" + n.pos.y + "%; transform: " + shift + " rotate(" + tilt + "deg)";
+    }
     var node = el("div", {
-      class: "hand-note", contenteditable: "true", spellcheck: "false", role: "textbox", "aria-label": "Margin note",
-      "data-placeholder": "write here…", style: "transform: rotate(" + tilt + "deg)"
+      class: "hand-note" + (n.pos ? " on-page" : ""), contenteditable: "true", spellcheck: "false", role: "textbox", "aria-label": "Handwritten note",
+      "data-placeholder": "write here…", style: style
     });
     node.textContent = n.text || "";
     node.addEventListener("click", A.stop);
@@ -166,7 +172,7 @@
       document.execCommand("insertText", false, t);
     });
     var id = n.id;
-    node.addEventListener("input", function () { id = Store.saveNote(k, ctx, id, node.innerText.replace(/\n$/, ""), n.label || "Margin"); });
+    node.addEventListener("input", function () { id = Store.saveNote(k, ctx, id, node.innerText.replace(/\n$/, ""), n.label || "Margin", n.pos ? { pos: n.pos } : null); });
     node.addEventListener("blur", function () {
       if (!node.innerText.trim()) { if (id) Store.deleteNote(k, ctx, id); onEmpty(); }
     });
@@ -181,12 +187,20 @@
     var wide = window.innerWidth >= 760;
     var left = stage.querySelector(".margin.left"), right = stage.querySelector(".margin.right"), foot = sheet.querySelector(".scribbles");
     [left, right, foot].forEach(function (z) { z.innerHTML = ""; });
-    notes.forEach(function (x, i) {
+    var wrap = stage.querySelector(".sheet-wrap");
+    wrap.querySelectorAll(".hand-note.on-page").forEach(function (x) { x.remove(); });
+    var loose = notes.filter(function (x) { return !x.n.pos; });
+    notes.filter(function (x) { return x.n.pos; }).forEach(function (x) { wrap.appendChild(handNote(k, x.ctx, x.n, rerender)); });
+    loose.forEach(function (x, i) {
       var zone = wide ? (i % 2 ? right : left) : foot;
       zone.appendChild(handNote(k, x.ctx, x.n, rerender));
     });
-    foot.hidden = wide || !notes.length;
-    return { add: function () {
+    foot.hidden = wide || !loose.length;
+    return { addAt: function (pos) {
+      var node = handNote(k, "margin", { id: null, text: "", at: Date.now(), label: "Margin", pos: pos }, rerender);
+      wrap.appendChild(node);
+      node.focus();
+    }, add: function () {
       var zone = wide ? (notes.length % 2 ? right : left) : foot;
       foot.hidden = wide;
       var node = handNote(k, "margin", { id: null, text: "", at: Date.now(), label: "Margin" }, rerender);
@@ -236,6 +250,16 @@
           setTimeout(function () { wrap.className = "sheet-wrap"; busy = false; }, 320);
         }, 260);
       }
+
+      // Tap anywhere on the page → a handwritten note at that spot
+      wrap.addEventListener("click", function (e) {
+        if (e.target.closest(".hand-note, button, a") || busy) return;
+        if (window.getSelection && String(window.getSelection()).length) return; // selecting text, not writing
+        var r = wrap.getBoundingClientRect();
+        var pos = { x: Math.round((e.clientX - r.left) / r.width * 1000) / 10, y: Math.round((e.clientY - r.top) / r.height * 1000) / 10 };
+        notesCtl.addAt(pos);
+      });
+      if (!openDay.hinted) { openDay.hinted = true; A.toast("Tip: tap anywhere on the page to write there."); }
 
       // Click outside the page → back to the list
       stage.addEventListener("click", function (e) {

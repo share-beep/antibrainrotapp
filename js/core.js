@@ -187,7 +187,11 @@
       root = document.getElementById("modal");
       panel = root.querySelector(".modal-panel");
       body = root.querySelector(".modal-body");
-      root.addEventListener("click", function (e) { if (e.target === root) close(); });
+      root.addEventListener("click", function (e) {
+        // The dark area around a pop-up closes it (for the newspaper: anywhere outside the page).
+        var paperBg = root.classList.contains("paper-mode") && (e.target === panel || e.target === body);
+        if (e.target === root || paperBg) close();
+      });
       root.querySelector(".modal-close").addEventListener("click", close);
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && isOpen) close(); });
       window.addEventListener("popstate", function () { if (isOpen) finish(); });

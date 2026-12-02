@@ -610,3 +610,11 @@ body.modal-open #app { visibility: hidden; }
 .turn-btn:disabled { opacity: .3; cursor: default; }
 .pen-btn { color: #1d3aa8; }
 @media (max-width: 480px) { .turn-btn span { display: none; } .turn-btn, .pen-btn { padding: 10px 12px; font-size: 13px; } }
+
+/* Notes written at a spot on the newspaper page */
+.sheet-wrap { position: relative; cursor: text; }
+.hand-note.on-page {
+  position: absolute; z-index: 2; max-width: min(240px, 45%); min-width: 60px;
+  text-shadow: 0 0 2px #fbfaf6, 0 0 4px #fbfaf6, 0 0 6px #fbfaf6;
+}
+.modal.paper-mode:not([hidden]) ~ .toast { bottom: 96px; }
