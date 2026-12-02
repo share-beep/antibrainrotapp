@@ -290,7 +290,7 @@
     var lang = C.language[s.language];
     var langName = (C.languageOptions.find(function (o) { return o.code === s.language; }) || {}).name || s.language;
     if (!lang) return { available: false, notice: langName + " is coming soon. Choose French to practise today.", langName: langName };
-    var level = s.level, notice = "";
+    var level = C.levelOptions.indexOf(s.level) >= 0 ? s.level : C.levelOptions[0], notice = "";
     var days = lang.levels[level];
     if (!days) {
       var first = Object.keys(lang.levels)[0];

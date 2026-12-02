@@ -15,7 +15,7 @@
       stars: [],          // [{ id, itemId, title, type, topic, date, bright, at }]
       books: [],          // [{ id, title, author, topic, startPage, nextPage, startedAt }]
       days: {},           // { "2026-11-28": { done:{}, notes:{}, answers:{}, opened:{} } }
-      settings: { language: "fr", level: "intermediate", skyFilter: "all", interests: [], currentBook: null }
+      settings: { language: "fr", level: "beginner", skyFilter: "all", interests: [], currentBook: null }
     };
   }
 

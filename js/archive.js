@@ -52,7 +52,16 @@
     return el("section", { class: "np-sec" + (cls ? " " + cls : "") }, [el("h4", { class: "np-label", text: title }), children]);
   }
   function fmtSec(s) { s = s || 0; return s >= 60 ? Math.round(s / 6) / 10 + " min" : s + " sec"; }
+  /** A list that shows at most `max` items, then "and N more". */
+  function shortList(items, max, render) {
+    var shown = items.slice(0, max).map(render);
+    if (items.length > max) shown.push(el("li", { class: "np-more", text: "and " + (items.length - max) + " more" }));
+    return el("ul", { class: "np-list" }, shown);
+  }
 
+  /* The page is built in a fixed order, so every day reads the same way:
+     1. masthead  2. the reading (headline + what I said / wrote)
+     3. a tidy grid of small sections, most important first.         */
   function paper(k) {
     var d = Store.dayData(k) || { done: {}, notes: {}, answers: {} };
     var a = Store.artic(k), day = A.dayItems(k);
@@ -70,17 +79,17 @@
       el("div", { class: "mast-rule" })
     ]));
 
-    // Lead story: the articulation practice
+    // 1. The reading
     var lead = el("section", { class: "np-lead" }, [
-      el("p", { class: "np-label", text: "Articulation" }),
+      el("p", { class: "np-label", text: "Today's reading" }),
       el("h2", { class: "np-headline", text: headline(k) })
     ]);
     if (a.read) {
-      var bits = [a.read.author, (a.read.to - a.read.from + 1) + (a.read.to > a.read.from ? " pages" : " page")];
-      if (a.speak) bits.push("spoke " + fmtSec(a.speak.seconds));
-      if (a.write && a.write.text) bits.push("wrote " + A.wordCount(a.write.text) + " words");
-      lead.appendChild(el("p", { class: "np-deck", text: bits.filter(Boolean).join(" · ") }));
-      var cols = el("div", { class: "np-cols" });
+      var facts = [a.read.author, (a.read.to - a.read.from + 1) + (a.read.to > a.read.from ? " pages" : " page")];
+      if (a.speak) facts.push("spoke " + fmtSec(a.speak.seconds));
+      if (a.write && a.write.text) facts.push("wrote " + A.wordCount(a.write.text) + " words");
+      lead.appendChild(el("p", { class: "np-deck", text: facts.filter(Boolean).join("  ·  ") }));
+      var cols = el("div", { class: "np-two" });
       if (a.speak) cols.appendChild(el("div", { class: "np-col" }, [el("h4", { class: "np-sub", text: "What I said" }), el("p", { class: "np-text dropcap", text: A.cap(a.speak.transcript) })]));
       if (a.write && a.write.text) cols.appendChild(el("div", { class: "np-col" }, [el("h4", { class: "np-sub", text: "What I wrote" }), el("p", { class: "np-text", text: a.write.text })]));
       if (cols.children.length) lead.appendChild(cols);
@@ -89,61 +98,56 @@
     }
     sheet.appendChild(lead);
 
-    // Row 1: words, coach, explored
-    var row1 = el("div", { class: "np-row" });
+    // 2. Small sections, always in the same order
+    var grid = el("div", { class: "np-grid" });
     var learned = A.learnedOn(k);
     if (learned.length) {
-      row1.appendChild(section("Words of the day", el("ul", { class: "np-list" }, learned.map(function (x) {
-        return el("li", {}, [el("strong", { text: x.term }), el("span", { text: " — " + (x.meaning || "") })]);
+      grid.appendChild(section("Words of the day", el("ul", { class: "np-list np-words" }, learned.map(function (x) {
+        return el("li", {}, [el("strong", { text: x.term }), el("span", { text: x.meaning || "" })]);
       })), "boxed"));
     }
     var coach = a.coach && !a.coach.skipped ? a.coach : null, fb = a.write && a.write.feedback;
     if (coach || fb) {
       var cc = [];
-      if (coach) cc.push(el("p", { class: "np-text", text: coach.reaction }));
+      var said = (coach && coach.reaction) || (fb && fb.reaction);
+      if (said) cc.push(el("p", { class: "np-text", text: said }));
       var corr = [].concat((coach && coach.corrections) || [], (fb && fb.corrections) || []).slice(0, 3);
-      corr.forEach(function (c) { cc.push(el("p", { class: "np-corr" }, [el("s", { text: c.said || c.wrote }), " → ", el("strong", { text: c.better })])); });
-      row1.appendChild(section("The coach's note", cc));
+      if (corr.length) cc.push(el("ul", { class: "np-list" }, corr.map(function (c) {
+        return el("li", { class: "np-corr" }, [el("s", { text: c.said || c.wrote }), el("span", { text: " → " }), el("strong", { text: c.better })]);
+      })));
+      grid.appendChild(section("The coach's note", cc));
     }
     var explored = Object.keys(done).filter(function (id) { return EXPLORE_TYPES[done[id].type]; });
     if (explored.length) {
-      row1.appendChild(section("Explored", el("ul", { class: "np-list" }, explored.map(function (id) {
-        return el("li", {}, [el("span", { class: "np-kind", text: done[id].type }), " " + done[id].title]);
-      }))));
+      grid.appendChild(section("Explored", shortList(explored, 5, function (id) {
+        return el("li", {}, [el("span", { class: "np-kind", text: done[id].type }), el("span", { text: done[id].title })]);
+      })));
     }
-    if (row1.children.length) sheet.appendChild(row1);
-
-    // Row 2: creative, moment, stars, language, other
-    var row2 = el("div", { class: "np-row" });
-    row2.appendChild(section("Made by hand", [
+    grid.appendChild(section("Made by hand", [
       el("p", { class: "np-title", text: (Store.isDone(k, day.creative.id) ? "✓ " : "") + day.creative.title }),
-      el("p", { class: "np-text small", text: day.creative.task })
+      el("p", { class: "np-text", text: day.creative.task })
     ]));
-    row2.appendChild(section("Be in the moment", el("p", { class: "np-text italic", text: (Store.isDone(k, day.moment.id) ? "✓ " : "") + day.moment.text })));
-    if (stars.length) {
-      row2.appendChild(section("Stars", el("ul", { class: "np-list" }, stars.map(function (s) {
-        return el("li", { text: (s.bright ? "★ " : "✦ ") + s.title });
-      }))));
-    }
+    grid.appendChild(section("Be in the moment", el("p", { class: "np-text italic", text: (Store.isDone(k, day.moment.id) ? "✓ " : "") + day.moment.text })));
     var langAnswers = Object.keys(d.answers || {}).filter(function (x) { return x.indexOf("lang:") === 0; });
     if (day.lang.available && (Store.isDone(k, day.items.lang.id) || langAnswers.length)) {
-      row2.appendChild(section("Language corner", el("ul", { class: "np-list" }, day.lang.day.words.map(function (w) {
-        return el("li", {}, [el("strong", { text: w.word }), " — " + w.meaning]);
+      grid.appendChild(section("Language corner", el("ul", { class: "np-list np-words" }, day.lang.day.words.map(function (w) {
+        return el("li", {}, [el("strong", { text: w.word }), el("span", { text: w.meaning })]);
       }))));
+    }
+    if (stars.length) {
+      grid.appendChild(section("Stars", shortList(stars, 6, function (s) { return el("li", { text: (s.bright ? "★ " : "✦ ") + s.title }); })));
     }
     var known = {};
     day.list.forEach(function (i) { known[i.id] = 1; });
     var other = Object.keys(done).filter(function (id) { return !known[id] && !EXPLORE_TYPES[done[id].type]; });
-    if (other.length) {
-      row2.appendChild(section("Also that day", el("ul", { class: "np-list" }, other.map(function (id) { return el("li", { text: done[id].title }); }))));
-    }
+    if (other.length) grid.appendChild(section("Also that day", shortList(other, 5, function (id) { return el("li", { text: done[id].title }); })));
     var chat = (d.chats && d.chats.express) || [];
     if (chat.length) {
-      row2.appendChild(section("A conversation", el("ul", { class: "np-list" }, chat.map(function (m) {
+      grid.appendChild(section("A conversation", shortList(chat, 4, function (m) {
         return el("li", {}, [el("strong", { text: m.role === "user" ? "Me: " : "Coach: " }), m.text]);
-      }))));
+      })));
     }
-    sheet.appendChild(row2);
+    sheet.appendChild(grid);
     sheet.appendChild(el("div", { class: "scribbles" }));
     sheet.appendChild(el("footer", { class: "np-foot", text: "Printed on this device · " + stars.length + (stars.length === 1 ? " star" : " stars") + " that day" }));
     return sheet;

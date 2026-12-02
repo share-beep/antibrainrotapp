@@ -772,3 +772,88 @@ body[data-view="today"] .grid select option { color: #000; background: #fff; }
 body[data-view="today"] .grid .chart rect[fill="#d6d6d6"] { fill: rgba(255,255,255,.25); }
 body[data-view="today"] .ig-visual { border-color: rgba(255,255,255,.14); }
 body[data-view="today"] .v-article, body[data-view="today"] .v-news, body[data-view="today"] .v-poem { color: #111; }
+
+/* =====================================================================
+   v5: ice-cube cards — frosted, slightly raised glass blocks
+   ===================================================================== */
+body[data-view="today"] .grid .card:not(.flip),
+body[data-view="today"] .grid .face {
+  position: relative; isolation: isolate;
+  background: linear-gradient(155deg, rgba(255,255,255,.17) 0%, rgba(255,255,255,.07) 42%, rgba(255,255,255,.035) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%) brightness(1.12);
+  backdrop-filter: blur(16px) saturate(140%) brightness(1.12);
+  border: 1px solid rgba(255,255,255,.2);
+  border-top-color: rgba(255,255,255,.5);
+  border-left-color: rgba(255,255,255,.34);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.5),          /* bright top edge */
+    inset 1px 0 1px rgba(255,255,255,.2),          /* left edge */
+    inset 0 -4px 12px rgba(0,0,0,.35),             /* depth at the bottom */
+    inset 0 0 30px rgba(255,255,255,.05),          /* frosty inner glow */
+    0 3px 0 -1px rgba(255,255,255,.08),            /* the block's thickness */
+    0 28px 44px -20px rgba(0,0,0,.95);             /* lifted off the sky */
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+/* frost texture + a soft shine in the top-left corner */
+body[data-view="today"] .grid .card:not(.flip)::before,
+body[data-view="today"] .grid .face::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none; opacity: .09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body[data-view="today"] .grid .card:not(.flip)::after,
+body[data-view="today"] .grid .face::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 70% at 0% 0%, rgba(255,255,255,.16), transparent 55%),
+              linear-gradient(180deg, transparent 70%, rgba(255,255,255,.04));
+}
+body[data-view="today"] .grid .card[role="button"]:not(.flip):hover {
+  transform: translateY(-3px);
+  border-color: rgba(255,255,255,.3); border-top-color: rgba(255,255,255,.62);
+}
+body[data-view="today"] .grid .face-back { background: linear-gradient(155deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.06) 45%, rgba(255,255,255,.03) 100%); }
+body[data-view="today"] .grid .face { background-color: rgba(30,30,36,.25); }
+body[data-view="today"] .sky-strip { box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+/* inner tiles in the Language Corner: small frosted chips */
+body[data-view="today"] .grid .word { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+
+/* =====================================================================
+   v5: newspaper page — calmer, easier to read
+   ===================================================================== */
+.paper { font-family: var(--serif); }
+.mast-top { font: 600 10.5px/1.2 var(--sans); letter-spacing: .12em; color: #333; }
+.mast-title { font-size: clamp(30px, 5.4vw, 58px); margin: 14px 0 10px; white-space: nowrap; }
+@media (min-width: 760px) and (max-width: 1099px) { .mast-title { font-size: clamp(26px, 4.6vw, 44px); } }
+.mast-rule { margin-bottom: 26px; }
+.np-label { font: 700 11px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: #111; margin: 0 0 10px; }
+.np-lead { margin-bottom: 30px; }
+.np-headline { font: 700 clamp(28px, 4vw, 42px)/1.1 var(--serif); margin: 0 0 10px; letter-spacing: -0.01em; }
+.np-deck { font: italic 16px/1.5 var(--serif); color: #555; margin: 0 0 18px; }
+.np-two { display: grid; grid-template-columns: 1fr; gap: 22px; border-top: 1px solid #111; padding-top: 16px; }
+@media (min-width: 1100px) { .np-two { grid-template-columns: 1fr 1fr; gap: 34px; } }
+.np-sub { font: 700 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: #555; margin: 0 0 10px; }
+.np-text { font: 16px/1.62 var(--serif); text-align: left; hyphens: none; margin: 0 0 8px; color: #1a1a1a; }
+.dropcap::first-letter { font: 700 50px/0.85 var(--serif); padding: 5px 8px 0 0; }
+
+.np-grid { display: grid; grid-template-columns: 1fr; gap: 26px 30px; border-top: 3px double #111; padding-top: 22px; }
+@media (min-width: 760px) { .np-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .np-grid { grid-template-columns: repeat(3, 1fr); } }
+.np-row { display: none; } /* old layout */
+.np-sec, .np-sec + .np-sec { padding: 12px 0 0; border: 0; border-top: 1px solid #111; }
+@media (min-width: 680px) { .np-sec + .np-sec { border-left: 0; } }
+.np-sec.boxed { outline: 0; border: 1.5px solid #111; padding: 14px 16px; background: rgba(0,0,0,.02); }
+@media (min-width: 760px) { .np-sec.boxed { grid-row: span 2; } }
+.np-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; font: 15px/1.45 var(--serif); }
+.np-words li { display: flex; flex-direction: column; gap: 1px; }
+.np-words li strong { font-size: 16px; }
+.np-words li span { color: #555; font-size: 14px; }
+.np-list li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.np-words li { flex-wrap: nowrap; align-items: flex-start; }
+.np-kind { flex: none; font: 700 9.5px/1.4 var(--sans); padding: 0 5px; }
+.np-corr s { color: #888; }
+.np-more { color: #777; font-style: italic; }
+.np-title { font: 700 17px/1.3 var(--serif); margin: 0 0 6px; }
+.np-foot { margin-top: 26px; }
+.np-list li:not(.np-words li) { display: block; }
+.np-kind { display: inline-block; margin-right: 6px; vertical-align: 1px; }
+@media (max-width: 1099px) { .np-two .np-col + .np-col { border-left: 0; padding-left: 0; border-top: 1px solid #ddd; padding-top: 16px; } }
+@media (min-width: 1100px) { .np-two .np-col + .np-col { border-left: 1px solid #ccc; padding-left: 30px; } }
