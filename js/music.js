@@ -20,7 +20,7 @@
   function cfg() {
     var m = Store.settings().music || {};
     return {
-      source: m.source || (defaults.playlist && !defaults.radioUrl ? "youtube" : "radio"),
+      source: m.source || defaults.source || (defaults.playlist ? "youtube" : "radio"),
       radioUrl: m.radioUrl != null ? m.radioUrl : (defaults.radioUrl || ""),
       radioName: m.radioName || defaults.radioName || "Radio",
       playlist: m.playlist != null ? m.playlist : (defaults.playlist || ""),

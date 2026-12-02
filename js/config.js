@@ -14,8 +14,9 @@ window.APP_CONFIG = {
      radioUrl: the radio's own https:// live stream address.
      playlist: a YouTube playlist link (Share → Copy link on YouTube). */
   music: {
+    source: "youtube",              // what plays first: "youtube" or "radio"
     radioName: "Radyo Voyage",
     radioUrl: "https://live.radyovoyage.com",
-    playlist: ""
+    playlist: "https://www.youtube.com/playlist?list=PLqbnXOQwShKPD6_1_x2iP4rxXHRVHqtjP"   // Dünyadan Sesler
   }
 };
