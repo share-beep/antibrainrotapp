@@ -15,7 +15,7 @@ window.APP_CONFIG = {
      playlist: a YouTube playlist link (Share → Copy link on YouTube). */
   music: {
     radioName: "Radyo Voyage",
-    radioUrl: "",
+    radioUrl: "https://live.radyovoyage.com",
     playlist: ""
   }
 };

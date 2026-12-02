@@ -918,3 +918,4 @@ body[data-view="today"] .grid .btn, body[data-view="today"] .grid .btn-done.is-d
 .yt-mini iframe { width: 200px; height: 200px; display: block; border: 0; }
 /* keep the newspaper page-turn bar clear of the music button */
 .modal.paper-mode ~ .music, body.modal-open .music { bottom: max(16px, env(safe-area-inset-bottom)); }
+.mp-open { margin-top: 10px; display: inline-flex; text-decoration: none; }

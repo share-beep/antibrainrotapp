@@ -14,7 +14,7 @@
 (function () {
   var A = window.ABR, el = A.el;
   var defaults = (window.APP_CONFIG && window.APP_CONFIG.music) || {};
-  var audio = null, yt = null, ytReady = false, ytLoading = false, playing = false, pausedForMic = false;
+  var audio = null, yt = null, ytReady = false, ytLoading = false, playing = false, pausedForMic = false, radioError = false;
   var root, btn, panel, ytBox;
 
   function cfg() {
@@ -52,9 +52,13 @@
       audio = new Audio(c.radioUrl);
       audio.setAttribute("data-src", c.radioUrl);
       audio.preload = "none";
-      audio.addEventListener("error", function () { setPlaying(false); A.toast("The radio could not be played. Check the link in the music panel."); });
+      audio.addEventListener("error", function () {
+        radioError = true; setPlaying(false); openPanel();
+        A.toast("This link didn't play here. You can open the radio in a new tab instead.");
+      });
     }
     audio.volume = c.volume;
+    radioError = false;
     audio.play().then(function () { setPlaying(true); }, function () { setPlaying(false); });
   }
 
@@ -155,6 +159,9 @@
       el("button", { type: "button", class: "btn", text: playing ? "Pause" : "Play", onclick: function () { if (playing) pause(); else play(); } }),
       el("span", { class: "mp-vol" }, [el("span", { text: "🔈" }), vol, el("span", { text: "🔊" })])
     ]));
+    if (c.source === "radio" && radioError && c.radioUrl) {
+      panel.appendChild(el("a", { class: "btn-done small mp-open", href: c.radioUrl, target: "_blank", rel: "noopener", text: "Open " + c.radioName + " in a new tab ↗" }));
+    }
     panel.appendChild(el("details", { class: "mp-links" }, [
       el("summary", { text: "Change the link" }),
       nameInput, linkInput,
