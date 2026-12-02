@@ -142,6 +142,22 @@
     },
     newId: uid,
 
+    /* ---- highlights on archive pages ---- */
+    highlights: function (date) {
+      return (state.days[date] && state.days[date].highlights) || [];
+    },
+    addHighlight: function (date, h) {
+      var d = day(date);
+      h.id = uid();
+      (d.highlights = d.highlights || []).push(h);
+      persist();
+    },
+    removeHighlight: function (date, id) {
+      var d = day(date);
+      d.highlights = (d.highlights || []).filter(function (h) { return h.id !== id; });
+      persist();
+    },
+
     /* ---- exercise answers ---- */
     answer: function (date, key) {
       return (state.days[date] && state.days[date].answers && state.days[date].answers[key]) || "";

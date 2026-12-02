@@ -618,3 +618,20 @@ body.modal-open #app { visibility: hidden; }
   text-shadow: 0 0 2px #fbfaf6, 0 0 4px #fbfaf6, 0 0 6px #fbfaf6;
 }
 .modal.paper-mode:not([hidden]) ~ .toast { bottom: 96px; }
+
+/* Notes: drag to move, double-tap to edit */
+.hand-note { cursor: move; touch-action: none; user-select: none; -webkit-user-select: none; }
+.hand-note.editing { cursor: text; user-select: text; -webkit-user-select: text; background: rgba(29, 58, 168, .06); outline: 1px dashed rgba(29, 58, 168, .4); }
+.hand-note.dragging { opacity: .8; z-index: 5; }
+.hand-note.on-page { transform-origin: left top; }
+/* Note mode: the page shows a pen cursor */
+.sheet-wrap { cursor: auto; }
+.sheet-wrap.note-mode, .sheet-wrap.note-mode .paper { cursor: crosshair; }
+.sheet-wrap.note-mode .paper { user-select: none; -webkit-user-select: none; }
+.pen-btn.on { background: #1d3aa8; color: #fff; }
+/* Highlighter */
+mark.hl { background: linear-gradient(transparent 12%, rgba(255, 230, 0, .55) 12%, rgba(255, 230, 0, .55) 88%, transparent 88%); color: inherit; cursor: pointer; padding: 0 1px; }
+.hl-btn {
+  position: fixed; z-index: 4; border: 0; border-radius: 99px; padding: 8px 14px; font-weight: 600; font-size: 14px;
+  background: #111; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.35); cursor: pointer;
+}

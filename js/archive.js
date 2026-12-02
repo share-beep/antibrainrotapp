@@ -149,37 +149,85 @@
     return sheet;
   }
 
-  /* ---------------- Handwritten margin notes ---------------- */
+  /* ---------------- Handwritten notes ----------------
+     - drag a note to move it (move cursor on hover)
+     - double-click / double-tap a note to edit it
+     - Enter finishes writing (Shift+Enter = new line)          */
   function seeded(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return (Math.abs(h) % 100) / 100; }
+  function clampPos(p) { return { x: Math.round(Math.min(94, Math.max(0, p.x)) * 10) / 10, y: Math.round(Math.min(98, Math.max(0, p.y)) * 10) / 10 }; }
 
-  function handNote(k, ctx, n, onEmpty) {
+  function handNote(k, ctx, n, ctl) {
     var tilt = (seeded(n.id || String(n.at)) * 5 - 2.5).toFixed(2);
-    var style = "transform: rotate(" + tilt + "deg)";
-    if (n.pos) {
-      // A note written at a spot on the page: placed there, growing left if near the right edge.
-      var shift = n.pos.x > 72 ? "translate(-100%, -55%)" : "translate(-6px, -55%)";
-      style = "left:" + n.pos.x + "%; top:" + n.pos.y + "%; transform: " + shift + " rotate(" + tilt + "deg)";
-    }
-    var node = el("div", {
-      class: "hand-note" + (n.pos ? " on-page" : ""), contenteditable: "true", spellcheck: "false", role: "textbox", "aria-label": "Handwritten note",
-      "data-placeholder": "write here…", style: style
-    });
+    var node = el("div", { class: "hand-note", spellcheck: "false", role: "textbox", "aria-label": "Handwritten note", "data-placeholder": "write here…" });
+    node.style.transform = "rotate(" + tilt + "deg)";
+    if (n.pos) { node.classList.add("on-page"); node.style.left = n.pos.x + "%"; node.style.top = n.pos.y + "%"; }
     node.textContent = n.text || "";
-    node.addEventListener("click", A.stop);
+    var id = n.id;
+
+    function save(extra) { id = Store.saveNote(k, ctx, id, node.innerText.replace(/\n$/, ""), n.label || "Margin", extra || (n.pos ? { pos: n.pos } : null)); }
+
+    function startEdit() {
+      node.setAttribute("contenteditable", "true");
+      node.classList.add("editing");
+      node.focus();
+      var r = document.createRange(); r.selectNodeContents(node); r.collapse(false);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    }
+    function endEdit() {
+      node.removeAttribute("contenteditable");
+      node.classList.remove("editing");
+      if (!node.innerText.trim()) { if (id) Store.deleteNote(k, ctx, id); node.remove(); }
+      ctl.onNoteDone();
+    }
+    node.addEventListener("input", function () { save(); });
+    node.addEventListener("blur", endEdit);
+    node.addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" && !e.shiftKey) || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); node.blur(); }
+    });
     node.addEventListener("paste", function (e) {
       e.preventDefault();
-      var t = (e.clipboardData || window.clipboardData).getData("text");
-      document.execCommand("insertText", false, t);
+      document.execCommand("insertText", false, (e.clipboardData || window.clipboardData).getData("text"));
     });
-    var id = n.id;
-    node.addEventListener("input", function () { id = Store.saveNote(k, ctx, id, node.innerText.replace(/\n$/, ""), n.label || "Margin", n.pos ? { pos: n.pos } : null); });
-    node.addEventListener("blur", function () {
-      if (!node.innerText.trim()) { if (id) Store.deleteNote(k, ctx, id); onEmpty(); }
+    node.addEventListener("click", A.stop);
+
+    // Drag to move; double-tap to edit.
+    var drag = null, lastTap = 0;
+    node.addEventListener("pointerdown", function (e) {
+      if (node.isContentEditable || e.button > 0) return;
+      e.preventDefault(); e.stopPropagation();
+      drag = { x: e.clientX, y: e.clientY, moved: false };
+      node.setPointerCapture(e.pointerId);
     });
+    node.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+      var wrap = ctl.wrap, wr = wrap.getBoundingClientRect();
+      if (!drag.moved) {
+        // A margin note becomes a note on the page when it is first moved.
+        var nr = node.getBoundingClientRect();
+        if (!n.pos) { n.pos = { x: (nr.left - wr.left) / wr.width * 100, y: (nr.top - wr.top) / wr.height * 100 }; node.classList.add("on-page"); wrap.appendChild(node); }
+        drag.start = { x: n.pos.x, y: n.pos.y };
+        drag.moved = true;
+        node.classList.add("dragging");
+      }
+      n.pos = clampPos({ x: drag.start.x + dx / wr.width * 100, y: drag.start.y + dy / wr.height * 100 });
+      node.style.left = n.pos.x + "%"; node.style.top = n.pos.y + "%";
+    });
+    node.addEventListener("pointerup", function () {
+      if (!drag) return;
+      var moved = drag.moved; drag = null;
+      node.classList.remove("dragging");
+      if (moved) { save({ pos: n.pos }); return; }
+      var now = Date.now();
+      if (now - lastTap < 400) startEdit();
+      lastTap = now;
+    });
+    node.startEdit = startEdit;
     return node;
   }
 
-  function placeNotes(stage, sheet, k, rerender) {
+  function placeNotes(stage, sheet, k, ctl) {
     var d = Store.dayData(k) || {};
     var notes = [];
     Object.keys(d.notes || {}).forEach(function (ctx) { (d.notes[ctx] || []).forEach(function (n) { notes.push({ ctx: ctx, n: n }); }); });
@@ -187,27 +235,60 @@
     var wide = window.innerWidth >= 760;
     var left = stage.querySelector(".margin.left"), right = stage.querySelector(".margin.right"), foot = sheet.querySelector(".scribbles");
     [left, right, foot].forEach(function (z) { z.innerHTML = ""; });
-    var wrap = stage.querySelector(".sheet-wrap");
-    wrap.querySelectorAll(".hand-note.on-page").forEach(function (x) { x.remove(); });
+    ctl.wrap.querySelectorAll(".hand-note.on-page").forEach(function (x) { x.remove(); });
     var loose = notes.filter(function (x) { return !x.n.pos; });
-    notes.filter(function (x) { return x.n.pos; }).forEach(function (x) { wrap.appendChild(handNote(k, x.ctx, x.n, rerender)); });
-    loose.forEach(function (x, i) {
-      var zone = wide ? (i % 2 ? right : left) : foot;
-      zone.appendChild(handNote(k, x.ctx, x.n, rerender));
-    });
+    notes.filter(function (x) { return x.n.pos; }).forEach(function (x) { ctl.wrap.appendChild(handNote(k, x.ctx, x.n, ctl)); });
+    loose.forEach(function (x, i) { (wide ? (i % 2 ? right : left) : foot).appendChild(handNote(k, x.ctx, x.n, ctl)); });
     foot.hidden = wide || !loose.length;
-    return { addAt: function (pos) {
-      var node = handNote(k, "margin", { id: null, text: "", at: Date.now(), label: "Margin", pos: pos }, rerender);
-      wrap.appendChild(node);
-      node.focus();
-    }, add: function () {
-      var zone = wide ? (notes.length % 2 ? right : left) : foot;
-      foot.hidden = wide;
-      var node = handNote(k, "margin", { id: null, text: "", at: Date.now(), label: "Margin" }, rerender);
-      zone.appendChild(node);
-      node.focus();
-      node.scrollIntoView({ behavior: "smooth", block: "center" });
-    } };
+  }
+
+  /* ---------------- Highlighter ----------------
+     Select printed text → "Highlight". Tap a highlight to remove it. */
+  var HL_SELECTOR = ".np-headline, .np-deck, .np-text, .np-list li, .np-title, .np-corr";
+
+  function textOffset(container, node, offset) {
+    var r = document.createRange();
+    r.selectNodeContents(container);
+    r.setEnd(node, offset);
+    return r.toString().length;
+  }
+  function wrapText(container, start, end, id) {
+    var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT), pos = 0, parts = [], t;
+    while ((t = walker.nextNode())) {
+      var len = t.nodeValue.length, a = Math.max(start, pos), b = Math.min(end, pos + len);
+      if (a < b) parts.push({ node: t, from: a - pos, to: b - pos });
+      pos += len;
+    }
+    parts.forEach(function (p) {
+      var node = p.node;
+      if (p.to < node.nodeValue.length) node.splitText(p.to);
+      if (p.from > 0) node = node.splitText(p.from);
+      var mark = el("mark", { class: "hl", "data-hl-id": id, title: "Tap to remove the highlight" });
+      node.parentNode.insertBefore(mark, node);
+      mark.appendChild(node);
+    });
+  }
+  function applyHighlights(sheet, k) {
+    var blocks = sheet.querySelectorAll(HL_SELECTOR);
+    blocks.forEach(function (b, i) { b.setAttribute("data-hl", String(i)); });
+    Store.highlights(k).forEach(function (h) {
+      var b = sheet.querySelector('[data-hl="' + h.key + '"]');
+      if (b) wrapText(b, h.start, h.end, h.id);
+    });
+  }
+  /** Turns the current text selection inside the page into saved highlights. */
+  function highlightSelection(sheet, k) {
+    var sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return false;
+    var range = sel.getRangeAt(0), made = false;
+    sheet.querySelectorAll("[data-hl]").forEach(function (b) {
+      if (!range.intersectsNode(b)) return;
+      var start = b.contains(range.startContainer) ? textOffset(b, range.startContainer, range.startOffset) : 0;
+      var end = b.contains(range.endContainer) ? textOffset(b, range.endContainer, range.endOffset) : b.textContent.length;
+      if (end > start) { Store.addHighlight(k, { key: b.getAttribute("data-hl"), start: start, end: end }); made = true; }
+    });
+    sel.removeAllRanges();
+    return made;
   }
 
   /* ---------------- The page viewer ---------------- */
@@ -219,19 +300,32 @@
       var holder = el("div", { class: "sheet-holder" });
       var wrap = el("div", { class: "sheet-wrap" }, [leftM, holder, rightM]);
       stage.appendChild(wrap);
-      var notesCtl;
+      var sheet, noteMode = false;
+      var ctl = { wrap: wrap, onNoteDone: function () { setNoteMode(false); } };
 
       var olderBtn = el("button", { type: "button", class: "turn-btn", html: "← <span>Older</span>", "aria-label": "Older day", onclick: function (e) { e.stopPropagation(); turn(-1); } });
       var newerBtn = el("button", { type: "button", class: "turn-btn", html: "<span>Newer</span> →", "aria-label": "Newer day", onclick: function (e) { e.stopPropagation(); turn(1); } });
-      var penBtn = el("button", { type: "button", class: "pen-btn", html: ICON.pen + " Write in the margin", onclick: function (e) { e.stopPropagation(); notesCtl.add(); } });
-      stage.appendChild(el("nav", { class: "paper-nav", onclick: A.stop }, [olderBtn, penBtn, newerBtn]));
+      var noteBtn = el("button", { type: "button", class: "pen-btn", "aria-pressed": "false", onmousedown: function (e) { e.preventDefault(); }, onclick: function (e) { e.stopPropagation(); setNoteMode(!noteMode); } });
+      stage.appendChild(el("nav", { class: "paper-nav", onclick: A.stop }, [olderBtn, noteBtn, newerBtn]));
+      var hlBtn = el("button", { type: "button", class: "hl-btn", hidden: true, html: "🖍 Highlight", onmousedown: function (e) { e.preventDefault(); } });
+      stage.appendChild(hlBtn);
       body.appendChild(stage);
+
+      function setNoteMode(on) {
+        noteMode = on;
+        wrap.classList.toggle("note-mode", on);
+        noteBtn.classList.toggle("on", on);
+        noteBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        noteBtn.innerHTML = on ? ICON.pen + " Tap where to write · Enter to finish" : ICON.pen + " Add note";
+      }
+      setNoteMode(false);
 
       function draw() {
         holder.innerHTML = "";
-        var sheet = paper(k);
+        sheet = paper(k);
         holder.appendChild(sheet);
-        notesCtl = placeNotes(stage, sheet, k, draw);
+        applyHighlights(sheet, k);
+        placeNotes(stage, sheet, k, ctl);
         olderBtn.disabled = idx <= 0;
         newerBtn.disabled = idx >= dates.length - 1;
       }
@@ -241,29 +335,53 @@
         if (busy || ni < 0 || ni >= dates.length) return;
         busy = true;
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        setNoteMode(false);
         wrap.className = "sheet-wrap turn-out-" + (dir > 0 ? "next" : "prev");
         setTimeout(function () {
           idx = ni; k = dates[idx];
           draw();
           wrap.className = "sheet-wrap turn-in-" + (dir > 0 ? "next" : "prev");
-          stage.parentNode && (stage.closest(".modal-panel").scrollTop = 0);
+          stage.closest(".modal-panel").scrollTop = 0;
           setTimeout(function () { wrap.className = "sheet-wrap"; busy = false; }, 320);
         }, 260);
       }
 
-      // Tap anywhere on the page → a handwritten note at that spot
+      // Note mode: tap the page where the note should go.
       wrap.addEventListener("click", function (e) {
-        if (e.target.closest(".hand-note, button, a") || busy) return;
-        if (window.getSelection && String(window.getSelection()).length) return; // selecting text, not writing
+        if (busy || e.target.closest(".hand-note, button, a")) return;
+        var mark = e.target.closest("mark.hl");
+        if (!noteMode) {
+          if (mark && window.getSelection().isCollapsed) { Store.removeHighlight(k, mark.getAttribute("data-hl-id")); draw(); }
+          return;
+        }
         var r = wrap.getBoundingClientRect();
-        var pos = { x: Math.round((e.clientX - r.left) / r.width * 1000) / 10, y: Math.round((e.clientY - r.top) / r.height * 1000) / 10 };
-        notesCtl.addAt(pos);
+        var pos = clampPos({ x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 - 1.2 });
+        var node = handNote(k, "margin", { id: null, text: "", at: Date.now(), label: "Margin", pos: pos }, ctl);
+        wrap.appendChild(node);
+        node.startEdit();
       });
-      if (!openDay.hinted) { openDay.hinted = true; A.toast("Tip: tap anywhere on the page to write there."); }
+
+      // Highlighter: a small button appears under selected text.
+      function onSelection() {
+        var sel = window.getSelection();
+        if (noteMode || !sel.rangeCount || sel.isCollapsed || !sheet || !sheet.contains(sel.anchorNode) || (document.activeElement && document.activeElement.isContentEditable)) { hlBtn.hidden = true; return; }
+        var rects = sel.getRangeAt(0).getClientRects();
+        var last = rects[rects.length - 1];
+        if (!last) { hlBtn.hidden = true; return; }
+        hlBtn.hidden = false;
+        hlBtn.style.left = Math.min(window.innerWidth - 130, Math.max(10, last.right - 60)) + "px";
+        hlBtn.style.top = Math.min(window.innerHeight - 60, last.bottom + 10) + "px";
+      }
+      document.addEventListener("selectionchange", onSelection);
+      hlBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        hlBtn.hidden = true;
+        if (highlightSelection(sheet, k)) draw();
+      });
 
       // Click outside the page → back to the list
       stage.addEventListener("click", function (e) {
-        if (e.target.closest(".sheet-wrap, .paper-nav")) return;
+        if (e.target.closest(".sheet-wrap, .paper-nav, .hl-btn")) return;
         Modal.close();
       });
       // Keyboard and swipe
@@ -278,11 +396,17 @@
       holder.addEventListener("touchend", function (e) {
         if (sx === null) return;
         var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? 1 : -1);
         sx = null;
+        if (!window.getSelection().isCollapsed) return; // selecting text, not turning
+        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? 1 : -1);
       });
-      m.onClose(function () { document.removeEventListener("keydown", onKey); if (document.body.getAttribute("data-view") === "archive") render(); });
+      m.onClose(function () {
+        document.removeEventListener("keydown", onKey);
+        document.removeEventListener("selectionchange", onSelection);
+        if (document.body.getAttribute("data-view") === "archive") render();
+      });
       draw();
+      if (!openDay.hinted) { openDay.hinted = true; A.toast("Select text to highlight it. “Add note” lets you write anywhere."); }
     }, { paper: true, label: "Newspaper page" });
   }
 
