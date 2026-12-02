@@ -9,7 +9,7 @@
   /* ---------------- Header ---------------- */
   var headerSky;
   function renderHeader() {
-    document.getElementById("edition-date").textContent = A.pretty(TODAY) + " · Edition No. " + A.editionNo(TODAY);
+    document.getElementById("edition-date").textContent = A.pretty(TODAY);
     updateHeaderStats();
     if (!headerSky) {
       headerSky = new SkyView(document.getElementById("sky-bg"), {
@@ -326,7 +326,7 @@
           done ? el("span", { class: "ig-done", text: "✓" }) : null
         ]);
       })),
-      el("div", { class: "card-foot" }, [el("span", { class: "muted", text: n + " of 5 explored · that's all for today" }), el("span", { class: "more", html: "Open Explore " + ICON.arrow })])
+      el("div", { class: "card-foot" }, [el("span", { class: "muted", text: n + " / 5" }), el("span", { class: "more", html: "Open Explore " + ICON.arrow })])
     ], function () { location.hash = "#explore"; });
     return c;
   }

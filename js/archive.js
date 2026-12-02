@@ -40,7 +40,7 @@
       var nNotes = Object.keys(d.notes || {}).reduce(function (n, c) { return n + d.notes[c].length; }, 0);
       return el("button", { type: "button", class: "paper-thumb", onclick: function () { openDay(k); } }, [
         el("span", { class: "pt-mast", text: "The Daily Anti-Brain Rot" }),
-        el("span", { class: "pt-date", text: "No. " + A.editionNo(k) + " · " + A.pretty(k) + (k === TODAY ? " · Today" : "") }),
+        el("span", { class: "pt-date", text: A.pretty(k) + (k === TODAY ? " · Today" : "") }),
         el("strong", { class: "pt-head", text: headline(k) }),
         el("span", { class: "pt-meta", text: Object.keys(d.done || {}).length + " done · " + st.length + " ✦ · " + nNotes + (nNotes === 1 ? " note" : " notes") })
       ]);
@@ -71,9 +71,7 @@
     var sheet = el("article", { class: "paper" });
     sheet.appendChild(el("header", { class: "masthead" }, [
       el("div", { class: "mast-top" }, [
-        el("span", { text: "No. " + A.editionNo(k) }),
-        el("span", { text: A.pretty(k) }),
-        el("span", { text: "One edition · No feeds" })
+        el("span", { text: A.pretty(k) })
       ]),
       el("h1", { class: "mast-title", text: "The Daily Anti-Brain Rot" }),
       el("div", { class: "mast-rule" })
