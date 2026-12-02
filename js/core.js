@@ -267,13 +267,27 @@
     };
   }
 
-  /* ---------------- The AI coach server ---------------- */
+  /* ---------------- The AI coach ----------------
+     Two ways to connect:
+     1. Personal: your own Claude API key, saved only on this device (direct mode).
+     2. Shared: a server address in config.js (the optional Cloudflare server). */
+  var VERSION = (function () { var m = (document.currentScript && document.currentScript.src || "").match(/v=(\d+)/); return m ? m[1] : "1"; })();
+  var KEY_STORE = "abr:coach-key";
   function serverUrl() { return ((window.APP_CONFIG && window.APP_CONFIG.feedbackServer) || "").replace(/\/+$/, ""); }
+  function coachKey() { try { return localStorage.getItem(KEY_STORE) || ""; } catch (e) { return ""; } }
+  function setCoachKey(k) { try { if (k) localStorage.setItem(KEY_STORE, k); else localStorage.removeItem(KEY_STORE); } catch (e) { /* storage blocked */ } }
+  function coachReady() { return !!(coachKey() || serverUrl()); }
+  // The path is relative to this file (js/), not to the page.
+  function direct() { return import("./coach-direct.mjs?v=" + VERSION); }
 
   /** Sends a task to the coach. Resolves with the coach's answer, rejects with a friendly message. */
   function askCoach(payload) {
-    var url = serverUrl();
-    if (!url) return Promise.reject(new Error("The AI coach is not connected yet."));
+    var key = coachKey(), url = serverUrl();
+    if (key) {
+      return direct().catch(function () { throw new Error("The coach could not be loaded. Check your internet and reload the page."); })
+        .then(function (m) { return m.ask(key, payload); });
+    }
+    if (!url) return Promise.reject(new Error("The AI coach is not connected yet. Open “Coach settings” to connect it."));
     return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
       .catch(function () { throw new Error("No connection to the coach. Check your internet and try again."); })
       .then(function (res) {
@@ -282,6 +296,44 @@
           return data.result;
         });
       });
+  }
+
+  /** Pop-up where you paste (or remove) your own Claude API key. */
+  function openCoachSettings(onDone) {
+    Modal.open(function (body) {
+      var has = !!coachKey();
+      body.appendChild(popHeader("Coach settings", has ? "Your coach is connected" : "Connect your AI coach",
+        "The coach uses Claude. Paste your own Claude API key: it is saved only in this browser, on this device."));
+      var input = el("input", { type: "password", class: "field", placeholder: has ? "•••••••• (saved)" : "sk-ant-…", autocomplete: "off", spellcheck: "false", "aria-label": "Claude API key" });
+      var msg = el("p", { class: "form-error", "aria-live": "polite" });
+      var save = el("button", { type: "button", class: "btn", text: "Save and check", onclick: function () {
+        var k = input.value.trim();
+        if (!k) { msg.textContent = "Paste your key first."; return; }
+        save.disabled = true; save.textContent = "Checking…"; msg.textContent = "";
+        direct().then(function (m) { return m.verify(k); }, function () { return { ok: false, message: "The coach could not be loaded. Check your internet." }; })
+          .then(function (r) {
+            save.disabled = false; save.textContent = "Save and check";
+            if (!r.ok) { msg.textContent = r.message; return; }
+            setCoachKey(k);
+            toast("✓ Your coach is connected");
+            Modal.close();
+            if (onDone) onDone();
+          });
+      } });
+      body.appendChild(el("label", { class: "field-label" }, ["Claude API key", input]));
+      body.appendChild(msg);
+      body.appendChild(el("div", { class: "actions" }, [
+        save,
+        has ? el("button", { type: "button", class: "btn-link", text: "Remove the key from this device", onclick: function () {
+          setCoachKey(""); toast("The key was removed"); Modal.close(); if (onDone) onDone();
+        } }) : null
+      ]));
+      body.appendChild(el("div", { class: "think" }, [
+        el("strong", { text: "Where do I get a key?" }),
+        el("p", { text: "At console.anthropic.com: create an account, add a little credit under Billing, set a monthly limit under Limits, then API Keys → Create Key. Each piece of feedback costs about one US cent." })
+      ]));
+      body.appendChild(el("p", { class: "muted", text: "Only use your key on your own device. Anyone who uses this browser could use the coach with your key." }));
+    }, { label: "Coach settings" });
   }
 
   /* ---------------- What a given day contains ---------------- */
@@ -396,7 +448,7 @@
     editionNo: editionNo, pick: pick, el: el, topicLabel: topicLabel, cap: cap, stop: stop, wordCount: wordCount, ICON: ICON,
     speak: speak, speakButton: speakButton, toast: toast, doneButton: doneButton, refreshDoneButtons: refreshDoneButtons,
     autosize: autosize, notesArea: notesArea, Modal: Modal, popHeader: popHeader, countdown: countdown,
-    serverUrl: serverUrl, askCoach: askCoach, languageFor: languageFor, exploreFor: exploreFor, dayItems: dayItems,
+    serverUrl: serverUrl, askCoach: askCoach, coachReady: coachReady, openCoachSettings: openCoachSettings, languageFor: languageFor, exploreFor: exploreFor, dayItems: dayItems,
     doneCount: doneCount, totals: totals, learnedOn: learnedOn, views: {}
   };
 })();

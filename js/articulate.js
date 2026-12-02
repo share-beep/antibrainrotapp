@@ -51,6 +51,7 @@
 
     var panel = el("section", { class: "step-panel" });
     root.appendChild(panel);
+    root.appendChild(el("p", { class: "coach-settings-link" }, el("button", { type: "button", class: "btn-link", text: A.coachReady() ? "Coach settings · connected ✓" : "Coach settings · not connected", onclick: function () { A.openCoachSettings(render); } })));
     [null, stepRead, stepSpeak, stepCoach, stepWrite, stepFinish][step](panel, a);
   }
 
@@ -300,11 +301,14 @@
   function stepCoach(panel, a) {
     if (a.coach) return showCoach(panel, a.coach);
 
-    if (!A.serverUrl()) {
-      panel.appendChild(el("p", { class: "placeholder", text: "The AI coach is not connected yet. You can still continue to the writing step." }));
-      panel.appendChild(el("div", { class: "actions" }, el("button", { class: "btn", type: "button", html: "Continue to writing " + ICON.arrow, onclick: function () {
-        Store.setArtic(TODAY, "coach", { skipped: true }); goTo(4);
-      } })));
+    if (!A.coachReady()) {
+      panel.appendChild(el("p", { class: "placeholder", text: "Your AI coach is not connected yet. Connect it once with your own Claude key, or continue to the writing step without it." }));
+      panel.appendChild(el("div", { class: "actions" }, [
+        el("button", { class: "btn", type: "button", text: "Connect your coach", onclick: function () { A.openCoachSettings(render); } }),
+        el("button", { class: "btn-link", type: "button", text: "Continue without the coach", onclick: function () {
+          Store.setArtic(TODAY, "coach", { skipped: true }); goTo(4);
+        } })
+      ]));
       return;
     }
 
@@ -447,7 +451,7 @@
       var text = box.value.trim();
       if (!text && !photo) { err.textContent = "Write something first, or upload a photo of your page."; return; }
       timer.stop();
-      if (!A.serverUrl()) {
+      if (!A.coachReady()) {
         Store.setArtic(TODAY, "write", { text: text, noCoach: true, at: Date.now() });
         Store.markDone(TODAY, A.dayItems(TODAY).items.write);
         render();

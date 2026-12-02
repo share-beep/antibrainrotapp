@@ -857,3 +857,4 @@ body[data-view="today"] .grid .word { background: rgba(255,255,255,.07); border-
 .np-kind { display: inline-block; margin-right: 6px; vertical-align: 1px; }
 @media (max-width: 1099px) { .np-two .np-col + .np-col { border-left: 0; padding-left: 0; border-top: 1px solid #ddd; padding-top: 16px; } }
 @media (min-width: 1100px) { .np-two .np-col + .np-col { border-left: 1px solid #ccc; padding-left: 30px; } }
+.coach-settings-link { text-align: right; font-size: 13px; color: var(--muted); margin: 10px 4px 0; }

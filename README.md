@@ -22,7 +22,10 @@ A calm daily English practice app: one finishable "edition" per day, and a **Cur
 | `js/archive.js` | Archive sekmesi: her gün bir gazete sayfası, kenarda mavi kalem notlar |
 | `js/main.js` | Sekmeler arası geçiş |
 | `js/config.js` | Ayarlar: yapay zekâ sunucusunun adresi |
-| `server/` | Yapay zekâ koçu için küçük sunucu (Cloudflare Worker + Claude Sonnet 5.5): konuşma ve yazı analizi, kâğıt fotoğrafını okuma |
+| `shared/coach-core.mjs` | Koçun talimatları ve Claude'a gönderilen istek (Claude Sonnet 5.5) |
+| `js/coach-direct.mjs` | Koçu kendi anahtarınızla doğrudan tarayıcıdan çalıştırır |
+| `js/vendor/anthropic-sdk.mjs` | Resmî Anthropic JavaScript kütüphanesi (tek dosya hâlinde) |
+| `server/` | İsteğe bağlı sunucu: koçu başkaları için de açmak isterseniz (Cloudflare Worker) |
 
 ### İçeriği nasıl değiştiririm?
 
@@ -57,36 +60,24 @@ Yeni bir öğe eklemek için bir `{ ... }` bloğunu kopyalayıp sonuna yapışt�
    `https://share-beep.github.io/antibrainrotapp/`
 3. Bu adrese tıklayın. Telefonda da aynı adres çalışır.
 
-### Yapay zekâ koçunu (Express) açma
+### Yapay zekâ koçunu bağlama
 
-Articulation'daki koç (konuşma ve yazı analizi), Claude ile çalışan küçük bir sunucu üzerinden çalışır. API anahtarı sadece sunucuda saklanır, sitede asla görünmez.
+Koç (konuşma ve yazı analizi) Claude ile çalışır. İki yol var:
 
-**1. Claude API anahtarı alın**
-1. https://console.anthropic.com adresine gidin ve hesap açın.
-2. **Billing** bölümünden kredi ekleyin (örneğin 5 $).
-3. **Limits** bölümünden aylık harcama sınırı koyun (örneğin 10 $). Böylece fatura asla beklenenden büyük olmaz.
-4. **API Keys** → **Create Key** tıklayın. Çıkan anahtarı kopyalayın (`sk-ant-...` ile başlar). Bu anahtarı kimseyle paylaşmayın ve GitHub'a yazmayın.
+**A) Sadece kendiniz için (en kolay, sunucu gerekmez)**
+1. https://console.anthropic.com adresinde hesap açın.
+2. **Billing** bölümünden biraz kredi ekleyin (örneğin 5 $).
+3. **Limits** bölümünden aylık harcama sınırı koyun (örneğin 10 $).
+4. **API Keys** → **Create Key** tıklayın ve anahtarı kopyalayın (`sk-ant-` ile başlar).
+5. Uygulamada **Articulation** sekmesini açın. Altta sağdaki **"Coach settings"** yazısına tıklayın.
+6. Anahtarı yapıştırın ve **"Save and check"** düğmesine basın. "Your coach is connected" yazısı çıkınca hazırsınız.
 
-**2. Sunucuyu Cloudflare'de kurun (ücretsiz)**
-1. https://dash.cloudflare.com adresinde ücretsiz hesap açın.
-2. Soldaki menüden **Workers & Pages** → **Create** tıklayın.
-3. **Import a repository** seçin ve GitHub hesabınızı bağlayın.
-4. `antibrainrotapp` deposunu seçin.
-5. Ayarlarda **Root directory** (kök klasör) kısmına `server` yazın.
-6. **Deploy** tıklayın ve bitmesini bekleyin.
+Anahtar sadece o tarayıcıda, o cihazda saklanır; sitenin dosyalarına asla yazılmaz.
 
-**3. Anahtarı sunucuya ekleyin**
-1. Oluşan Worker'ı açın → **Settings** → **Variables and Secrets** → **Add**.
-2. Type: **Secret**, Name: `ANTHROPIC_API_KEY`, Value: kopyaladığınız anahtar.
-3. **Save / Deploy** tıklayın.
+**B) Başkaları da kullanacaksa (sunucu)**
+`server/` klasöründeki küçük Cloudflare sunucusunu kurun. Adımlar: Cloudflare'de **Workers & Pages → Create → Import a repository**, kök klasör `server`; sonra **Settings → Variables and Secrets** içine `ANTHROPIC_API_KEY` adıyla anahtarı ekleyin; son olarak sunucunun adresini `js/config.js` dosyasındaki `feedbackServer` satırına yazın.
 
-**4. Sunucunun adresini siteye yazın**
-1. Worker sayfasında adresi kopyalayın (`https://anti-brain-rot-feedback.....workers.dev` gibi).
-2. GitHub'da `js/config.js` dosyasını açın → kalem simgesi.
-3. `feedbackServer: ""` satırında tırnakların arasına adresi yapıştırın.
-4. **Commit changes** tıklayın. 1-2 dakika sonra koç çalışır.
-
-Not: Sunucu sadece `share-beep.github.io` adresinden gelen istekleri kabul eder ve bir kişiye dakikada en fazla 6 mesaj izin verir.
+Koçun talimatları `shared/coach-core.mjs` dosyasındadır; iki yol da aynı dosyayı kullanır.
 
 ### Küçük ipucu: başka bir günü önizleme
 
