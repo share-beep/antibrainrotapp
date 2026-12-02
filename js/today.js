@@ -12,14 +12,22 @@
     document.getElementById("edition-date").textContent = A.pretty(TODAY);
     updateHeaderStats();
     if (!headerSky) {
+      var notToday = function () { return Modal.isOpen() || document.body.getAttribute("data-view") !== "today"; };
+      var isLight = function () { return document.body.getAttribute("data-theme") === "light"; };
+      // Dark mode: the sky fills the page behind the cards.
       headerSky = new SkyView(document.getElementById("sky-bg"), {
         interactive: false, background: true,
-        pauseWhen: function () { return Modal.isOpen() || document.body.getAttribute("data-view") !== "today"; }
+        pauseWhen: function () { return notToday() || isLight(); }
       });
+      // Light mode: the sky is a large header.
+      var hero = document.getElementById("sky-hero");
+      new SkyView(hero.querySelector(".sky-wrap"), { interactive: false, pauseWhen: function () { return notToday() || !isLight(); } });
+      hero.addEventListener("click", openMap);
+      hero.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMap(); } });
       document.getElementById("sky-strip").addEventListener("click", openMap);
       // Clicking the sky between the cards also opens the map.
       document.getElementById("app").addEventListener("click", function (e) {
-        if (document.body.getAttribute("data-view") !== "today") return;
+        if (document.body.getAttribute("data-view") !== "today" || document.body.getAttribute("data-theme") === "light") return;
         var t = e.target;
         if (t.id === "app" || t.id === "view-today" || t.id === "grid" || t.classList.contains("top") || t.classList.contains("bottom")) openMap();
       });
@@ -27,9 +35,9 @@
   }
   function updateHeaderStats() {
     var all = Store.stars(), mine = all.filter(function (s) { return s.bright; }).length;
-    document.getElementById("sky-stats").textContent = all.length
-      ? all.length + (all.length === 1 ? " star" : " stars") + " · " + mine + " yours"
-      : "No stars yet";
+    var starText = all.length ? all.length + (all.length === 1 ? " star" : " stars") + " · " + mine + " yours" : "No stars yet";
+    document.getElementById("sky-stats").textContent = starText;
+    document.getElementById("sky-stats-hero").textContent = starText;
     var day = A.dayItems(TODAY);
     var done = day.list.filter(function (i) { return Store.isDone(TODAY, i.id); }).length;
     var meter = document.getElementById("today-meter");

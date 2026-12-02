@@ -45,6 +45,39 @@
     return list;
   })();
   // Spiral-arm dust that appears as the galaxy grows.
+  // Bigger, closer stars for the page background (they move a bit faster when you scroll: depth).
+  var NEAR = (function () {
+    var r = rng(99), list = [];
+    for (var i = 0; i < 70; i++) list.push({ x: r(), y: r(), s: 1 + r() * 1.6, a: 0.45 + r() * 0.5, p: r() * 6.28, sp: 0.4 + r() * 1.1 });
+    return list;
+  })();
+  // Planets that drift slowly across the background sky.
+  var PLANETS = [
+    { r: 26, y: 0.22, period: 140, phase: 0.05, ring: true, tilt: -0.35 },
+    { r: 11, y: 0.62, period: 95, phase: 0.55, ring: false },
+    { r: 17, y: 0.85, period: 180, phase: 0.8, ring: false, dir: -1 }
+  ];
+  function drawPlanet(ctx, x, y, R, pl) {
+    // soft halo
+    var halo = ctx.createRadialGradient(x, y, R * 0.8, x, y, R * 2.4);
+    halo.addColorStop(0, "rgba(255,255,255,0.07)"); halo.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, R * 2.4, 0, Math.PI * 2); ctx.fill();
+    if (pl.ring) { // back half of the ring
+      ctx.save(); ctx.translate(x, y); ctx.rotate(pl.tilt);
+      ctx.strokeStyle = "rgba(255,255,255,0.28)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(0, 0, R * 2.1, R * 0.5, 0, Math.PI, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+    // the planet, lit from the top left
+    var g = ctx.createRadialGradient(x - R * 0.4, y - R * 0.4, R * 0.1, x, y, R);
+    g.addColorStop(0, "rgba(235,235,240,0.75)"); g.addColorStop(0.55, "rgba(140,140,150,0.45)"); g.addColorStop(1, "rgba(30,30,36,0.55)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+    if (pl.ring) { // front half of the ring
+      ctx.save(); ctx.translate(x, y); ctx.rotate(pl.tilt);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(0, 0, R * 2.1, R * 0.5, 0, 0, Math.PI); ctx.stroke(); ctx.restore();
+    }
+  }
+
   var ARMS = (function () {
     var r = rng(7), list = [];
     for (var i = 0; i < 420; i++) {
@@ -221,7 +254,7 @@
     // 2. Background stars (always a few, more as the galaxy grows).
     var nBg = 70 + Math.min(total * 6, 310);
     var boost = 1;
-    if (this.opts.background) { nBg = Math.min(BG.length, nBg + 160); boost = 1.7; }
+    if (this.opts.background) { nBg = BG.length; boost = 2.4; }
     for (var tile = 0; tile * H < VH; tile++) {        // repeat the star dust down a tall sky
       for (var i = 0; i < nBg; i++) {
         var b = BG[(i + tile * 97) % BG.length];
@@ -341,7 +374,7 @@
 
     // 6b. Now and then a shooting star crosses the background sky.
     if (this.opts.background && tw) {
-      if (!this.shoot && time - (this.lastShoot || 0) > 9 + (hash(String(Math.floor(time))) % 7)) {
+      if (!this.shoot && time - (this.lastShoot || 0) > 2.5 + (hash(String(Math.floor(time))) % 5)) {
         var sr = rng(hash("s" + Math.floor(time)));
         this.shoot = { t0: time, x: W * (0.15 + sr() * 0.7), y: off + H * (0.05 + sr() * 0.4), dx: (sr() > 0.5 ? 1 : -1) * (220 + sr() * 160), dy: 120 + sr() * 80 };
       }
@@ -369,6 +402,31 @@
     }
 
     ctx.restore();
+
+    if (this.opts.background) {
+      // Near stars: a second, closer layer that scrolls faster.
+      var nOff = window.scrollY * 0.9, tileH = H * 1.3;
+      for (var nt = Math.floor(nOff / tileH); nt * tileH < nOff + H; nt++) {
+        for (var q = 0; q < NEAR.length; q++) {
+          var ns = NEAR[(q + nt * 31 + 7000) % NEAR.length];
+          var nx = ns.x * W, ny = (ns.y + nt) * tileH - nOff;
+          if (ny < -6 || ny > H + 6) continue;
+          var na = ns.a * (0.7 + 0.3 * Math.sin(time * ns.sp * tw + ns.p));
+          var ng = ctx.createRadialGradient(nx, ny, 0, nx, ny, ns.s * 4);
+          ng.addColorStop(0, "rgba(255,255,255," + (na * 0.5).toFixed(3) + ")"); ng.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = ng; ctx.beginPath(); ctx.arc(nx, ny, ns.s * 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255," + na.toFixed(3) + ")"; ctx.beginPath(); ctx.arc(nx, ny, ns.s * 0.75, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      // Planets drifting across, very slowly.
+      if (tw) PLANETS.forEach(function (pl) {
+        var t = ((time / pl.period + pl.phase) % 1);
+        var px = (pl.dir === -1 ? 1.15 - t * 1.3 : -0.15 + t * 1.3) * W;
+        var py = pl.y * H - window.scrollY * 0.25 + Math.sin(time / pl.period * 6.28) * 12;
+        if (py > -60 && py < H + 60) drawPlanet(ctx, px, py, pl.r * Math.max(0.7, Math.min(1.2, W / 1100)), pl);
+      });
+    }
+
     this.points = points;
   };
 

@@ -25,10 +25,30 @@
     window.scrollTo(0, 0);
   }
 
+  /* Dark mode (sky background) or Light mode (large sky header). Remembered on this device. */
+  function applyTheme(theme) {
+    document.body.setAttribute("data-theme", theme);
+    document.querySelectorAll("[data-theme-btn]").forEach(function (b) {
+      var on = b.getAttribute("data-theme-btn") === theme;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    window.dispatchEvent(new Event("resize")); // let the skies measure themselves again
+  }
+
   function fromHash() { return (location.hash || "#today").slice(1); }
 
   function start() {
     A.Modal.init();
+    applyTheme(Store.settings().theme === "light" ? "light" : "dark");
+    document.querySelectorAll("[data-theme-btn]").forEach(function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var t = b.getAttribute("data-theme-btn");
+        Store.setSetting("theme", t);
+        applyTheme(t);
+      });
+    });
     window.addEventListener("hashchange", function () { show(fromHash()); });
     // After a pop-up closes, refresh the page behind it.
     A.Modal.afterClose(function () { if (current && current !== "articulate") A.views[current].render(); else A.views.today.updateHeaderStats(); });

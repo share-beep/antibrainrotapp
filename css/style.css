@@ -623,21 +623,21 @@ mark.hl { background: linear-gradient(transparent 12%, rgba(255, 230, 0, .55) 12
    v3: Today with the sky as background
    ===================================================================== */
 .sky-bg { position: fixed; inset: 0; z-index: 0; display: none; }
-body[data-view="today"] { background: #000; }
-body[data-view="today"] .sky-bg { display: block; }
+body[data-view="today"]:not([data-theme="light"]) { background: #000; }
+body[data-view="today"]:not([data-theme="light"]) .sky-bg { display: block; }
 #app { position: relative; z-index: 1; }
-body[data-view="today"] #app, body[data-view="today"] #view-today, body[data-view="today"] .grid { cursor: zoom-in; }
-body[data-view="today"] .card, body[data-view="today"] .tabs, body[data-view="today"] .top > * { cursor: auto; }
-body[data-view="today"] .card[role="button"] { cursor: pointer; }
-body[data-view="today"] .logo { color: #fff; }
-body[data-view="today"] .edition, body[data-view="today"] .today-meter, body[data-view="today"] .fine { color: rgba(255,255,255,.7); }
-body[data-view="today"] .meter-bar { background: rgba(255,255,255,.2); }
-body[data-view="today"] .meter-bar > span { background: #fff; }
-body[data-view="today"] .tabs { background: rgba(10,10,10,.6); border-color: rgba(255,255,255,.15); }
-body[data-view="today"] .tabs a { color: rgba(255,255,255,.7); }
-body[data-view="today"] .tabs a:hover { color: #fff; }
-body[data-view="today"] .tabs a.on { background: #fff; color: #000; }
-body[data-view="today"] .card { box-shadow: 0 20px 50px -24px rgba(0,0,0,.9); }
+body[data-view="today"]:not([data-theme="light"]) #app, body[data-view="today"]:not([data-theme="light"]) #view-today, body[data-view="today"]:not([data-theme="light"]) .grid { cursor: zoom-in; }
+body[data-view="today"]:not([data-theme="light"]) .card, body[data-view="today"]:not([data-theme="light"]) .tabs, body[data-view="today"]:not([data-theme="light"]) .top > * { cursor: auto; }
+body[data-view="today"]:not([data-theme="light"]) .card[role="button"] { cursor: pointer; }
+body[data-view="today"]:not([data-theme="light"]) .logo { color: #fff; }
+body[data-view="today"]:not([data-theme="light"]) .edition, body[data-view="today"]:not([data-theme="light"]) .today-meter, body[data-view="today"]:not([data-theme="light"]) .fine { color: rgba(255,255,255,.7); }
+body[data-view="today"]:not([data-theme="light"]) .meter-bar { background: rgba(255,255,255,.2); }
+body[data-view="today"]:not([data-theme="light"]) .meter-bar > span { background: #fff; }
+body[data-view="today"]:not([data-theme="light"]) .tabs { background: rgba(10,10,10,.6); border-color: rgba(255,255,255,.15); }
+body[data-view="today"]:not([data-theme="light"]) .tabs a { color: rgba(255,255,255,.7); }
+body[data-view="today"]:not([data-theme="light"]) .tabs a:hover { color: #fff; }
+body[data-view="today"]:not([data-theme="light"]) .tabs a.on { background: #fff; color: #000; }
+body[data-view="today"]:not([data-theme="light"]) .card { box-shadow: 0 20px 50px -24px rgba(0,0,0,.9); }
 
 .sky-strip {
   display: flex; align-items: center; gap: 14px; width: 100%; min-height: 120px; margin: 0 0 16px; padding: 16px 18px;
@@ -726,15 +726,15 @@ body[data-view="today"] .card { box-shadow: 0 20px 50px -24px rgba(0,0,0,.9); }
 /* keep the flip cards' shadow from showing on the card above them */
 .card.flip { isolation: isolate; z-index: 0; }
 .card-explore, .card-artic, .card-progress { position: relative; z-index: 1; }
-body[data-view="today"] .tabs { background: rgba(10,10,10,.88); }
+body[data-view="today"]:not([data-theme="light"]) .tabs { background: rgba(10,10,10,.88); }
 
 /* =====================================================================
    v4: frosted dark glass cards on the Today sky
    ===================================================================== */
-body[data-view="today"] .grid { gap: 22px; }
-body[data-view="today"] .sky-strip { min-height: 170px; border-color: rgba(255,255,255,.12); }
-body[data-view="today"] .grid .card,
-body[data-view="today"] .grid .face {
+body[data-view="today"]:not([data-theme="light"]) .grid { gap: 22px; }
+body[data-view="today"]:not([data-theme="light"]) .sky-strip { min-height: 170px; border-color: rgba(255,255,255,.12); }
+body[data-view="today"]:not([data-theme="light"]) .grid .card,
+body[data-view="today"]:not([data-theme="light"]) .grid .face {
   --card: rgba(16, 16, 20, .42);
   --ink: #fff;
   --paper: rgba(255, 255, 255, .06);
@@ -745,39 +745,39 @@ body[data-view="today"] .grid .face {
   --disk: #1b1b20;
   color: #fff;
 }
-body[data-view="today"] .grid .card:not(.flip) {
+body[data-view="today"]:not([data-theme="light"]) .grid .card:not(.flip) {
   background: var(--card);
   border-color: var(--line);
   -webkit-backdrop-filter: blur(5px) saturate(120%); backdrop-filter: blur(5px) saturate(120%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 20px 50px -28px rgba(0,0,0,.9);
 }
-body[data-view="today"] .grid .card[role="button"]:hover { border-color: rgba(255,255,255,.4); }
+body[data-view="today"]:not([data-theme="light"]) .grid .card[role="button"]:hover { border-color: rgba(255,255,255,.4); }
 /* flip cards: glass faces, white chalk-like drawings */
-body[data-view="today"] .grid .face { background: rgba(16, 16, 20, .55); border-color: var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
-body[data-view="today"] .grid .face-back { background: rgba(16, 16, 20, .38); }
-body[data-view="today"] .drawing { color: rgba(255,255,255,.92); }
-body[data-view="today"] .flip-hint { color: rgba(255,255,255,.7); }
+body[data-view="today"]:not([data-theme="light"]) .grid .face { background: rgba(16, 16, 20, .55); border-color: var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+body[data-view="today"]:not([data-theme="light"]) .grid .face-back { background: rgba(16, 16, 20, .38); }
+body[data-view="today"]:not([data-theme="light"]) .drawing { color: rgba(255,255,255,.92); }
+body[data-view="today"]:not([data-theme="light"]) .flip-hint { color: rgba(255,255,255,.7); }
 /* buttons and controls on dark glass */
-body[data-view="today"] .grid .btn { background: #fff; color: #000; border-color: #fff; }
-body[data-view="today"] .grid .btn-done { background: transparent; }
-body[data-view="today"] .grid .btn-done:hover { background: rgba(255,255,255,.1); }
-body[data-view="today"] .grid .btn-done.is-done { background: #fff; color: #000; }
-body[data-view="today"] .grid .btn-icon { background: transparent; }
-body[data-view="today"] .grid .btn-icon:hover { background: #fff; color: #000; }
-body[data-view="today"] .grid .lang-settings select {
+body[data-view="today"]:not([data-theme="light"]) .grid .btn { background: #fff; color: #000; border-color: #fff; }
+body[data-view="today"]:not([data-theme="light"]) .grid .btn-done { background: transparent; }
+body[data-view="today"]:not([data-theme="light"]) .grid .btn-done:hover { background: rgba(255,255,255,.1); }
+body[data-view="today"]:not([data-theme="light"]) .grid .btn-done.is-done { background: #fff; color: #000; }
+body[data-view="today"]:not([data-theme="light"]) .grid .btn-icon { background: transparent; }
+body[data-view="today"]:not([data-theme="light"]) .grid .btn-icon:hover { background: #fff; color: #000; }
+body[data-view="today"]:not([data-theme="light"]) .grid .lang-settings select {
   color: #fff; background-color: rgba(255,255,255,.06); border-color: var(--line-strong);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='white' stroke-width='1.5'/%3E%3C/svg%3E");
 }
-body[data-view="today"] .grid select option { color: #000; background: #fff; }
-body[data-view="today"] .grid .chart rect[fill="#d6d6d6"] { fill: rgba(255,255,255,.25); }
-body[data-view="today"] .ig-visual { border-color: rgba(255,255,255,.14); }
-body[data-view="today"] .v-article, body[data-view="today"] .v-news, body[data-view="today"] .v-poem { color: #111; }
+body[data-view="today"]:not([data-theme="light"]) .grid select option { color: #000; background: #fff; }
+body[data-view="today"]:not([data-theme="light"]) .grid .chart rect[fill="#d6d6d6"] { fill: rgba(255,255,255,.25); }
+body[data-view="today"]:not([data-theme="light"]) .ig-visual { border-color: rgba(255,255,255,.14); }
+body[data-view="today"]:not([data-theme="light"]) .v-article, body[data-view="today"]:not([data-theme="light"]) .v-news, body[data-view="today"]:not([data-theme="light"]) .v-poem { color: #111; }
 
 /* =====================================================================
    v5: ice-cube cards — frosted, slightly raised glass blocks
    ===================================================================== */
-body[data-view="today"] .grid .card:not(.flip),
-body[data-view="today"] .grid .face {
+body[data-view="today"]:not([data-theme="light"]) .grid .card:not(.flip),
+body[data-view="today"]:not([data-theme="light"]) .grid .face {
   position: relative; isolation: isolate;
   background: linear-gradient(155deg, rgba(255,255,255,.17) 0%, rgba(255,255,255,.07) 42%, rgba(255,255,255,.035) 100%);
   -webkit-backdrop-filter: blur(16px) saturate(140%) brightness(1.12);
@@ -795,26 +795,26 @@ body[data-view="today"] .grid .face {
   transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 /* frost texture + a soft shine in the top-left corner */
-body[data-view="today"] .grid .card:not(.flip)::before,
-body[data-view="today"] .grid .face::before {
+body[data-view="today"]:not([data-theme="light"]) .grid .card:not(.flip)::before,
+body[data-view="today"]:not([data-theme="light"]) .grid .face::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none; opacity: .09;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-body[data-view="today"] .grid .card:not(.flip)::after,
-body[data-view="today"] .grid .face::after {
+body[data-view="today"]:not([data-theme="light"]) .grid .card:not(.flip)::after,
+body[data-view="today"]:not([data-theme="light"]) .grid .face::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
   background: radial-gradient(120% 70% at 0% 0%, rgba(255,255,255,.16), transparent 55%),
               linear-gradient(180deg, transparent 70%, rgba(255,255,255,.04));
 }
-body[data-view="today"] .grid .card[role="button"]:not(.flip):hover {
+body[data-view="today"]:not([data-theme="light"]) .grid .card[role="button"]:not(.flip):hover {
   transform: translateY(-3px);
   border-color: rgba(255,255,255,.3); border-top-color: rgba(255,255,255,.62);
 }
-body[data-view="today"] .grid .face-back { background: linear-gradient(155deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.06) 45%, rgba(255,255,255,.03) 100%); }
-body[data-view="today"] .grid .face { background-color: rgba(30,30,36,.25); }
-body[data-view="today"] .sky-strip { box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+body[data-view="today"]:not([data-theme="light"]) .grid .face-back { background: linear-gradient(155deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.06) 45%, rgba(255,255,255,.03) 100%); }
+body[data-view="today"]:not([data-theme="light"]) .grid .face { background-color: rgba(30,30,36,.25); }
+body[data-view="today"]:not([data-theme="light"]) .sky-strip { box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
 /* inner tiles in the Language Corner: small frosted chips */
-body[data-view="today"] .grid .word { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+body[data-view="today"]:not([data-theme="light"]) .grid .word { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
 
 /* =====================================================================
    v5: newspaper page — calmer, easier to read
@@ -860,8 +860,8 @@ body[data-view="today"] .grid .word { background: rgba(255,255,255,.07); border-
 .coach-settings-link { text-align: right; font-size: 13px; color: var(--muted); margin: 10px 4px 0; }
 
 /* v6: clearer ice — the sky shows through, the edges stay */
-body[data-view="today"] .grid .card:not(.flip),
-body[data-view="today"] .grid .face {
+body[data-view="today"]:not([data-theme="light"]) .grid .card:not(.flip),
+body[data-view="today"]:not([data-theme="light"]) .grid .face {
   background: linear-gradient(155deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.035) 40%, rgba(255,255,255,.012) 100%);
   background-color: transparent;
   -webkit-backdrop-filter: blur(2.5px) saturate(120%);
@@ -873,18 +873,18 @@ body[data-view="today"] .grid .face {
     0 3px 0 -1px rgba(255,255,255,.08),
     0 28px 44px -20px rgba(0,0,0,.95);
 }
-body[data-view="today"] .grid .face-back { background: linear-gradient(155deg, rgba(255,255,255,.1) 0%, rgba(255,255,255,.03) 45%, rgba(255,255,255,.01) 100%); }
-body[data-view="today"] .grid .card:not(.flip)::before,
-body[data-view="today"] .grid .face::before { opacity: .05; }
+body[data-view="today"]:not([data-theme="light"]) .grid .face-back { background: linear-gradient(155deg, rgba(255,255,255,.1) 0%, rgba(255,255,255,.03) 45%, rgba(255,255,255,.01) 100%); }
+body[data-view="today"]:not([data-theme="light"]) .grid .card:not(.flip)::before,
+body[data-view="today"]:not([data-theme="light"]) .grid .face::before { opacity: .05; }
 /* text stays easy to read over the stars */
-body[data-view="today"] .grid .card, body[data-view="today"] .grid .face { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
-body[data-view="today"] .grid .btn, body[data-view="today"] .grid .btn-done.is-done, body[data-view="today"] .ig-visual { text-shadow: none; }
+body[data-view="today"]:not([data-theme="light"]) .grid .card, body[data-view="today"]:not([data-theme="light"]) .grid .face { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+body[data-view="today"]:not([data-theme="light"]) .grid .btn, body[data-view="today"]:not([data-theme="light"]) .grid .btn-done.is-done, body[data-view="today"]:not([data-theme="light"]) .ig-visual { text-shadow: none; }
 
 
 /* =====================================================================
    v7: Today layout — thin map line, progress, tall Explore beside Articulation
    ===================================================================== */
-body[data-view="today"] .sky-strip, .sky-strip {
+body[data-view="today"]:not([data-theme="light"]) .sky-strip, .sky-strip {
   min-height: 0; padding: 9px 16px; margin-bottom: 14px; border-radius: 99px; gap: 12px;
 }
 .sky-strip .sky-open { padding: 4px 10px; font-size: 11px; }
@@ -942,3 +942,35 @@ body[data-view="today"] .sky-strip, .sky-strip {
 .g-en { font-size: 12px; line-height: 1.3; color: var(--muted); margin-top: 3px; }
 .g-tr { margin: 10px 0 0; font: italic 15px/1.45 var(--serif); color: #3d3d3b; }
 .g-plain { margin: 0; font: italic 16px/1.4 var(--serif); }
+
+/* =====================================================================
+   v8: Dark / Light mode
+   Dark  (default): sky as page background, thin Curiosity Map line.
+   Light: light page, large Curiosity Map header, classic white cards.
+   ===================================================================== */
+.sky-hero { display: none; height: clamp(220px, 28vw, 300px); }
+body[data-theme="light"] .sky-hero { display: block; }
+body[data-theme="light"] .sky-strip { display: none; }
+body[data-theme="light"] .sky-bg { display: none; }
+
+.theme-switch { margin-top: 6px; border-color: var(--line-strong); }
+.theme-switch .seg-btn { color: var(--muted); }
+.theme-switch .seg-btn.on { background: var(--ink); color: #fff; }
+body[data-view="today"]:not([data-theme="light"]) .theme-switch { border-color: rgba(255,255,255,.25); }
+body[data-view="today"]:not([data-theme="light"]) .theme-switch .seg-btn { color: rgba(255,255,255,.7); }
+body[data-view="today"]:not([data-theme="light"]) .theme-switch .seg-btn.on { background: #fff; color: #000; }
+
+/* Lighter ice: thin glass, strong edges, the sky clearly visible */
+body[data-view="today"]:not([data-theme="light"]) .grid .card:not(.flip),
+body[data-view="today"]:not([data-theme="light"]) .grid .face {
+  background: linear-gradient(160deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.015) 35%, rgba(255,255,255,0) 100%);
+  -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px);
+  border-color: rgba(255,255,255,.16); border-top-color: rgba(255,255,255,.42); border-left-color: rgba(255,255,255,.26);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.4), inset 0 -3px 10px rgba(0,0,0,.18), 0 24px 40px -22px rgba(0,0,0,.9);
+}
+body[data-view="today"]:not([data-theme="light"]) .grid .face-back { background: linear-gradient(160deg, rgba(255,255,255,.06) 0%, rgba(255,255,255,0) 40%); }
+body[data-view="today"]:not([data-theme="light"]) .grid .card:not(.flip)::before,
+body[data-view="today"]:not([data-theme="light"]) .grid .face::before { opacity: 0; }
+body[data-view="today"]:not([data-theme="light"]) .grid .card:not(.flip)::after,
+body[data-view="today"]:not([data-theme="light"]) .grid .face::after { background: radial-gradient(90% 50% at 0% 0%, rgba(255,255,255,.08), transparent 55%); }
+body[data-view="today"]:not([data-theme="light"]) .grid .word { background: rgba(255,255,255,.03); }
