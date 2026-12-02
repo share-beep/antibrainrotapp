@@ -366,11 +366,28 @@
     ]));
     return card("language", "Language Corner", children, openLanguage);
   }
+  /** The example sentence, word by word: French on top, English right under each piece. */
+  function exampleBlock(w, lang) {
+    var pieces = (w.gloss || "").split("|").map(function (part) {
+      var i = part.indexOf(" = ");
+      return i < 0 ? null : { fr: part.slice(0, i).trim(), en: part.slice(i + 3).trim() };
+    }).filter(Boolean);
+    return el("div", { class: "example" }, [
+      el("div", { class: "ex-top" }, [el("span", { class: "ex-label", text: "Example" }), A.speakButton(w.example, lang, "Listen to the example")]),
+      pieces.length
+        ? el("div", { class: "gloss" }, pieces.map(function (p) {
+            return el("span", { class: "g-chunk" }, [el("span", { class: "g-fr", text: p.fr }), el("span", { class: "g-en", text: p.en })]);
+          }))
+        : el("p", { class: "g-plain", text: w.example }),
+      w.translation ? el("p", { class: "g-tr", text: w.translation }) : null
+    ]);
+  }
+
   function openLanguage() {
     var day = A.dayItems(TODAY), L = day.lang;
     Modal.open(function (body) {
       body.appendChild(el("div", { class: "lang-pop-top" }, [
-        A.popHeader("Language Corner", L.available ? L.langName + " · " + A.cap(L.level) : "Language Corner", "Three words for today, with their stories."),
+        A.popHeader("Language Corner", L.available ? L.langName + " · " + A.cap(L.level) : "Language Corner", "Three words for today."),
         languageSettings(openLanguage)
       ]));
       if (!L.available) { body.appendChild(el("p", { class: "placeholder", text: L.notice })); body.appendChild(A.notesArea(TODAY, "language", "Language Corner")); return; }
@@ -380,8 +397,7 @@
           el("div", { class: "word-line" }, [el("strong", { class: "w-big", text: w.word }), A.speakButton(w.word, L.speechLang)]),
           el("span", { class: "word-kind", text: w.kind }),
           el("p", { class: "word-meaning", text: w.meaning }),
-          el("p", { class: "ety" }, [el("em", { text: "Origin · " }), w.etymology]),
-          el("div", { class: "example" }, [el("span", { text: "« " + w.example + " »" }), A.speakButton(w.example, L.speechLang, "Listen to the example")])
+          exampleBlock(w, L.speechLang)
         ]);
       })));
       body.appendChild(el("h3", { class: "sec-title", text: "Practice · your answers save by themselves" }));
