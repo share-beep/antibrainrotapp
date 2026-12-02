@@ -858,3 +858,24 @@ body[data-view="today"] .grid .word { background: rgba(255,255,255,.07); border-
 @media (max-width: 1099px) { .np-two .np-col + .np-col { border-left: 0; padding-left: 0; border-top: 1px solid #ddd; padding-top: 16px; } }
 @media (min-width: 1100px) { .np-two .np-col + .np-col { border-left: 1px solid #ccc; padding-left: 30px; } }
 .coach-settings-link { text-align: right; font-size: 13px; color: var(--muted); margin: 10px 4px 0; }
+
+/* v6: clearer ice — the sky shows through, the edges stay */
+body[data-view="today"] .grid .card:not(.flip),
+body[data-view="today"] .grid .face {
+  background: linear-gradient(155deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.035) 40%, rgba(255,255,255,.012) 100%);
+  background-color: transparent;
+  -webkit-backdrop-filter: blur(2.5px) saturate(120%);
+  backdrop-filter: blur(2.5px) saturate(120%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.5),
+    inset 1px 0 1px rgba(255,255,255,.2),
+    inset 0 -4px 12px rgba(0,0,0,.25),
+    0 3px 0 -1px rgba(255,255,255,.08),
+    0 28px 44px -20px rgba(0,0,0,.95);
+}
+body[data-view="today"] .grid .face-back { background: linear-gradient(155deg, rgba(255,255,255,.1) 0%, rgba(255,255,255,.03) 45%, rgba(255,255,255,.01) 100%); }
+body[data-view="today"] .grid .card:not(.flip)::before,
+body[data-view="today"] .grid .face::before { opacity: .05; }
+/* text stays easy to read over the stars */
+body[data-view="today"] .grid .card, body[data-view="today"] .grid .face { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+body[data-view="today"] .grid .btn, body[data-view="today"] .grid .btn-done.is-done, body[data-view="today"] .ig-visual { text-shadow: none; }
