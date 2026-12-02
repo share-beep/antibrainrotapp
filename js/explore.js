@@ -1,0 +1,189 @@
+/* =====================================================================
+   EXPLORE — five small things a day, chosen by the user's interests:
+   an article, a news page, a video, a song and a poem.
+   Limited on purpose: no endless feed.
+   ===================================================================== */
+
+(function () {
+  var A = window.ABR, C = A.C, el = A.el, TODAY = A.TODAY, ICON = A.ICON, Modal = A.Modal;
+
+  var KIND = {
+    article: { label: "Article", done: "Read" },
+    news: { label: "News", done: "Read" },
+    video: { label: "Video", done: "Watched" },
+    song: { label: "Song", done: "Listened" },
+    poem: { label: "Poem", done: "Read" }
+  };
+
+  function host(url) { try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return url; } }
+  function tedLink(slug) { return "https://www.ted.com/talks/" + slug; }
+
+  /* ---------------- Interests ---------------- */
+  function interestPicker(onSave, onCancel) {
+    var selected = (Store.settings().interests || []).slice();
+    var err = el("p", { class: "form-error", "aria-live": "polite" });
+    var chips = el("div", { class: "interest-chips" });
+    function draw() {
+      chips.innerHTML = "";
+      Object.keys(C.topics).forEach(function (t) {
+        var on = selected.indexOf(t) >= 0;
+        chips.appendChild(el("button", {
+          type: "button", class: "interest" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", text: (on ? "✓ " : "") + A.topicLabel(t),
+          onclick: function () {
+            if (on) selected = selected.filter(function (x) { return x !== t; }); else selected.push(t);
+            err.textContent = "";
+            draw();
+          }
+        }));
+      });
+    }
+    draw();
+    return el("div", { class: "interest-box" }, [
+      el("h3", { class: "card-title", text: "What are you curious about?" }),
+      el("p", { class: "muted", text: "Pick at least two. Connecting different fields keeps the mind fresh." }),
+      chips, err,
+      el("div", { class: "actions" }, [
+        el("button", { type: "button", class: "btn", text: "Save interests", onclick: function () {
+          if (selected.length < 2) {
+            err.textContent = selected.length === 1
+              ? "Just one topic? We don't recommend it. Your brain stays sharp when it connects different fields. Please pick at least one more."
+              : "Please pick at least two topics.";
+            return;
+          }
+          Store.setSetting("interests", selected);
+          onSave();
+        } }),
+        onCancel ? el("button", { type: "button", class: "btn-link", text: "Cancel", onclick: onCancel }) : null
+      ])
+    ]);
+  }
+
+  /* ---------------- Page ---------------- */
+  function render() {
+    var root = document.getElementById("view-explore");
+    root.innerHTML = "";
+    var interests = Store.settings().interests || [];
+    root.appendChild(el("header", { class: "view-head" }, [
+      el("p", { class: "kicker", text: "Explore · " + A.pretty(TODAY, false) }),
+      el("h2", { class: "view-title", text: "Five small things, chosen for you." }),
+      el("p", { class: "pop-sub", text: "No endless feed. An article, a news page, a video, a song and a poem from sources you can trust." })
+    ]));
+
+    if (interests.length < 2) {
+      root.appendChild(interestPicker(render));
+      return;
+    }
+
+    root.appendChild(el("div", { class: "interest-row" }, [
+      el("span", { class: "muted", text: "Your interests:" }),
+      interests.map(function (t) { return el("span", { class: "chip", text: A.topicLabel(t) }); }),
+      el("button", { type: "button", class: "btn-done small", html: ICON.pen + " Change", onclick: function () {
+        Modal.open(function (body) {
+          body.appendChild(A.popHeader("Explore", "Your interests", null));
+          body.appendChild(interestPicker(function () { Modal.close(); render(); }, function () { Modal.close(); }));
+        }, { label: "Your interests" });
+      } })
+    ]));
+
+    var feed = A.exploreFor(TODAY);
+    root.appendChild(el("div", { class: "feed" }, feed.map(cardFor)));
+    var n = feed.filter(function (x) { return Store.isDone(TODAY, x.item.id); }).length;
+    root.appendChild(el("p", { class: "feed-end", text: n === 5 ? "That's all for today. Nothing more to scroll." : "That's all for today: five is enough. " + n + " of 5 explored." }));
+  }
+
+  function shell(x, children, onOpen) {
+    var d = x.data, k = KIND[x.kind];
+    var c = el("article", { class: "ex-card ex-" + x.kind, tabindex: "0", role: "button" }, [
+      el("p", { class: "kicker", text: k.label + " · " + A.topicLabel(d.topic) + (d.minutes ? " · " + d.minutes + " min" : "") }),
+      children,
+      el("div", { class: "card-foot" }, [
+        el("span", { class: "more", html: (x.kind === "article" || x.kind === "news" ? "Open " + host(d.link) : "Open") + " " + ICON.arrow }),
+        A.doneButton(TODAY, x.item, k.done)
+      ])
+    ]);
+    c.addEventListener("click", onOpen);
+    c.addEventListener("keydown", function (e) { if (e.target === c && e.key === "Enter") onOpen(); });
+    return c;
+  }
+
+  function cardFor(x) {
+    var d = x.data;
+    if (x.kind === "article" || x.kind === "news") {
+      return shell(x, [
+        el("h3", { class: "card-title", text: d.title }),
+        el("p", { class: "source", text: d.source }),
+        el("p", { class: "open-text", text: d.summary })
+      ], function () { window.open(d.link, "_blank", "noopener"); });
+    }
+    if (x.kind === "video") {
+      return shell(x, [
+        el("div", { class: "video-preview" }, [el("span", { class: "play", html: ICON.play }), el("span", { class: "vp-title", text: d.title })]),
+        el("h3", { class: "card-title", text: d.title }),
+        el("p", { class: "source", text: d.by + " · TED" }),
+        el("p", { class: "open-text", text: d.summary })
+      ], function () { openVideo(x); });
+    }
+    if (x.kind === "song") {
+      return shell(x, el("div", { class: "song-row" }, [
+        el("span", { class: "song-icon", html: ICON.muted, title: "Nothing plays until you press play" }),
+        el("div", {}, [el("h3", { class: "card-title", text: d.title }), el("p", { class: "card-sub", text: d.artist + " · " + d.year })])
+      ]), function () { openSong(x); });
+    }
+    var first = d.text.split("\n").filter(function (l) { return l.trim(); }).slice(0, 4).join("\n");
+    return shell(x, [
+      el("h3", { class: "card-title", text: d.title }),
+      el("p", { class: "card-sub", text: d.poet + ", " + d.year }),
+      el("p", { class: "poem-lines fade", text: first })
+    ], function () { openPoem(x); });
+  }
+
+  /* ---------------- Pop-ups ---------------- */
+  function openVideo(x) {
+    var d = x.data;
+    Modal.open(function (body) {
+      body.appendChild(A.popHeader("Video · " + A.topicLabel(d.topic) + " · " + d.minutes + " min", d.title, d.by + " · TED"));
+      body.appendChild(el("div", { class: "video" }, el("iframe", {
+        src: "https://embed.ted.com/talks/" + encodeURIComponent(d.ted), title: d.title, loading: "lazy", allowfullscreen: true,
+        allow: "autoplay; fullscreen; encrypted-media", referrerpolicy: "strict-origin-when-cross-origin"
+      })));
+      body.appendChild(el("p", { class: "lead", text: d.summary }));
+      body.appendChild(el("div", { class: "actions" }, [
+        A.doneButton(TODAY, x.item, "Watched"),
+        el("a", { class: "btn-link", href: tedLink(d.ted), target: "_blank", rel: "noopener", text: "Watch on ted.com" })
+      ]));
+      body.appendChild(A.notesArea(TODAY, x.item.id, "Video: " + d.title));
+    }, { label: d.title });
+  }
+
+  function openSong(x) {
+    var s = x.data;
+    Modal.open(function (body) {
+      body.appendChild(A.popHeader("Song · " + A.topicLabel(s.topic), s.title, s.artist + " · " + s.year));
+      body.appendChild(el("div", { class: "video" }, el("iframe", {
+        src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(s.youtubeId) + "?rel=0",
+        title: s.title + " by " + s.artist, loading: "lazy", allowfullscreen: true,
+        allow: "accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+        referrerpolicy: "strict-origin-when-cross-origin"
+      })));
+      body.appendChild(el("p", { class: "lead", text: s.note }));
+      body.appendChild(el("div", { class: "actions" }, [
+        A.doneButton(TODAY, x.item, "Listened"),
+        el("a", { class: "btn-link", href: "https://www.youtube.com/watch?v=" + encodeURIComponent(s.youtubeId), target: "_blank", rel: "noopener", text: "Video not loading? Open it on YouTube" })
+      ]));
+      body.appendChild(A.notesArea(TODAY, "song", "Song: " + s.title));
+    }, { label: s.title });
+  }
+
+  function openPoem(x) {
+    var p = x.data;
+    Modal.open(function (body) {
+      body.appendChild(A.popHeader("Poem · " + A.topicLabel(p.topic), p.title, p.poet + ", " + p.year));
+      body.appendChild(el("div", { class: "poem-full", text: p.text }));
+      body.appendChild(el("div", { class: "about" }, [el("strong", { text: "About " + p.poet }), el("p", { text: p.aboutPoet })]));
+      body.appendChild(el("div", { class: "actions" }, [A.doneButton(TODAY, x.item, "Read")]));
+      body.appendChild(A.notesArea(TODAY, "poem", "Poem: " + p.title));
+    }, { label: p.title });
+  }
+
+  A.views.explore = { render: render };
+})();

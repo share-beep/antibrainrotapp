@@ -4,7 +4,7 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
-# At most 6 messages per minute from one person (protects your costs).
+# At most 6 requests per minute from one person (protects your costs).
 [[ratelimits]]
 name = "LIMITER"
 namespace_id = "1001"

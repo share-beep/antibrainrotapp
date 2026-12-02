@@ -15,9 +15,14 @@ A calm daily English practice app: one finishable "edition" per day, and a **Cur
 | `js/content.js` | **Tüm günlük içerik burada** (öneriler, şiirler, şarkılar, görevler, Fransızca kelimeler) |
 | `js/storage.js` | Kaydetme: notlar, cevaplar, yıldızlar. Şimdilik kullanıcının cihazında tutuluyor |
 | `js/sky.js` | Curiosity Map (yıldızlı gökyüzü) |
-| `js/app.js` | Dashboard, kartlar ve pop-up'lar |
+| `js/core.js` | Ortak parçalar: pop-up, notlar, Done düğmeleri, tarih, koç sunucusuyla bağlantı |
+| `js/today.js` | Today sekmesi (ana sayfa) |
+| `js/articulate.js` | Articulation sekmesi: Oku → Konuş → Koç → Yaz → Tebrik |
+| `js/explore.js` | Explore sekmesi: ilgi alanlarına göre günde 5 içerik |
+| `js/archive.js` | Archive sekmesi: her gün bir gazete sayfası, kenarda mavi kalem notlar |
+| `js/main.js` | Sekmeler arası geçiş |
 | `js/config.js` | Ayarlar: yapay zekâ sunucusunun adresi |
-| `server/` | Yapay zekâ koçu için küçük sunucu (Cloudflare Worker + Claude Sonnet 5.5) |
+| `server/` | Yapay zekâ koçu için küçük sunucu (Cloudflare Worker + Claude Sonnet 5.5): konuşma ve yazı analizi, kâğıt fotoğrafını okuma |
 
 ### İçeriği nasıl değiştiririm?
 
@@ -54,7 +59,7 @@ Yeni bir öğe eklemek için bir `{ ... }` bloğunu kopyalayıp sonuna yapışt�
 
 ### Yapay zekâ koçunu (Express) açma
 
-Express bölümündeki sohbet, Claude ile çalışan küçük bir sunucu üzerinden çalışır. API anahtarı sadece sunucuda saklanır, sitede asla görünmez.
+Articulation'daki koç (konuşma ve yazı analizi), Claude ile çalışan küçük bir sunucu üzerinden çalışır. API anahtarı sadece sunucuda saklanır, sitede asla görünmez.
 
 **1. Claude API anahtarı alın**
 1. https://console.anthropic.com adresine gidin ve hesap açın.
@@ -79,7 +84,7 @@ Express bölümündeki sohbet, Claude ile çalışan küçük bir sunucu üzerin
 1. Worker sayfasında adresi kopyalayın (`https://anti-brain-rot-feedback.....workers.dev` gibi).
 2. GitHub'da `js/config.js` dosyasını açın → kalem simgesi.
 3. `feedbackServer: ""` satırında tırnakların arasına adresi yapıştırın.
-4. **Commit changes** tıklayın. 1-2 dakika sonra Express sohbeti çalışır.
+4. **Commit changes** tıklayın. 1-2 dakika sonra koç çalışır.
 
 Not: Sunucu sadece `share-beep.github.io` adresinden gelen istekleri kabul eder ve bir kişiye dakikada en fazla 6 mesaj izin verir.
 

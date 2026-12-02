@@ -5,8 +5,8 @@
    How it works
    ------------
    Every list below is a pool of items. Each day the app picks ONE item
-   from each list (for "editions": one group of 3 recommendations),
-   based on the date. When the list ends, it starts again from the top.
+   from each list, based on the date (Explore lists also follow the
+   user's interests). When a list ends, it starts again from the top.
 
    To change content: edit the text between the quotes "...".
    To add content:    copy one { ... } block, paste it after the last
@@ -35,218 +35,118 @@ window.CONTENT = {
     mindfulness: { label: "Mindfulness" }
   },
 
-  /* ---------- Daily Practice → Explore: "Today's Edition" ----------
-     Each edition = exactly 3 recommendations.
-     type: "book" | "article" | "video" | "course"                      */
-  editions: [
-    {
-      recs: [
-        {
-          id: "rec-meditations", type: "book", topic: "philosophy",
-          title: "Meditations", by: "Marcus Aurelius", minutes: 15,
-          summary: "The private notebook of a Roman emperor, written to remind himself how to stay calm, fair and humble while holding enormous power.",
-          why: "Read just Book II today. Notice how often he talks to himself as 'you'. What would you write in your own notebook to yourself?",
-          link: "https://www.gutenberg.org/ebooks/search/?query=meditations+marcus+aurelius", linkLabel: "Read free on Project Gutenberg"
-        },
-        {
-          id: "rec-flow", type: "article", topic: "psychology",
-          title: "Flow: the psychology of optimal experience", by: "Overview of Mihaly Csikszentmihalyi's work", minutes: 10,
-          summary: "Why we feel happiest when we are fully absorbed in something difficult but possible, and lose track of time.",
-          why: "Think of the last time you lost track of time in a good way. What made it possible?",
-          link: "https://en.wikipedia.org/wiki/Flow_(psychology)", linkLabel: "Read the article"
-        },
-        {
-          id: "rec-trees-talk", type: "video", topic: "nature",
-          title: "How trees talk to each other", by: "Suzanne Simard (TED)", minutes: 18,
-          summary: "A forest ecologist shows how trees share food and warnings through underground fungal networks.",
-          why: "Afterwards, look at one tree near you and imagine what is happening under the ground.",
-          link: "https://www.youtube.com/results?search_query=Suzanne+Simard+How+trees+talk+to+each+other+TED", linkLabel: "Find it on YouTube"
-        }
-      ]
-    },
-    {
-      recs: [
-        {
-          id: "rec-bowling-alone", type: "book", topic: "sociology",
-          title: "Bowling Alone", by: "Robert D. Putnam", minutes: 15,
-          summary: "A famous study of how community life, clubs and neighbourly trust slowly declined, and why it matters for democracy and happiness.",
-          why: "Read about the idea of 'social capital'. Where do you have yours?",
-          link: "https://en.wikipedia.org/wiki/Bowling_Alone", linkLabel: "Read about the book"
-        },
-        {
-          id: "rec-kintsugi", type: "article", topic: "art",
-          title: "Kintsugi: the art of golden repair", by: "Japanese craft tradition", minutes: 6,
-          summary: "Broken pottery is repaired with gold, so the cracks become the most beautiful part of the object.",
-          why: "Is there something 'broken' in your life that became more interesting because of the repair?",
-          link: "https://en.wikipedia.org/wiki/Kintsugi", linkLabel: "Read the article"
-        },
-        {
-          id: "rec-wellbeing", type: "course", topic: "psychology",
-          title: "The Science of Well-Being", by: "Laurie Santos, Yale University", minutes: 20,
-          summary: "One of the most popular online courses ever: what research really says about happiness, and why our minds often get it wrong.",
-          why: "Watch only the first lesson today. One step is enough.",
-          link: "https://www.coursera.org/learn/the-science-of-well-being", linkLabel: "Open the free course"
-        }
-      ]
-    },
-    {
-      recs: [
-        {
-          id: "rec-cave", type: "article", topic: "philosophy",
-          title: "Plato's Allegory of the Cave", by: "Plato, The Republic", minutes: 8,
-          summary: "Prisoners who have only ever seen shadows on a wall believe the shadows are reality. What happens when one of them walks outside?",
-          why: "What are the 'shadows on the wall' of our time?",
-          link: "https://en.wikipedia.org/wiki/Allegory_of_the_cave", linkLabel: "Read the article"
-        },
-        {
-          id: "rec-walden", type: "book", topic: "nature",
-          title: "Walden", by: "Henry David Thoreau", minutes: 15,
-          summary: "Two years living in a small cabin by a pond, to find out what life really needs.",
-          why: "Read the chapter 'Where I Lived, and What I Lived For'. Underline one sentence.",
-          link: "https://www.gutenberg.org/ebooks/search/?query=walden+thoreau", linkLabel: "Read free on Project Gutenberg"
-        },
-        {
-          id: "rec-boroditsky", type: "video", topic: "language",
-          title: "How language shapes the way we think", by: "Lera Boroditsky (TED)", minutes: 14,
-          summary: "A cognitive scientist shows how the languages we speak change how we see time, space, colour and blame.",
-          why: "Does your mother tongue make you notice something that English doesn't?",
-          link: "https://www.youtube.com/results?search_query=Lera+Boroditsky+How+language+shapes+the+way+we+think", linkLabel: "Find it on YouTube"
-        }
-      ]
-    },
-    {
-      recs: [
-        {
-          id: "rec-frankl", type: "book", topic: "psychology",
-          title: "Man's Search for Meaning", by: "Viktor E. Frankl", minutes: 15,
-          summary: "A psychiatrist who survived the concentration camps explains why meaning, not pleasure, is what keeps people alive.",
-          why: "Frankl says we can always choose our attitude. Do you agree completely?",
-          link: "https://en.wikipedia.org/wiki/Man%27s_Search_for_Meaning", linkLabel: "Read about the book"
-        },
-        {
-          id: "rec-commons", type: "article", topic: "sociology",
-          title: "The Tragedy of the Commons", by: "Classic idea in social science", minutes: 8,
-          summary: "When everyone shares a resource, each person has a reason to take a little more, until nothing is left.",
-          why: "Also read about Elinor Ostrom, who showed that communities often solve this problem themselves.",
-          link: "https://en.wikipedia.org/wiki/Tragedy_of_the_commons", linkLabel: "Read the article"
-        },
-        {
-          id: "rec-ways-of-seeing", type: "video", topic: "art",
-          title: "Ways of Seeing, Episode 1", by: "John Berger (BBC, 1972)", minutes: 30,
-          summary: "A short TV series that changed how people look at paintings, advertising and images.",
-          why: "Watch the first ten minutes. Then look at one advertisement with new eyes.",
-          link: "https://www.youtube.com/results?search_query=John+Berger+Ways+of+Seeing+episode+1", linkLabel: "Find it on YouTube"
-        }
-      ]
-    },
-    {
-      recs: [
-        {
-          id: "rec-great-work", type: "article", topic: "creativity",
-          title: "How to Do Great Work", by: "Paul Graham", minutes: 25,
-          summary: "A long essay about curiosity, choosing what to work on, and why 'excited curiosity' is the engine of all great work.",
-          why: "Read slowly. Stop at the first idea that surprises you, and write it down.",
-          link: "https://paulgraham.com/greatwork.html", linkLabel: "Read the essay"
-        },
-        {
-          id: "rec-sisyphus", type: "book", topic: "philosophy",
-          title: "The Myth of Sisyphus", by: "Albert Camus", minutes: 12,
-          summary: "Sisyphus must push a rock up a hill forever. Camus asks: can he still be happy?",
-          why: "'One must imagine Sisyphus happy.' What is your rock?",
-          link: "https://en.wikipedia.org/wiki/The_Myth_of_Sisyphus", linkLabel: "Read about the book"
-        },
-        {
-          id: "rec-pale-blue-dot", type: "video", topic: "nature",
-          title: "Pale Blue Dot", by: "Carl Sagan", minutes: 4,
-          summary: "A photo of Earth taken from six billion kilometres away, and one of the most moving short speeches ever written.",
-          why: "Watch it once with the sound on, eyes closed for the last minute.",
-          link: "https://www.youtube.com/results?search_query=Carl+Sagan+Pale+Blue+Dot", linkLabel: "Find it on YouTube"
-        }
-      ]
-    },
-    {
-      recs: [
-        {
-          id: "rec-hidden-trees", type: "book", topic: "nature",
-          title: "The Hidden Life of Trees", by: "Peter Wohlleben", minutes: 15,
-          summary: "A forester describes trees as social beings that care for their young and feel pain.",
-          why: "Is it science, poetry, or both? Notice where you believe him and where you doubt him.",
-          link: "https://en.wikipedia.org/wiki/The_Hidden_Life_of_Trees", linkLabel: "Read about the book"
-        },
-        {
-          id: "rec-orwell-language", type: "article", topic: "language",
-          title: "Politics and the English Language", by: "George Orwell", minutes: 20,
-          summary: "Orwell's famous essay on how lazy language leads to lazy thinking, with six simple rules for clear writing.",
-          why: "Take one of his six rules and use it in everything you write today.",
-          link: "https://en.wikipedia.org/wiki/Politics_and_the_English_Language", linkLabel: "Read about the essay"
-        },
-        {
-          id: "rec-sandel-justice", type: "course", topic: "philosophy",
-          title: "Justice: What's the Right Thing to Do?", by: "Michael Sandel, Harvard", minutes: 55,
-          summary: "A legendary lecture series. Episode 1 begins with a runaway tram and a terrible choice.",
-          why: "Pause before each answer from the students and decide what you would say.",
-          link: "https://www.youtube.com/results?search_query=Justice+Michael+Sandel+episode+1", linkLabel: "Find it on YouTube"
-        }
-      ]
-    },
-    {
-      recs: [
-        {
-          id: "rec-wabi-sabi", type: "article", topic: "mindfulness",
-          title: "Wabi-sabi", by: "Japanese aesthetic", minutes: 7,
-          summary: "Beauty that is imperfect, impermanent and incomplete: a worn cup, a moss-covered stone, an autumn leaf.",
-          why: "Find one wabi-sabi object in your home.",
-          link: "https://en.wikipedia.org/wiki/Wabi-sabi", linkLabel: "Read the article"
-        },
-        {
-          id: "rec-kahneman", type: "book", topic: "psychology",
-          title: "Thinking, Fast and Slow", by: "Daniel Kahneman", minutes: 15,
-          summary: "Two systems in your head: one fast and intuitive, one slow and careful. Most mistakes happen when the fast one takes over.",
-          why: "Catch yourself once today making a fast judgement. Slow it down.",
-          link: "https://en.wikipedia.org/wiki/Thinking,_Fast_and_Slow", linkLabel: "Read about the book"
-        },
-        {
-          id: "rec-single-story", type: "video", topic: "sociology",
-          title: "The danger of a single story", by: "Chimamanda Ngozi Adichie (TED)", minutes: 19,
-          summary: "A novelist explains how hearing only one story about a people or a place creates stereotypes.",
-          why: "What is the 'single story' people often tell about where you come from?",
-          link: "https://www.youtube.com/results?search_query=Chimamanda+Adichie+The+danger+of+a+single+story", linkLabel: "Find it on YouTube"
-        }
-      ]
-    },
-    {
-      recs: [
-        {
-          id: "rec-dunbar", type: "article", topic: "sociology",
-          title: "Dunbar's number", by: "Robin Dunbar's research", minutes: 6,
-          summary: "Why humans can keep only about 150 stable relationships, and what that means for friendship in the age of social media.",
-          why: "Count, roughly, the people you would really call. Is it closer to 5, 15, 50 or 150?",
-          link: "https://en.wikipedia.org/wiki/Dunbar%27s_number", linkLabel: "Read the article"
-        },
-        {
-          id: "rec-rilke", type: "book", topic: "creativity",
-          title: "Letters to a Young Poet", by: "Rainer Maria Rilke", minutes: 12,
-          summary: "Ten letters to a young man who asked if his poems were good. Rilke answers: look inside, and be patient with what is unsolved.",
-          why: "Read the first letter. 'Go into yourself.'",
-          link: "https://www.gutenberg.org/ebooks/search/?query=rilke+letters+to+a+young+poet", linkLabel: "Search on Project Gutenberg"
-        },
-        {
-          id: "rec-vulnerability", type: "video", topic: "psychology",
-          title: "The power of vulnerability", by: "Brené Brown (TED)", minutes: 20,
-          summary: "A researcher on shame and connection explains why the courage to be imperfect is the root of real connection.",
-          why: "When did being honest about a weakness bring you closer to someone?",
-          link: "https://www.youtube.com/results?search_query=Brene+Brown+The+power+of+vulnerability+TED", linkLabel: "Find it on YouTube"
-        }
-      ]
-    }
+  /* =================================================================
+     ARTICULATION — questions shown before the 2-minute speaking step.
+     One is chosen each day. {book} is replaced by the book's title.
+     ================================================================= */
+  speakPrompts: [
+    "Tell what you remember from today's page of {book}. What hit you most? Do you agree or disagree with the author, and why?",
+    "Retell today's page of {book} in your own words, as if to a friend who has never read it. Then say one thing you liked and one thing you questioned.",
+    "Which sentence, image or idea from today's page of {book} stayed with you? Why do you think it stayed? Does it remind you of something in your own life?",
+    "If you could ask the author of {book} one question about today's page, what would it be? Explain why that question matters to you.",
+    "What was the author of {book} trying to make you feel or think on this page? Did it work on you? Agree, disagree, or somewhere in between?",
+    "Describe the main idea or moment of today's page of {book}. Then connect it to something happening in the world today.",
+    "What surprised you on today's page of {book}? What did you already know, and what was new? Would you recommend this page to someone? Why?"
   ],
 
-  /* ---------- Daily Practice → Express ----------
-     The question shown above the chat with the AI coach.              */
-  express: {
-    short: "In two minutes: which idea from today's edition stayed with you, and why?",
-    deep: "In five minutes: choose one of today's picks. What does it say, do you agree, and where do you see it in your own life?"
-  },
+  /* =================================================================
+     EXPLORE — five small things each day: an article, a news page,
+     a video, a song and a poem. Chosen by the user's interests.
+     Only reliable sources. Clicking opens the original website.
+     "summary" is our own short description (never copied text).
+     ================================================================= */
+  articles: [
+    { id: "art-camus", topic: "philosophy", title: "Albert Camus", source: "Stanford Encyclopedia of Philosophy", minutes: 20,
+      summary: "Absurdity, revolt and the search for meaning: a clear, scholarly introduction to the life and thought of Camus.",
+      link: "https://plato.stanford.edu/entries/camus/" },
+    { id: "art-existentialism", topic: "philosophy", title: "Existentialism", source: "Stanford Encyclopedia of Philosophy", minutes: 25,
+      summary: "Freedom, anxiety and authenticity: what Kierkegaard, Sartre and de Beauvoir shared, and where they disagreed.",
+      link: "https://plato.stanford.edu/entries/existentialism/" },
+    { id: "art-friendship", topic: "philosophy", title: "Friendship", source: "Stanford Encyclopedia of Philosophy", minutes: 20,
+      summary: "What makes a real friend? From Aristotle to today, philosophers ask what friendship is and why it matters so much.",
+      link: "https://plato.stanford.edu/entries/friendship/" },
+    { id: "art-emotion", topic: "psychology", title: "Emotion", source: "Stanford Encyclopedia of Philosophy", minutes: 25,
+      summary: "Are emotions feelings, judgements or bodily reactions? A careful map of one of the oldest questions about the mind.",
+      link: "https://plato.stanford.edu/entries/emotion/" },
+    { id: "art-flow", topic: "psychology", title: "Flow: the psychology of optimal experience", source: "Wikipedia", minutes: 10,
+      summary: "Why we feel happiest when we are fully absorbed in something difficult but possible, and lose track of time.",
+      link: "https://en.wikipedia.org/wiki/Flow_(psychology)" },
+    { id: "art-commons", topic: "sociology", title: "The Tragedy of the Commons", source: "Wikipedia", minutes: 8,
+      summary: "When everyone shares a resource, each person has a reason to take a little more, until nothing is left. And how communities solve it.",
+      link: "https://en.wikipedia.org/wiki/Tragedy_of_the_commons" },
+    { id: "art-dunbar", topic: "sociology", title: "Dunbar's number", source: "Wikipedia", minutes: 6,
+      summary: "Why humans may keep only about 150 stable relationships, and what that means for friendship online.",
+      link: "https://en.wikipedia.org/wiki/Dunbar%27s_number" },
+    { id: "art-mycorrhiza", topic: "nature", title: "Mycorrhizal networks", source: "Wikipedia", minutes: 8,
+      summary: "Under the forest floor, fungi connect the roots of trees. Scientists still argue about how much the trees share.",
+      link: "https://en.wikipedia.org/wiki/Mycorrhizal_network" },
+    { id: "art-overview", topic: "nature", title: "The overview effect", source: "Wikipedia", minutes: 6,
+      summary: "Many astronauts describe a deep change in how they see life after looking at Earth from space.",
+      link: "https://en.wikipedia.org/wiki/Overview_effect" },
+    { id: "art-kintsugi", topic: "art", title: "Kintsugi: the art of golden repair", source: "Wikipedia", minutes: 6,
+      summary: "Broken pottery is repaired with gold, so the cracks become the most beautiful part of the object.",
+      link: "https://en.wikipedia.org/wiki/Kintsugi" },
+    { id: "art-aesthetic", topic: "art", title: "The concept of the aesthetic", source: "Stanford Encyclopedia of Philosophy", minutes: 25,
+      summary: "What do we mean when we call something beautiful? A history of the idea of aesthetic experience.",
+      link: "https://plato.stanford.edu/entries/aesthetic-concept/" },
+    { id: "art-relativity", topic: "language", title: "Linguistic relativity", source: "Wikipedia", minutes: 10,
+      summary: "Does the language you speak shape the way you think? The evidence, the myths and the open questions.",
+      link: "https://en.wikipedia.org/wiki/Linguistic_relativity" },
+    { id: "art-orwell", topic: "language", title: "Politics and the English Language", source: "Wikipedia", minutes: 8,
+      summary: "Orwell's famous essay on how lazy language leads to lazy thinking, with six simple rules for clear writing.",
+      link: "https://en.wikipedia.org/wiki/Politics_and_the_English_Language" },
+    { id: "art-great-work", topic: "creativity", title: "How to Do Great Work", source: "Paul Graham", minutes: 25,
+      summary: "A long essay about curiosity, choosing what to work on, and why excited curiosity is the engine of great work.",
+      link: "https://paulgraham.com/greatwork.html" },
+    { id: "art-wabi-sabi", topic: "mindfulness", title: "Wabi-sabi", source: "Wikipedia", minutes: 7,
+      summary: "Beauty that is imperfect, impermanent and incomplete: a worn cup, a mossy stone, an autumn leaf.",
+      link: "https://en.wikipedia.org/wiki/Wabi-sabi" }
+  ],
+
+  /* News: links to the news section of a reliable source.
+     (Later, an AI service will pick one real headline per day.) */
+  news: [
+    { id: "news-guardian-society", topic: "sociology", title: "Society today", source: "The Guardian", link: "https://www.theguardian.com/society",
+      summary: "Housing, health, communities and inequality: today's reporting on how we live together." },
+    { id: "news-ap-world", topic: "sociology", title: "World news", source: "AP News", link: "https://apnews.com/world-news",
+      summary: "Fact-focused reporting from one of the world's oldest news agencies." },
+    { id: "news-bbc-future", topic: "psychology", title: "Ideas about the mind and the future", source: "BBC Future", link: "https://www.bbc.com/future",
+      summary: "Long reads on psychology, health and the science of everyday life." },
+    { id: "news-guardian-environment", topic: "nature", title: "Environment today", source: "The Guardian", link: "https://www.theguardian.com/environment",
+      summary: "Climate, wildlife and the living planet: today's environmental reporting." },
+    { id: "news-nature", topic: "nature", title: "Science news", source: "Nature", link: "https://www.nature.com/news",
+      summary: "News from one of the world's leading science journals." },
+    { id: "news-guardian-art", topic: "art", title: "Art and design today", source: "The Guardian", link: "https://www.theguardian.com/artanddesign",
+      summary: "Exhibitions, artists and debates from the art world." },
+    { id: "news-bbc-culture", topic: "art", title: "Culture stories", source: "BBC Culture", link: "https://www.bbc.com/culture",
+      summary: "Film, books, music and art, with stories behind the work." },
+    { id: "news-guardian-books", topic: "language", title: "Books today", source: "The Guardian", link: "https://www.theguardian.com/books",
+      summary: "Reviews, interviews and essays about books and writing." },
+    { id: "news-guardian-philosophy", topic: "philosophy", title: "Philosophy in the news", source: "The Guardian", link: "https://www.theguardian.com/world/philosophy",
+      summary: "Philosophical ideas meeting the questions of today." }
+  ],
+
+  /* Videos: TED talks (TED allows embedding its talks). */
+  videos: [
+    { id: "vid-vulnerability", topic: "psychology", title: "The power of vulnerability", by: "Brené Brown", minutes: 20, ted: "brene_brown_the_power_of_vulnerability",
+      summary: "A researcher on shame and connection explains why the courage to be imperfect is the root of real connection." },
+    { id: "vid-happiness", topic: "psychology", title: "The surprising science of happiness", by: "Dan Gilbert", minutes: 21, ted: "dan_gilbert_the_surprising_science_of_happiness",
+      summary: "Why we are bad at predicting what will make us happy, and why we can be happy even when things go wrong." },
+    { id: "vid-single-story", topic: "sociology", title: "The danger of a single story", by: "Chimamanda Ngozi Adichie", minutes: 19, ted: "chimamanda_ngozi_adichie_the_danger_of_a_single_story",
+      summary: "How hearing only one story about a people or a place creates stereotypes." },
+    { id: "vid-trees", topic: "nature", title: "How trees talk to each other", by: "Suzanne Simard", minutes: 18, ted: "suzanne_simard_how_trees_talk_to_each_other",
+      summary: "A forest ecologist shows how trees may share food and warnings through underground fungal networks." },
+    { id: "vid-language", topic: "language", title: "How language shapes the way we think", by: "Lera Boroditsky", minutes: 14, ted: "lera_boroditsky_how_language_shapes_the_way_we_think",
+      summary: "How the languages we speak may change how we see time, space, colour and blame." },
+    { id: "vid-creativity", topic: "creativity", title: "Do schools kill creativity?", by: "Ken Robinson", minutes: 19, ted: "sir_ken_robinson_do_schools_kill_creativity",
+      summary: "The most-watched TED talk: a funny and moving case for taking creativity as seriously as literacy." },
+    { id: "vid-genius", topic: "art", title: "Your elusive creative genius", by: "Elizabeth Gilbert", minutes: 19, ted: "elizabeth_gilbert_your_elusive_creative_genius",
+      summary: "A writer on the fear of never repeating a success, and an old idea about where creativity comes from." },
+    { id: "vid-mindful", topic: "mindfulness", title: "All it takes is 10 mindful minutes", by: "Andy Puddicombe", minutes: 9, ted: "andy_puddicombe_all_it_takes_is_10_mindful_minutes",
+      summary: "A former monk on the simple power of doing nothing for ten minutes a day." },
+    { id: "vid-success", topic: "philosophy", title: "A kinder, gentler philosophy of success", by: "Alain de Botton", minutes: 17, ted: "alain_de_botton_a_kinder_gentler_philosophy_of_success",
+      summary: "Why success feels so stressful, and how to make sure our ideas of success are truly our own." }
+  ],
 
   /* ---------- Poem of the Day (public domain only) ---------- */
   poems: [

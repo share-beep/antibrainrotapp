@@ -13,8 +13,9 @@
     return {
       version: 1,
       stars: [],          // [{ id, itemId, title, type, topic, date, bright, at }]
+      books: [],          // [{ id, title, author, topic, startPage, nextPage, startedAt }]
       days: {},           // { "2026-11-28": { done:{}, notes:{}, answers:{}, opened:{} } }
-      settings: { language: "fr", level: "intermediate", skyFilter: "all" }
+      settings: { language: "fr", level: "intermediate", skyFilter: "all", interests: [], currentBook: null }
     };
   }
 
@@ -25,6 +26,7 @@
       var s = JSON.parse(raw);
       var base = emptyState();
       s.stars = s.stars || [];
+      s.books = s.books || [];
       s.days = s.days || {};
       s.settings = Object.assign(base.settings, s.settings || {});
       return s;
@@ -83,6 +85,37 @@
       var s = state.stars.find(function (x) { return x.id === starId; });
       if (s) { s.bright = !s.bright; persist(); }
       return s;
+    },
+
+    /** Marks an item as done (adds its star) only if it is not done yet. */
+    markDone: function (date, item) {
+      if (!this.isDone(date, item.id)) this.toggleDone(date, item);
+    },
+
+    /* ---- books (Articulation step 1) ---- */
+    books: function () { return state.books; },
+    currentBook: function () {
+      var id = state.settings.currentBook;
+      return state.books.find(function (b) { return b.id === id; }) || null;
+    },
+    saveBook: function (book) {
+      var b = state.books.find(function (x) { return x.id === book.id; });
+      if (b) Object.assign(b, book);
+      else { book.id = book.id || uid(); book.startedAt = book.startedAt || Date.now(); state.books.push(book); b = book; }
+      state.settings.currentBook = b.id;
+      persist();
+      return b;
+    },
+
+    /* ---- articulation practice of a day: read, speak, coach, write ---- */
+    artic: function (date) {
+      return (state.days[date] && state.days[date].artic) || {};
+    },
+    setArtic: function (date, key, value) {
+      var d = day(date);
+      d.artic = d.artic || {};
+      if (value === null) delete d.artic[key]; else d.artic[key] = value;
+      persist();
     },
 
     /* ---- notes: a list per pop-up per day ---- */
@@ -151,7 +184,8 @@
       return Object.keys(d.done || {}).length > 0 ||
              Object.keys(d.notes || {}).length > 0 ||
              Object.keys(d.answers || {}).length > 0 ||
-             Object.keys(d.chats || {}).length > 0;
+             Object.keys(d.chats || {}).length > 0 ||
+             Object.keys(d.artic || {}).length > 0;
     }
   };
 })();

@@ -10,7 +10,8 @@
   var TOPIC_ORDER = ["philosophy", "psychology", "sociology", "language", "art", "creativity", "nature", "mindfulness"];
   var TYPE_LABEL = {
     book: "Book", article: "Article", video: "Video", course: "Course", poem: "Poem", song: "Song",
-    creative: "Creative prompt", moment: "Moment", language: "Language", practice: "Practice"
+    creative: "Creative prompt", moment: "Moment", language: "Language", practice: "Practice",
+    news: "News", reading: "Reading", speaking: "Speaking", writing: "Writing"
   };
 
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
