@@ -341,8 +341,9 @@
       ctx.textAlign = "center";
       TOPIC_ORDER.forEach(function (topic) {
         var c = topicCenter(topic);
-        var has = (byTopic[topic] || []).length > 0;
-        ctx.fillStyle = "rgba(255,255,255," + (has ? 0.5 : 0.2) + ")";
+        // Only name the regions where you already have stars: your map shows only what you did.
+        if (!(byTopic[topic] || []).length) return;
+        ctx.fillStyle = "rgba(255,255,255,0.5)";
         var label = ((window.CONTENT.topics[topic] || {}).label || topic).toUpperCase().split("").join(" ");
         ctx.fillText(label, c.x * W, c.y * VH - S * 0.09 - 6);
       });
