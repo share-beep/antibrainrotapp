@@ -174,9 +174,7 @@
   /* ---------------- Pop-ups ---------------- */
   function openVideo(x) {
     var d = x.data;
-    if (A.music) A.music.holdForMic();
-    Modal.open(function (body, m) {
-      if (A.music) m.onClose(A.music.releaseMic);
+    Modal.open(function (body) {
       body.appendChild(A.popHeader("Video · " + A.topicLabel(d.topic) + " · " + d.minutes + " min", d.title, d.by + " · TED"));
       body.appendChild(el("div", { class: "video" }, el("iframe", {
         src: "https://embed.ted.com/talks/" + encodeURIComponent(d.ted), title: d.title, loading: "lazy", allowfullscreen: true,
@@ -193,9 +191,7 @@
 
   function openSong(x) {
     var s = x.data;
-    if (A.music) A.music.holdForMic();
-    Modal.open(function (body, m) {
-      if (A.music) m.onClose(A.music.releaseMic);
+    Modal.open(function (body) {
       body.appendChild(A.popHeader("Song · " + A.topicLabel(s.topic), s.title, s.artist + " · " + s.year));
       body.appendChild(el("div", { class: "video" }, el("iframe", {
         src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(s.youtubeId) + "?rel=0",

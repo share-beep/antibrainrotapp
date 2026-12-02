@@ -880,42 +880,52 @@ body[data-view="today"] .grid .face::before { opacity: .05; }
 body[data-view="today"] .grid .card, body[data-view="today"] .grid .face { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
 body[data-view="today"] .grid .btn, body[data-view="today"] .grid .btn-done.is-done, body[data-view="today"] .ig-visual { text-shadow: none; }
 
+
 /* =====================================================================
-   Music button (bottom-left, on every page)
+   v7: Today layout — thin map line, progress, tall Explore beside Articulation
    ===================================================================== */
-.music { position: fixed; left: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 70; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.music-btn {
-  position: relative; width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); cursor: pointer;
-  background: rgba(12,12,14,.82); color: #fff; display: flex; align-items: center; justify-content: center;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  box-shadow: inset 0 1px 1px rgba(255,255,255,.35), 0 10px 24px -8px rgba(0,0,0,.6);
+body[data-view="today"] .sky-strip, .sky-strip {
+  min-height: 0; padding: 9px 16px; margin-bottom: 14px; border-radius: 99px; gap: 12px;
 }
-.music-btn:hover { transform: translateY(-1px); }
-.music-btn .eq { position: absolute; right: 7px; bottom: 8px; display: none; gap: 1.5px; align-items: flex-end; height: 9px; }
-.music-btn.playing .eq { display: flex; }
-.music-btn .eq i { width: 2px; background: #fff; border-radius: 1px; animation: eq 1s ease-in-out infinite; }
-.music-btn .eq i:nth-child(2) { animation-delay: -.4s; }
-.music-btn .eq i:nth-child(3) { animation-delay: -.7s; }
-@keyframes eq { 0%, 100% { height: 3px; } 50% { height: 9px; } }
-.music-panel {
-  width: min(320px, calc(100vw - 32px)); background: #fff; color: #111; border-radius: 18px; padding: 14px 16px;
-  box-shadow: 0 20px 50px -10px rgba(0,0,0,.5); border: 1px solid var(--line); font-size: 14px;
+.sky-strip .sky-open { padding: 4px 10px; font-size: 11px; }
+@media (min-width: 680px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "progress progress"
+      "explore  artic"
+      "creative moment"
+      "language language";
+  }
 }
-.mp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.mp-head strong { font: 600 18px/1 var(--serif); }
-.mp-seg { display: flex; width: 100%; }
-.mp-seg .seg-btn { flex: 1; }
-.mp-now { margin: 10px 0; color: var(--muted); font-size: 13px; }
-.mp-controls { display: flex; align-items: center; gap: 12px; }
-.mp-vol { display: flex; align-items: center; gap: 6px; flex: 1; font-size: 13px; }
-.vol { flex: 1; accent-color: #111; }
-.mp-links { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
-.mp-links summary { cursor: pointer; font-weight: 600; font-size: 13px; }
-.mp-links .field { margin-top: 8px; }
-.field.small { padding: 8px 10px; font-size: 14px; }
-.mp-links .btn-done { margin-top: 8px; }
-.yt-mini { width: 200px; height: 200px; border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 16px 40px -10px rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.2); }
-.yt-mini iframe { width: 200px; height: 200px; display: block; border: 0; }
-/* keep the newspaper page-turn bar clear of the music button */
-.modal.paper-mode ~ .music, body.modal-open .music { bottom: max(16px, env(safe-area-inset-bottom)); }
-.mp-open { margin-top: 10px; display: inline-flex; text-decoration: none; }
+@media (min-width: 1040px) {
+  .grid {
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-areas:
+      "progress progress progress"
+      "explore  artic    artic"
+      "explore  creative moment"
+      "language language language";
+  }
+}
+.card-artic { justify-content: space-between; }
+.card-artic .artic-steps { margin-top: 26px; }
+
+/* Explore as a tall column: one row per pick */
+.card-explore .ig-feed { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: 1fr; overflow: visible; gap: 10px; flex: 1; }
+.card-explore .ig-tile { flex-direction: row; align-items: center; gap: 14px; }
+.card-explore .ig-visual { width: 84px; flex: none; aspect-ratio: 4 / 5; padding: 8px; gap: 3px; border-radius: 10px; }
+.card-explore .ig-cap { gap: 3px; min-width: 0; }
+.card-explore .ig-title { font-size: 16px; -webkit-line-clamp: 2; }
+.card-explore .ig-done { top: 6px; left: 62px; right: auto; width: 20px; height: 20px; font-size: 11px; }
+.card-explore .v-title { font-size: 11px; line-height: 1.15; }
+.card-explore .v-src { font-size: 7.5px; }
+.card-explore .v-article .v-quote { font-size: 34px; }
+.card-explore .v-mast { font-size: 9px; padding-bottom: 3px; border-bottom-width: 2px; }
+.card-explore .v-head { font-size: 11px; line-height: 1.15; }
+.card-explore .v-cols { gap: 3px 5px; }
+.card-explore .v-cols i { height: 3px; }
+.card-explore .v-play { width: 30px; height: 30px; top: 40%; }
+.card-explore .v-play svg { width: 16px; height: 16px; }
+.card-explore .v-lines { font-size: 8.5px; line-height: 1.35; -webkit-line-clamp: 5; }
+.card-explore .card-foot { flex-direction: column; align-items: flex-start; gap: 6px; }

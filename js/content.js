@@ -403,277 +403,278 @@ Than that you should remember and be sad.`,
       name: "French",
       speechLang: "fr-FR",
       levels: {
-        /* BEGINNER — 30 days, 3 new words a day. After day 30 it starts again. */
+        /* BEGINNER — 30 days of everyday, high-frequency words (3 a day).
+           After day 30 it starts again. */
         beginner: [
           { words: [
-              { word: "bonjour", kind: "expression", meaning: "hello, good morning, good day", etymology: "bon (good) + jour (day). Literally: \"good day\".", example: "Bonjour, madame !" },
-              { word: "merci", kind: "expression", meaning: "thank you", etymology: "From Latin 'mercedem', which meant a reward or a payment.", example: "Merci pour le café." },
-              { word: "s'il vous plaît", kind: "expression", meaning: "please (polite)", etymology: "Literally \"if it pleases you\".", example: "Un croissant, s'il vous plaît." } ],
+              { word: "d'habitude", kind: "adverb", meaning: "usually", etymology: "From 'habitude' (habit), Latin 'habitudo'.", example: "D'habitude, je me lève à sept heures." },
+              { word: "souvent", kind: "adverb", meaning: "often", etymology: "From Latin 'subinde', again and again.", example: "Je vais souvent au parc le dimanche." },
+              { word: "parfois", kind: "adverb", meaning: "sometimes", etymology: "par + fois (time), from Latin 'vices', turns.", example: "Parfois, je travaille le samedi." } ],
             exercises: [
-              { type: "blank", prompt: "___, je m'appelle Léa.", answer: "Bonjour" },
-              { type: "blank", prompt: "Un thé, s'il vous ___.", answer: "plaît" },
-              { type: "rewrite", prompt: "Make it polite: « Un café. »", answer: "Un café, s'il vous plaît." } ] },
+              { type: "blank", prompt: "___, je bois un café le matin.", answer: "D'habitude" },
+              { type: "blank", prompt: "Il pleut ___ en novembre.", answer: "souvent" },
+              { type: "rewrite", prompt: "Add « parfois »: « Je cuisine le soir. »", answer: "Parfois, je cuisine le soir." } ] },
 
           { words: [
-              { word: "la famille", kind: "noun, feminine", meaning: "family", etymology: "From Latin 'familia', which meant the whole household, even the servants.", example: "Ma famille habite à Lyon." },
-              { word: "la mère", kind: "noun, feminine", meaning: "mother", etymology: "From Latin 'mater', like English 'maternal'.", example: "Ma mère aime lire." },
-              { word: "le frère", kind: "noun, masculine", meaning: "brother", etymology: "From Latin 'frater', like English 'fraternity'.", example: "J'ai un frère et une sœur." } ],
+              { word: "essayer", kind: "verb", meaning: "to try", etymology: "From Latin 'exagiare', to weigh: you weigh your chances.", example: "J'essaie de lire un peu chaque jour." },
+              { word: "oublier", kind: "verb", meaning: "to forget", etymology: "From Latin 'oblivisci', like English 'oblivion'.", example: "J'ai oublié mes clés." },
+              { word: "se souvenir de", kind: "verb", meaning: "to remember", etymology: "From Latin 'subvenire', to come up (into the mind).", example: "Tu te souviens de ce film ?" } ],
             exercises: [
-              { type: "blank", prompt: "Ma ___ est grande : nous sommes six.", answer: "famille" },
-              { type: "blank", prompt: "J'ai deux ___ : Paul et Marc.", answer: "frères" },
-              { type: "rewrite", prompt: "Change « brother » to « sister »: « J'ai un frère. »", answer: "J'ai une sœur." } ] },
+              { type: "blank", prompt: "Zut ! J'ai ___ mon parapluie.", answer: "oublié" },
+              { type: "blank", prompt: "Je ne me ___ pas de son nom.", answer: "souviens" },
+              { type: "rewrite", prompt: "Use « essayer de »: « Je parle français tous les jours. »", answer: "J'essaie de parler français tous les jours." } ] },
 
           { words: [
-              { word: "le pain", kind: "noun, masculine", meaning: "bread", etymology: "From Latin 'panis', like Spanish 'pan'.", example: "Je mange du pain le matin." },
-              { word: "le fromage", kind: "noun, masculine", meaning: "cheese", etymology: "From Latin 'formaticus': cheese \"made in a mould\" (forma).", example: "Il y a beaucoup de fromages en France." },
-              { word: "l'eau", kind: "noun, feminine", meaning: "water", etymology: "From Latin 'aqua', like English 'aquarium'.", example: "Un verre d'eau, s'il vous plaît." } ],
+              { word: "avoir besoin de", kind: "expression", meaning: "to need", etymology: "'Besoin' comes from an old Frankish word meaning care, worry.", example: "J'ai besoin d'un café." },
+              { word: "avoir envie de", kind: "expression", meaning: "to feel like, to want", etymology: "'Envie' comes from Latin 'invidia' (envy); in French it became desire.", example: "J'ai envie de sortir ce soir." },
+              { word: "chercher", kind: "verb", meaning: "to look for", etymology: "From Latin 'circare', to go around: the same root as English 'search'.", example: "Je cherche mes lunettes." } ],
             exercises: [
-              { type: "blank", prompt: "Je voudrais du ___ avec mon fromage.", answer: "pain" },
-              { type: "blank", prompt: "J'ai soif : je bois de l'___.", answer: "eau" },
-              { type: "rewrite", prompt: "Make it negative: « Je mange du fromage. »", answer: "Je ne mange pas de fromage." } ] },
+              { type: "blank", prompt: "J'ai ___ d'aide, s'il te plaît.", answer: "besoin" },
+              { type: "blank", prompt: "Tu as ___ d'une glace ?", answer: "envie" },
+              { type: "rewrite", prompt: "Make it negative: « J'ai besoin de ma voiture. »", answer: "Je n'ai pas besoin de ma voiture." } ] },
 
           { words: [
-              { word: "la maison", kind: "noun, feminine", meaning: "house, home", etymology: "From Latin 'mansio', a place to stay, like English 'mansion'.", example: "Ma maison est petite." },
-              { word: "la cuisine", kind: "noun, feminine", meaning: "kitchen; cooking", etymology: "From Latin 'coquina', from 'coquere' (to cook).", example: "Nous mangeons dans la cuisine." },
-              { word: "la fenêtre", kind: "noun, feminine", meaning: "window", etymology: "From Latin 'fenestra'. The ê shows a lost 's': in old French it was 'fenestre'.", example: "J'ouvre la fenêtre." } ],
+              { word: "déjà", kind: "adverb", meaning: "already; ever", etymology: "dès + jà (now), from Latin 'iam'.", example: "Tu as déjà mangé ?" },
+              { word: "encore", kind: "adverb", meaning: "still; again", etymology: "Probably from Latin 'hanc horam', until this hour.", example: "Il dort encore." },
+              { word: "bientôt", kind: "adverb", meaning: "soon", etymology: "bien (very) + tôt (early).", example: "À bientôt !" } ],
             exercises: [
-              { type: "blank", prompt: "Il fait chaud, ouvre la ___ !", answer: "fenêtre" },
-              { type: "blank", prompt: "Je prépare le dîner dans la ___.", answer: "cuisine" },
-              { type: "rewrite", prompt: "Make it plural: « La maison est grande. »", answer: "Les maisons sont grandes." } ] },
+              { type: "blank", prompt: "Le film a ___ commencé, viens vite !", answer: "déjà" },
+              { type: "blank", prompt: "Merci pour tout, à ___ !", answer: "bientôt" },
+              { type: "rewrite", prompt: "Add « encore »: « Elle travaille. »", answer: "Elle travaille encore." } ] },
 
           { words: [
-              { word: "il fait beau", kind: "expression", meaning: "the weather is nice", etymology: "Literally \"it makes beautiful\". French uses 'faire' for the weather.", example: "Aujourd'hui, il fait beau." },
-              { word: "la pluie", kind: "noun, feminine", meaning: "rain", etymology: "From Latin 'pluvia'.", example: "J'aime le bruit de la pluie." },
-              { word: "le soleil", kind: "noun, masculine", meaning: "sun", etymology: "From Latin 'soliculus', \"little sun\", from 'sol' (sun).", example: "Le soleil se lève à sept heures." } ],
+              { word: "ça marche", kind: "expression, informal", meaning: "OK, sounds good", etymology: "Literally \"it walks\": the plan works.", example: "— On se voit à huit heures ? — Ça marche !" },
+              { word: "pas de souci", kind: "expression, informal", meaning: "no problem", etymology: "'Souci' (worry) comes from Latin 'sollicitare', to disturb.", example: "Pas de souci, je t'attends." },
+              { word: "ça dépend", kind: "expression", meaning: "it depends", etymology: "From Latin 'dependere', to hang from.", example: "— Tu viens ? — Ça dépend de la météo." } ],
             exercises: [
-              { type: "blank", prompt: "Il fait ___ : allons au parc !", answer: "beau" },
-              { type: "blank", prompt: "Prends ton parapluie, il y a de la ___.", answer: "pluie" },
-              { type: "rewrite", prompt: "Say the opposite: « Il fait beau. »", answer: "Il fait mauvais." } ] },
+              { type: "blank", prompt: "— Rendez-vous à midi ? — Ça ___ !", answer: "marche" },
+              { type: "blank", prompt: "— Merci beaucoup ! — Pas de ___.", answer: "souci" },
+              { type: "rewrite", prompt: "Answer with « ça dépend de » + le travail: « Tu sors ce soir ? »", answer: "Ça dépend du travail." } ] },
 
           { words: [
-              { word: "aujourd'hui", kind: "adverb", meaning: "today", etymology: "\"au jour d'hui\": 'hui' already meant today (Latin 'hodie'). The word says \"today\" twice!", example: "Aujourd'hui, je travaille." },
-              { word: "demain", kind: "adverb", meaning: "tomorrow", etymology: "From Latin 'de mane', \"from the morning\".", example: "À demain !" },
-              { word: "hier", kind: "adverb", meaning: "yesterday", etymology: "From Latin 'heri'.", example: "Hier, j'ai vu un film." } ],
+              { word: "attendre", kind: "verb", meaning: "to wait (for)", etymology: "From Latin 'attendere', to stretch towards. Careful: it does not mean \"to attend\".", example: "J'attends le bus." },
+              { word: "rester", kind: "verb", meaning: "to stay", etymology: "From Latin 'restare'. Careful: it does not mean \"to rest\".", example: "Ce soir, je reste à la maison." },
+              { word: "rentrer", kind: "verb", meaning: "to go back home", etymology: "re (again) + entrer (to go in).", example: "Je rentre tard ce soir." } ],
             exercises: [
-              { type: "blank", prompt: "___, nous sommes mercredi.", answer: "Aujourd'hui" },
-              { type: "blank", prompt: "À ___ ! Bonne nuit.", answer: "demain" },
-              { type: "rewrite", prompt: "Put it in the past with « hier »: « Aujourd'hui, je mange une pomme. »", answer: "Hier, j'ai mangé une pomme." } ] },
+              { type: "blank", prompt: "J'___ mon ami devant le cinéma.", answer: "attends" },
+              { type: "blank", prompt: "Il pleut, je ___ à la maison.", answer: "reste" },
+              { type: "rewrite", prompt: "Put it in the past (passé composé): « Je rentre à minuit. »", answer: "Je suis rentré(e) à minuit." } ] },
 
           { words: [
-              { word: "la tête", kind: "noun, feminine", meaning: "head", etymology: "From Latin 'testa', a pot or a shell: once a joke word for the head.", example: "J'ai mal à la tête." },
-              { word: "la main", kind: "noun, feminine", meaning: "hand", etymology: "From Latin 'manus', like English 'manual'.", example: "Lève la main." },
-              { word: "le cœur", kind: "noun, masculine", meaning: "heart", etymology: "From Latin 'cor', like English 'cordial' and 'courage'.", example: "Mon cœur bat vite." } ],
+              { word: "le quartier", kind: "noun, masculine", meaning: "neighbourhood", etymology: "From 'quart', a quarter: one part of a town.", example: "J'aime beaucoup mon quartier." },
+              { word: "le voisin / la voisine", kind: "noun", meaning: "neighbour", etymology: "From Latin 'vicinus', like English 'vicinity'.", example: "Ma voisine est très gentille." },
+              { word: "la boulangerie", kind: "noun, feminine", meaning: "bakery", etymology: "From 'boulanger' (baker), probably from an old word for someone who made round loaves.", example: "La boulangerie ouvre à sept heures." } ],
             exercises: [
-              { type: "blank", prompt: "J'ai mal à la ___ : je prends un médicament.", answer: "tête" },
-              { type: "blank", prompt: "On écrit avec la ___.", answer: "main" },
-              { type: "rewrite", prompt: "Change the body part to « le dos » (the back): « J'ai mal à la tête. »", answer: "J'ai mal au dos." } ] },
+              { type: "blank", prompt: "J'achète une baguette à la ___.", answer: "boulangerie" },
+              { type: "blank", prompt: "Mon ___ joue du piano le soir.", answer: "voisin" },
+              { type: "rewrite", prompt: "Make it about a woman: « Mon voisin est sympa. »", answer: "Ma voisine est sympa." } ] },
 
           { words: [
-              { word: "la chemise", kind: "noun, feminine", meaning: "shirt", etymology: "From Late Latin 'camisia', like Spanish 'camisa'.", example: "Il porte une chemise blanche." },
-              { word: "les chaussures", kind: "noun, feminine, plural", meaning: "shoes", etymology: "From 'chausser' (to put shoes on), from Latin 'calceus' (shoe).", example: "Mes chaussures sont neuves." },
-              { word: "le manteau", kind: "noun, masculine", meaning: "coat", etymology: "From Latin 'mantellum', a cloak, like English 'mantle'.", example: "Mets ton manteau, il fait froid." } ],
+              { word: "les courses", kind: "noun, feminine, plural", meaning: "grocery shopping", etymology: "From 'course' (a run): running around the shops.", example: "Je fais les courses le samedi." },
+              { word: "le prix", kind: "noun, masculine", meaning: "price; prize", etymology: "From Latin 'pretium', like English 'price' and 'precious'.", example: "Quel est le prix de ce livre ?" },
+              { word: "la monnaie", kind: "noun, feminine", meaning: "change (coins); currency", etymology: "From the temple of Juno Moneta in Rome, where coins were made, like English 'money'.", example: "Vous avez de la monnaie ?" } ],
             exercises: [
-              { type: "blank", prompt: "Il fait froid, prends ton ___.", answer: "manteau" },
-              { type: "blank", prompt: "J'achète des ___ pour courir.", answer: "chaussures" },
-              { type: "rewrite", prompt: "Change the colour to black (noire): « une chemise blanche »", answer: "une chemise noire" } ] },
+              { type: "blank", prompt: "Je fais les ___ au marché.", answer: "courses" },
+              { type: "blank", prompt: "Désolé, je n'ai pas de ___.", answer: "monnaie" },
+              { type: "rewrite", prompt: "Ask about the price: « Ce pull coûte trente euros. »", answer: "Quel est le prix de ce pull ?" } ] },
 
           { words: [
-              { word: "la rue", kind: "noun, feminine", meaning: "street", etymology: "From Latin 'ruga', a wrinkle or a furrow.", example: "J'habite dans une petite rue." },
-              { word: "la gare", kind: "noun, feminine", meaning: "train station", etymology: "From 'garer', to shelter or to park.", example: "La gare est près d'ici." },
-              { word: "le marché", kind: "noun, masculine", meaning: "market", etymology: "From Latin 'mercatus', like English 'merchant'.", example: "Le samedi, je vais au marché." } ],
+              { word: "pressé / pressée", kind: "adjective", meaning: "in a hurry", etymology: "From 'presser', to press: time is pressing you.", example: "Je suis pressé, à plus tard !" },
+              { word: "en retard", kind: "expression", meaning: "late", etymology: "'Retard' comes from Latin 'tardus', slow.", example: "Le train est en retard." },
+              { word: "à l'heure", kind: "expression", meaning: "on time", etymology: "Literally \"at the hour\".", example: "Pour une fois, je suis à l'heure !" } ],
             exercises: [
-              { type: "blank", prompt: "Le train part de la ___ à neuf heures.", answer: "gare" },
-              { type: "blank", prompt: "J'achète des fruits au ___.", answer: "marché" },
-              { type: "rewrite", prompt: "Make it a question with « Où » (where): « La gare est ici. »", answer: "Où est la gare ?" } ] },
+              { type: "blank", prompt: "Dépêche-toi, on est en ___ !", answer: "retard" },
+              { type: "blank", prompt: "Le bus arrive toujours à l'___.", answer: "heure" },
+              { type: "rewrite", prompt: "Say the opposite: « Je suis en retard. »", answer: "Je suis à l'heure." } ] },
 
           { words: [
-              { word: "l'arbre", kind: "noun, masculine", meaning: "tree", etymology: "From Latin 'arbor', like English 'arboretum'.", example: "Il y a un grand arbre dans le jardin." },
-              { word: "la fleur", kind: "noun, feminine", meaning: "flower", etymology: "From Latin 'florem', like English 'floral'.", example: "Cette fleur sent très bon." },
-              { word: "la mer", kind: "noun, feminine", meaning: "sea", etymology: "From Latin 'mare', like English 'marine'.", example: "Nous allons à la mer en été." } ],
+              { word: "vraiment", kind: "adverb", meaning: "really", etymology: "vrai (true) + -ment.", example: "C'est vraiment bon !" },
+              { word: "peut-être", kind: "adverb", meaning: "maybe", etymology: "Literally \"(it) can be\".", example: "Peut-être demain." },
+              { word: "sûrement", kind: "adverb", meaning: "surely, most likely", etymology: "From 'sûr' (sure), Latin 'securus'.", example: "Il est sûrement chez lui." } ],
             exercises: [
-              { type: "blank", prompt: "En été, je nage dans la ___.", answer: "mer" },
-              { type: "blank", prompt: "Cette ___ est rouge et jolie.", answer: "fleur" },
-              { type: "rewrite", prompt: "Make it plural: « un arbre et une fleur »", answer: "des arbres et des fleurs" } ] },
+              { type: "blank", prompt: "Ce gâteau est ___ délicieux.", answer: "vraiment" },
+              { type: "blank", prompt: "Je ne sais pas… ___ ce soir.", answer: "peut-être" },
+              { type: "rewrite", prompt: "Add « sûrement »: « Elle est au bureau. »", answer: "Elle est sûrement au bureau." } ] },
 
           { words: [
-              { word: "heureux / heureuse", kind: "adjective", meaning: "happy", etymology: "From old French 'heur', luck. 'Bonheur' is \"good luck\", happiness.", example: "Je suis heureux aujourd'hui." },
-              { word: "triste", kind: "adjective", meaning: "sad", etymology: "From Latin 'tristis'.", example: "Ce film est triste." },
-              { word: "fatigué / fatiguée", kind: "adjective", meaning: "tired", etymology: "From Latin 'fatigare', like English 'fatigue'.", example: "Le soir, je suis fatigué." } ],
+              { word: "le trajet", kind: "noun, masculine", meaning: "journey, commute", etymology: "From Italian 'tragetto', a crossing.", example: "Mon trajet dure vingt minutes." },
+              { word: "la correspondance", kind: "noun, feminine", meaning: "connection (train, metro)", etymology: "From 'correspondre', to match: one train meets another.", example: "J'ai raté ma correspondance." },
+              { word: "le quai", kind: "noun, masculine", meaning: "platform; riverbank", etymology: "From an old Gaulish word, like English 'quay'.", example: "Le train part du quai trois." } ],
             exercises: [
-              { type: "blank", prompt: "J'ai beaucoup travaillé, je suis ___.", answer: "fatigué(e)" },
-              { type: "blank", prompt: "Elle a perdu son chat, elle est ___.", answer: "triste" },
-              { type: "rewrite", prompt: "Make it about a woman: « Il est heureux. »", answer: "Elle est heureuse." } ] },
+              { type: "blank", prompt: "Le ___ en métro est assez long.", answer: "trajet" },
+              { type: "blank", prompt: "Ne restez pas au bord du ___.", answer: "quai" },
+              { type: "rewrite", prompt: "Put it in the past: « Je rate ma correspondance. »", answer: "J'ai raté ma correspondance." } ] },
 
           { words: [
-              { word: "aller", kind: "verb", meaning: "to go", etymology: "Its forms come from three different Latin verbs: 'ambulare' (nous allons), 'vadere' (je vais) and 'ire' (j'irai).", example: "Je vais au travail à pied." },
-              { word: "faire", kind: "verb", meaning: "to do, to make", etymology: "From Latin 'facere', like English 'factory'.", example: "Qu'est-ce que tu fais ?" },
-              { word: "prendre", kind: "verb", meaning: "to take", etymology: "From Latin 'prehendere', to grasp.", example: "Je prends le bus." } ],
+              { word: "partager", kind: "verb", meaning: "to share", etymology: "From 'part' (a part), Latin 'partire', to divide.", example: "On partage une pizza ?" },
+              { word: "prêter", kind: "verb", meaning: "to lend", etymology: "From Latin 'praestare', to provide.", example: "Tu peux me prêter ton stylo ?" },
+              { word: "emprunter", kind: "verb", meaning: "to borrow", etymology: "From Latin 'promutuari', to borrow money.", example: "J'emprunte des livres à la bibliothèque." } ],
             exercises: [
-              { type: "blank", prompt: "Nous ___ au cinéma ce soir.", answer: "allons" },
-              { type: "blank", prompt: "Je ___ un café, et toi ?", answer: "prends" },
-              { type: "rewrite", prompt: "Change « je » to « nous »: « Je fais la cuisine. »", answer: "Nous faisons la cuisine." } ] },
+              { type: "blank", prompt: "Tu me ___ ton vélo demain ?", answer: "prêtes" },
+              { type: "blank", prompt: "J'___ un livre à la bibliothèque.", answer: "emprunte" },
+              { type: "rewrite", prompt: "Make it a polite question with « Est-ce que tu peux »: « Prête-moi ton livre. »", answer: "Est-ce que tu peux me prêter ton livre ?" } ] },
 
           { words: [
-              { word: "noir / noire", kind: "adjective", meaning: "black", etymology: "From Latin 'niger'.", example: "J'ai un chat noir." },
-              { word: "blanc / blanche", kind: "adjective", meaning: "white", etymology: "From an old Germanic word meaning shining, like English 'blank'.", example: "La neige est blanche." },
-              { word: "gris / grise", kind: "adjective", meaning: "grey", etymology: "From an old Germanic word 'grîs'.", example: "Le ciel est gris." } ],
+              { word: "gentil / gentille", kind: "adjective", meaning: "kind, nice", etymology: "From Latin 'gentilis', of a good family.", example: "Merci, c'est très gentil." },
+              { word: "drôle", kind: "adjective", meaning: "funny", etymology: "From Dutch 'drol', a funny little fellow.", example: "Ce film est vraiment drôle." },
+              { word: "sympa", kind: "adjective, informal", meaning: "nice, friendly", etymology: "Short for 'sympathique'.", example: "Ton frère est sympa." } ],
             exercises: [
-              { type: "blank", prompt: "La neige est ___.", answer: "blanche" },
-              { type: "blank", prompt: "Le ciel est ___ : il va pleuvoir.", answer: "gris" },
-              { type: "rewrite", prompt: "Change « un pull » (masc.) to « une robe » (fem.): « un pull blanc »", answer: "une robe blanche" } ] },
+              { type: "blank", prompt: "Ce professeur est ___ : il nous fait toujours rire.", answer: "drôle" },
+              { type: "blank", prompt: "C'est très ___ de m'aider.", answer: "gentil" },
+              { type: "rewrite", prompt: "Make it about a woman: « Il est gentil et drôle. »", answer: "Elle est gentille et drôle." } ] },
 
           { words: [
-              { word: "l'école", kind: "noun, feminine", meaning: "school", etymology: "From Greek 'scholē', which first meant free time: learning was what you did with your leisure.", example: "Les enfants vont à l'école." },
-              { word: "le livre", kind: "noun, masculine", meaning: "book", etymology: "From Latin 'liber', the inner bark of a tree, once used to write on.", example: "Je lis un livre." },
-              { word: "apprendre", kind: "verb", meaning: "to learn", etymology: "From Latin 'apprehendere', to seize: you \"catch\" the knowledge.", example: "J'apprends le français." } ],
+              { word: "se dépêcher", kind: "verb", meaning: "to hurry", etymology: "The opposite of 'empêcher' (to block): to unblock, to get moving.", example: "Dépêche-toi, le film commence !" },
+              { word: "se reposer", kind: "verb", meaning: "to rest", etymology: "re + poser (to put down).", example: "Le dimanche, je me repose." },
+              { word: "s'habiller", kind: "verb", meaning: "to get dressed", etymology: "Influenced by 'habit', an old word for clothes.", example: "Je m'habille vite le matin." } ],
             exercises: [
-              { type: "blank", prompt: "J'___ le français tous les jours.", answer: "apprends" },
-              { type: "blank", prompt: "Ce ___ est très intéressant.", answer: "livre" },
-              { type: "rewrite", prompt: "Change « je » to « nous »: « J'apprends le français. »", answer: "Nous apprenons le français." } ] },
+              { type: "blank", prompt: "On va rater le train, ___-toi !", answer: "dépêche" },
+              { type: "blank", prompt: "Tu es fatigué ? ___-toi un peu.", answer: "Repose" },
+              { type: "rewrite", prompt: "Change « je » to « nous »: « Je me dépêche. »", answer: "Nous nous dépêchons." } ] },
 
           { words: [
-              { word: "le travail", kind: "noun, masculine", meaning: "work, job", etymology: "Possibly from Latin 'tripalium', a tool of torture. Some mornings it feels true!", example: "Mon travail commence à neuf heures." },
-              { word: "le bureau", kind: "noun, masculine", meaning: "office; desk", etymology: "From 'bure', a rough woollen cloth that once covered desks.", example: "Je suis au bureau." },
-              { word: "la réunion", kind: "noun, feminine", meaning: "meeting", etymology: "re (again) + union: people joining together again.", example: "J'ai une réunion à midi." } ],
+              { word: "à mon avis", kind: "expression", meaning: "in my opinion", etymology: "From old French 'ce m'est à vis', it seems to me (Latin 'visum', seen).", example: "À mon avis, c'est une bonne idée." },
+              { word: "d'accord", kind: "expression", meaning: "OK, agreed", etymology: "'Accord' comes from Latin 'cor' (heart): hearts together.", example: "D'accord, on y va." },
+              { word: "pourtant", kind: "adverb", meaning: "yet, however", etymology: "pour + tant (for all that).", example: "Il est riche, pourtant il n'est pas heureux." } ],
             exercises: [
-              { type: "blank", prompt: "Je vais au ___ en métro.", answer: "bureau" },
-              { type: "blank", prompt: "La ___ commence à dix heures.", answer: "réunion" },
-              { type: "rewrite", prompt: "Make it a question with « Est-ce que »: « Tu aimes ton travail. »", answer: "Est-ce que tu aimes ton travail ?" } ] },
+              { type: "blank", prompt: "— On dîne ensemble ? — D'___ !", answer: "accord" },
+              { type: "blank", prompt: "À mon ___, ce livre est trop long.", answer: "avis" },
+              { type: "rewrite", prompt: "Join with « pourtant »: « Il fait beau. » + « Je reste à la maison. »", answer: "Il fait beau, pourtant je reste à la maison." } ] },
 
           { words: [
-              { word: "le voyage", kind: "noun, masculine", meaning: "trip, journey", etymology: "From Latin 'viaticum', food for the road ('via' = road).", example: "Bon voyage !" },
-              { word: "la valise", kind: "noun, feminine", meaning: "suitcase", etymology: "From Italian 'valigia'.", example: "Ma valise est lourde." },
-              { word: "le billet", kind: "noun, masculine", meaning: "ticket; banknote", etymology: "A \"little bill\": a small written note.", example: "J'ai acheté un billet de train." } ],
+              { word: "le loisir", kind: "noun, masculine", meaning: "free time; hobby", etymology: "From Latin 'licere', to be allowed: time when you may do what you like.", example: "Quels sont tes loisirs ?" },
+              { word: "la randonnée", kind: "noun, feminine", meaning: "hike", etymology: "From old French 'randon', a fast run.", example: "On fait une randonnée en montagne." },
+              { word: "la séance", kind: "noun, feminine", meaning: "showing (film); session", etymology: "From 'seoir', to sit: the time you sit together.", example: "La séance commence à vingt heures." } ],
             exercises: [
-              { type: "blank", prompt: "Bon ___ ! Envoie-moi des photos.", answer: "voyage" },
-              { type: "blank", prompt: "Je fais ma ___ pour les vacances.", answer: "valise" },
-              { type: "rewrite", prompt: "Change one ticket to two: « J'ai un billet. »", answer: "J'ai deux billets." } ] },
+              { type: "blank", prompt: "Mon ___ préféré, c'est la lecture.", answer: "loisir" },
+              { type: "blank", prompt: "Dimanche, nous faisons une ___ en forêt.", answer: "randonnée" },
+              { type: "rewrite", prompt: "Make a question with « À quelle heure »: « La séance commence à vingt heures. »", answer: "À quelle heure commence la séance ?" } ] },
 
           { words: [
-              { word: "le chat", kind: "noun, masculine", meaning: "cat", etymology: "From Late Latin 'cattus'.", example: "Le chat dort sur le canapé." },
-              { word: "le chien", kind: "noun, masculine", meaning: "dog", etymology: "From Latin 'canis', like English 'canine'.", example: "Mon chien s'appelle Max." },
-              { word: "l'oiseau", kind: "noun, masculine", meaning: "bird", etymology: "From Latin 'avicellus', little bird. Fun fact: 'oiseau' contains all five vowels a, e, i, o, u.", example: "Un oiseau chante dans l'arbre." } ],
+              { word: "le loyer", kind: "noun, masculine", meaning: "rent", etymology: "From 'louer' (to rent), Latin 'locare'.", example: "Le loyer est cher dans ce quartier." },
+              { word: "déménager", kind: "verb", meaning: "to move (house)", etymology: "dé + ménage (household): taking the household out.", example: "Nous déménageons en juin." },
+              { word: "l'appartement", kind: "noun, masculine", meaning: "flat, apartment", etymology: "From Italian 'appartamento'.", example: "Mon appartement est au troisième étage." } ],
             exercises: [
-              { type: "blank", prompt: "Le ___ aboie (barks) dans le jardin.", answer: "chien" },
-              { type: "blank", prompt: "L'___ vole au-dessus de la maison.", answer: "oiseau" },
-              { type: "rewrite", prompt: "Make it plural: « Le chat dort. »", answer: "Les chats dorment." } ] },
+              { type: "blank", prompt: "Je paie le ___ chaque mois.", answer: "loyer" },
+              { type: "blank", prompt: "Ils ___ à Lyon l'année prochaine.", answer: "déménagent" },
+              { type: "rewrite", prompt: "Put it in the near future with « aller »: « Je déménage. »", answer: "Je vais déménager." } ] },
 
           { words: [
-              { word: "lire", kind: "verb", meaning: "to read", etymology: "From Latin 'legere', like English 'legible'.", example: "J'aime lire le soir." },
-              { word: "écouter", kind: "verb", meaning: "to listen", etymology: "From Latin 'auscultare', like a doctor who listens to your heart.", example: "J'écoute de la musique." },
-              { word: "la promenade", kind: "noun, feminine", meaning: "a walk", etymology: "From 'promener', to take for a walk.", example: "Faisons une promenade." } ],
+              { word: "le plat", kind: "noun, masculine", meaning: "dish (food)", etymology: "From 'plat', flat: food served on a flat plate.", example: "Le plat du jour est un poisson." },
+              { word: "l'addition", kind: "noun, feminine", meaning: "the bill (at a restaurant)", etymology: "From Latin 'additio', adding up.", example: "L'addition, s'il vous plaît !" },
+              { word: "réserver", kind: "verb", meaning: "to book", etymology: "From Latin 'reservare', to keep back.", example: "J'ai réservé une table pour deux." } ],
             exercises: [
-              { type: "blank", prompt: "Le soir, j'___ de la musique.", answer: "écoute" },
-              { type: "blank", prompt: "Il fait beau : on fait une ___ ?", answer: "promenade" },
-              { type: "rewrite", prompt: "Replace « lire » with « écouter de la musique »: « J'aime lire. »", answer: "J'aime écouter de la musique." } ] },
+              { type: "blank", prompt: "L'___, s'il vous plaît !", answer: "addition" },
+              { type: "blank", prompt: "J'ai ___ une table pour ce soir.", answer: "réservé" },
+              { type: "rewrite", prompt: "Make it polite with « Je voudrais »: « Je veux le plat du jour. »", answer: "Je voudrais le plat du jour." } ] },
 
           { words: [
-              { word: "lundi", kind: "noun, masculine", meaning: "Monday", etymology: "The day of the moon (Latin 'lunae dies'), like English Monday.", example: "Lundi, je commence tôt." },
-              { word: "la semaine", kind: "noun, feminine", meaning: "week", etymology: "From Latin 'septimana', a group of seven (days).", example: "Une semaine a sept jours." },
-              { word: "le week-end", kind: "noun, masculine", meaning: "weekend", etymology: "Borrowed from English.", example: "Bon week-end !" } ],
+              { word: "avoir mal à", kind: "expression", meaning: "to have a pain in, to hurt", etymology: "'Mal' comes from Latin 'malum', bad.", example: "J'ai mal au dos." },
+              { word: "la pharmacie", kind: "noun, feminine", meaning: "pharmacy, chemist's", etymology: "From Greek 'pharmakon', medicine.", example: "La pharmacie est ouverte jusqu'à vingt heures." },
+              { word: "se sentir", kind: "verb", meaning: "to feel", etymology: "From Latin 'sentire', like English 'sense'.", example: "Je me sens mieux aujourd'hui." } ],
             exercises: [
-              { type: "blank", prompt: "Le jour après dimanche, c'est ___.", answer: "lundi" },
-              { type: "blank", prompt: "Il y a sept jours dans une ___.", answer: "semaine" },
-              { type: "rewrite", prompt: "Make it a question with « Est-ce que »: « Tu fais du sport le week-end. »", answer: "Est-ce que tu fais du sport le week-end ?" } ] },
+              { type: "blank", prompt: "J'ai ___ à la tête.", answer: "mal" },
+              { type: "blank", prompt: "Tu te ___ bien ?", answer: "sens" },
+              { type: "rewrite", prompt: "Say you feel better: « Je me sens bien. »", answer: "Je me sens mieux." } ] },
 
           { words: [
-              { word: "acheter", kind: "verb", meaning: "to buy", etymology: "From Latin 'accaptare', to acquire.", example: "J'achète du pain." },
-              { word: "combien", kind: "adverb", meaning: "how much, how many", etymology: "comme (how) + bien (much).", example: "C'est combien ?" },
-              { word: "cher / chère", kind: "adjective", meaning: "expensive; dear", etymology: "From Latin 'carus', which meant both dear and costly.", example: "Ce sac est trop cher." } ],
+              { word: "la météo", kind: "noun, feminine", meaning: "weather forecast", etymology: "Short for 'météorologie', from Greek 'meteōros', high in the air.", example: "La météo annonce de la pluie." },
+              { word: "il fait froid", kind: "expression", meaning: "it's cold", etymology: "'Froid' comes from Latin 'frigidus', like English 'fridge'.", example: "Prends un pull, il fait froid." },
+              { word: "il fait chaud", kind: "expression", meaning: "it's hot", etymology: "'Chaud' comes from Latin 'calidus'.", example: "En juillet, il fait très chaud." } ],
             exercises: [
-              { type: "blank", prompt: "C'est ___, ce livre ?", answer: "combien" },
-              { type: "blank", prompt: "Je ne l'achète pas, c'est trop ___.", answer: "cher" },
-              { type: "rewrite", prompt: "Ask the price: « Le pain coûte deux euros. »", answer: "Combien coûte le pain ?" } ] },
+              { type: "blank", prompt: "Tu as regardé la ___ pour demain ?", answer: "météo" },
+              { type: "blank", prompt: "Mets ton manteau, il fait ___.", answer: "froid" },
+              { type: "rewrite", prompt: "Say the opposite: « Il fait chaud. »", answer: "Il fait froid." } ] },
 
           { words: [
-              { word: "la tasse", kind: "noun, feminine", meaning: "cup", etymology: "From Arabic 'ṭās', a bowl, through Italian.", example: "Une tasse de thé ?" },
-              { word: "la fourchette", kind: "noun, feminine", meaning: "fork", etymology: "A little 'fourche' (pitchfork).", example: "Je mange avec une fourchette." },
-              { word: "le couteau", kind: "noun, masculine", meaning: "knife", etymology: "From Latin 'cultellus', little knife.", example: "Passe-moi le couteau, s'il te plaît." } ],
+              { word: "le portable", kind: "noun, masculine", meaning: "mobile phone", etymology: "From 'porter' (to carry): a phone you can carry.", example: "J'ai oublié mon portable." },
+              { word: "envoyer", kind: "verb", meaning: "to send", etymology: "From Latin 'inviare', to put on the way ('via').", example: "Je t'envoie un message." },
+              { word: "appeler", kind: "verb", meaning: "to call", etymology: "From Latin 'appellare', like English 'appeal'.", example: "Appelle-moi ce soir." } ],
             exercises: [
-              { type: "blank", prompt: "Je bois mon café dans une grande ___.", answer: "tasse" },
-              { type: "blank", prompt: "On coupe le pain avec un ___.", answer: "couteau" },
-              { type: "rewrite", prompt: "Make it polite with « vous »: « Passe-moi la fourchette. »", answer: "Passez-moi la fourchette, s'il vous plaît." } ] },
+              { type: "blank", prompt: "Je t'___ une photo tout de suite.", answer: "envoie" },
+              { type: "blank", prompt: "Mon ___ n'a plus de batterie.", answer: "portable" },
+              { type: "rewrite", prompt: "Make it an instruction (imperative): « Tu m'appelles demain. »", answer: "Appelle-moi demain." } ] },
 
           { words: [
-              { word: "aimer", kind: "verb", meaning: "to love, to like", etymology: "From Latin 'amare', like English 'amateur' (someone who does it for love).", example: "J'aime le chocolat." },
-              { word: "rire", kind: "verb", meaning: "to laugh", etymology: "From Latin 'ridere', like English 'ridiculous'.", example: "Nous rions beaucoup ensemble." },
-              { word: "avoir peur", kind: "expression", meaning: "to be afraid", etymology: "Literally \"to have fear\".", example: "J'ai peur des araignées." } ],
+              { word: "ranger", kind: "verb", meaning: "to tidy up, to put away", etymology: "From 'rang' (a row): putting things in order.", example: "Je range ma chambre." },
+              { word: "le ménage", kind: "noun, masculine", meaning: "housework, cleaning", etymology: "From an old French word for household.", example: "Je fais le ménage le samedi." },
+              { word: "la vaisselle", kind: "noun, feminine", meaning: "the dishes", etymology: "From Latin 'vascella', small vessels.", example: "Qui fait la vaisselle ce soir ?" } ],
             exercises: [
-              { type: "blank", prompt: "Il ___ quand il regarde ce film comique.", answer: "rit" },
-              { type: "blank", prompt: "Mon fils a ___ du noir.", answer: "peur" },
-              { type: "rewrite", prompt: "Make it negative: « J'aime le café. »", answer: "Je n'aime pas le café." } ] },
+              { type: "blank", prompt: "Ce soir, c'est toi qui fais la ___ !", answer: "vaisselle" },
+              { type: "blank", prompt: "Ta chambre est en désordre, ___-la !", answer: "range" },
+              { type: "rewrite", prompt: "Make it negative: « Je fais le ménage. »", answer: "Je ne fais pas le ménage." } ] },
 
           { words: [
-              { word: "le printemps", kind: "noun, masculine", meaning: "spring", etymology: "\"Prime temps\": the first time of the year.", example: "Au printemps, les fleurs reviennent." },
-              { word: "l'été", kind: "noun, masculine", meaning: "summer", etymology: "From Latin 'aestas'.", example: "En été, il fait chaud." },
-              { word: "l'hiver", kind: "noun, masculine", meaning: "winter", etymology: "From Latin 'hibernum', like English 'hibernate'.", example: "En hiver, il neige." } ],
+              { word: "avant", kind: "preposition", meaning: "before", etymology: "From Latin 'ab ante', from in front.", example: "Je lis un peu avant de dormir." },
+              { word: "après", kind: "preposition", meaning: "after", etymology: "From Latin 'ad pressum', close by.", example: "On se voit après le travail ?" },
+              { word: "pendant", kind: "preposition", meaning: "during, for", etymology: "From 'pendre' (to hang): while something is still \"hanging\", not finished.", example: "J'ai dormi pendant le film." } ],
             exercises: [
-              { type: "blank", prompt: "En ___, il fait froid.", answer: "hiver" },
-              { type: "blank", prompt: "Les vacances d'___ sont longues.", answer: "été" },
-              { type: "rewrite", prompt: "Change to winter and the mountains (la montagne): « En été, je vais à la mer. »", answer: "En hiver, je vais à la montagne." } ] },
+              { type: "blank", prompt: "Je me brosse les dents ___ de dormir.", answer: "avant" },
+              { type: "blank", prompt: "On prend un verre ___ le travail ?", answer: "après" },
+              { type: "rewrite", prompt: "Use « pendant que »: « Quand je cours, j'écoute de la musique. »", answer: "J'écoute de la musique pendant que je cours." } ] },
 
           { words: [
-              { word: "le vélo", kind: "noun, masculine", meaning: "bike", etymology: "Short for 'vélocipède', \"fast foot\".", example: "Je vais au parc à vélo." },
-              { word: "la voiture", kind: "noun, feminine", meaning: "car", etymology: "From Latin 'vectura', transport.", example: "Ma voiture est rouge." },
-              { word: "le métro", kind: "noun, masculine", meaning: "underground, subway", etymology: "Short for 'chemin de fer métropolitain' (city railway).", example: "Je prends le métro tous les jours." } ],
+              { word: "ouvrir", kind: "verb", meaning: "to open", etymology: "From Latin 'aperire', like English 'aperture'.", example: "Le magasin ouvre à neuf heures." },
+              { word: "fermer", kind: "verb", meaning: "to close", etymology: "From Latin 'firmare', to make firm.", example: "Ferme la porte, s'il te plaît." },
+              { word: "allumer", kind: "verb", meaning: "to switch on, to light", etymology: "From Latin 'luminare', to light, like English 'illuminate'.", example: "Tu peux allumer la lumière ?" } ],
             exercises: [
-              { type: "blank", prompt: "À Paris, je prends le ___.", answer: "métro" },
-              { type: "blank", prompt: "Je fais du ___ le dimanche.", answer: "vélo" },
-              { type: "rewrite", prompt: "Add « by car » (en voiture): « Je vais au travail. »", answer: "Je vais au travail en voiture." } ] },
+              { type: "blank", prompt: "Il fait noir, ___ la lumière.", answer: "allume" },
+              { type: "blank", prompt: "La boulangerie ___ à sept heures.", answer: "ouvre" },
+              { type: "rewrite", prompt: "Say the opposite: « Ferme la fenêtre. »", answer: "Ouvre la fenêtre." } ] },
 
           { words: [
-              { word: "le médecin", kind: "noun, masculine", meaning: "doctor", etymology: "From Latin 'medicus', like English 'medicine'.", example: "Je vais chez le médecin." },
-              { word: "malade", kind: "adjective", meaning: "ill, sick", etymology: "From Latin 'male habitus', \"in bad condition\".", example: "Je suis malade aujourd'hui." },
-              { word: "la santé", kind: "noun, feminine", meaning: "health", etymology: "From Latin 'sanitas'. « À votre santé ! » means \"Cheers!\"", example: "À votre santé !" } ],
+              { word: "il vaut mieux", kind: "expression", meaning: "it's better to", etymology: "From 'valoir' (to be worth), Latin 'valere'.", example: "Il vaut mieux partir tôt." },
+              { word: "ça vaut le coup", kind: "expression, informal", meaning: "it's worth it", etymology: "Literally \"it's worth the try\".", example: "Ce musée, ça vaut le coup !" },
+              { word: "tant pis", kind: "expression", meaning: "too bad, never mind", etymology: "Literally \"so much the worse\" ('pis', from Latin 'pejus', worse).", example: "Il n'y a plus de gâteau ? Tant pis." } ],
             exercises: [
-              { type: "blank", prompt: "Je tousse, je vais chez le ___.", answer: "médecin" },
-              { type: "blank", prompt: "Il ne va pas à l'école : il est ___.", answer: "malade" },
-              { type: "rewrite", prompt: "Give advice with « Tu dois » (you must): « aller chez le médecin »", answer: "Tu dois aller chez le médecin." } ] },
+              { type: "blank", prompt: "Il pleut ? Tant ___, on reste ici.", answer: "pis" },
+              { type: "blank", prompt: "Il ___ mieux prendre un parapluie.", answer: "vaut" },
+              { type: "rewrite", prompt: "Give advice with « Il vaut mieux »: « Dors plus. »", answer: "Il vaut mieux dormir plus." } ] },
 
           { words: [
-              { word: "la chanson", kind: "noun, feminine", meaning: "song", etymology: "From Latin 'cantio', from 'canere' (to sing).", example: "J'adore cette chanson." },
-              { word: "chanter", kind: "verb", meaning: "to sing", etymology: "From Latin 'cantare', like English 'chant'.", example: "Elle chante très bien." },
-              { word: "danser", kind: "verb", meaning: "to dance", etymology: "From old French 'dancier', probably from a Germanic word.", example: "On danse ce soir ?" } ],
+              { word: "le / la collègue", kind: "noun", meaning: "colleague", etymology: "From Latin 'collega', chosen together.", example: "Je déjeune avec mes collègues." },
+              { word: "la pause", kind: "noun, feminine", meaning: "break", etymology: "From Greek 'pausis', a stop.", example: "On fait une pause café ?" },
+              { word: "le congé", kind: "noun, masculine", meaning: "day off, leave", etymology: "From Latin 'commeatus', permission to go.", example: "Je suis en congé vendredi." } ],
             exercises: [
-              { type: "blank", prompt: "Elle ___ sous la douche.", answer: "chante" },
-              { type: "blank", prompt: "Cette ___ me rend heureux.", answer: "chanson" },
-              { type: "rewrite", prompt: "Change « je » to « nous »: « Je danse. »", answer: "Nous dansons." } ] },
+              { type: "blank", prompt: "Je prends une ___ de dix minutes.", answer: "pause" },
+              { type: "blank", prompt: "Lundi, je suis en ___ : pas de travail !", answer: "congé" },
+              { type: "rewrite", prompt: "Make it plural: « Mon collègue est sympa. »", answer: "Mes collègues sont sympas." } ] },
 
           { words: [
-              { word: "l'ami / l'amie", kind: "noun", meaning: "friend", etymology: "From Latin 'amicus', from 'amare' (to love).", example: "C'est mon amie Claire." },
-              { word: "ensemble", kind: "adverb", meaning: "together", etymology: "From Latin 'insimul', at the same time.", example: "Nous dînons ensemble." },
-              { word: "le rendez-vous", kind: "noun, masculine", meaning: "appointment, date", etymology: "Literally \"present yourselves\".", example: "J'ai rendez-vous à dix-huit heures." } ],
+              { word: "inviter", kind: "verb", meaning: "to invite", etymology: "From Latin 'invitare'.", example: "J'invite mes amis samedi." },
+              { word: "fêter", kind: "verb", meaning: "to celebrate", etymology: "From 'fête' (party), Latin 'festa', like English 'festival'.", example: "On fête son nouveau travail ce soir." },
+              { word: "l'anniversaire", kind: "noun, masculine", meaning: "birthday; anniversary", etymology: "From Latin 'anniversarius', coming back every year ('annus').", example: "Joyeux anniversaire !" } ],
             exercises: [
-              { type: "blank", prompt: "Nous travaillons ___ sur ce projet.", answer: "ensemble" },
-              { type: "blank", prompt: "J'ai un ___ chez le dentiste.", answer: "rendez-vous" },
-              { type: "rewrite", prompt: "Make it about a female friend: « C'est mon ami. »", answer: "C'est mon amie." } ] },
+              { type: "blank", prompt: "Joyeux ___ ! Tu as quel âge ?", answer: "anniversaire" },
+              { type: "blank", prompt: "Ce soir, on ___ sa réussite.", answer: "fête" },
+              { type: "rewrite", prompt: "Put it in the past: « J'invite mes amis. »", answer: "J'ai invité mes amis." } ] },
 
           { words: [
-              { word: "se réveiller", kind: "verb", meaning: "to wake up", etymology: "From 'éveiller', from Latin 'exvigilare', to keep awake.", example: "Je me réveille à sept heures." },
-              { word: "le petit-déjeuner", kind: "noun, masculine", meaning: "breakfast", etymology: "\"Little un-fasting\": 'déjeuner' comes from Latin 'disjejunare', to break the fast.", example: "Le petit-déjeuner est prêt." },
-              { word: "la douche", kind: "noun, feminine", meaning: "shower", etymology: "From Italian 'doccia', a water pipe.", example: "Je prends une douche." } ],
+              { word: "presque", kind: "adverb", meaning: "almost", etymology: "près (near) + que.", example: "J'ai presque fini." },
+              { word: "assez", kind: "adverb", meaning: "enough; quite", etymology: "From Latin 'ad satis', to enough.", example: "Ce café est assez fort." },
+              { word: "trop", kind: "adverb", meaning: "too, too much", etymology: "From a Frankish word for a heap: a big pile.", example: "C'est trop cher pour moi." } ],
             exercises: [
-              { type: "blank", prompt: "Je me ___ à sept heures.", answer: "réveille" },
-              { type: "blank", prompt: "Au ___, je mange des tartines.", answer: "petit-déjeuner" },
-              { type: "rewrite", prompt: "Join with « puis » (then): « Je me réveille. » + « Je prends une douche. »", answer: "Je me réveille, puis je prends une douche." } ] },
+              { type: "blank", prompt: "J'ai ___ fini, encore deux minutes !", answer: "presque" },
+              { type: "blank", prompt: "C'est ___ cher, je ne l'achète pas.", answer: "trop" },
+              { type: "rewrite", prompt: "Use « assez de »: « J'ai le temps. »", answer: "J'ai assez de temps." } ] },
 
           { words: [
-              { word: "la lune", kind: "noun, feminine", meaning: "moon", etymology: "From Latin 'luna', like English 'lunar'.", example: "Ce soir, la lune est pleine." },
-              { word: "l'étoile", kind: "noun, feminine", meaning: "star", etymology: "From Latin 'stella', like English 'stellar'.", example: "Regarde cette étoile !" },
-              { word: "la nuit", kind: "noun, feminine", meaning: "night", etymology: "From Latin 'noctem', like English 'nocturnal'.", example: "Bonne nuit !" } ],
+              { word: "en fait", kind: "expression", meaning: "actually, in fact", etymology: "Literally \"in fact\".", example: "En fait, je préfère le thé." },
+              { word: "au fait", kind: "expression", meaning: "by the way", etymology: "Literally \"to the fact\": coming to the point.", example: "Au fait, tu as vu Marie ?" },
+              { word: "du coup", kind: "expression, informal", meaning: "so, as a result", etymology: "Literally \"from the blow\": what happened because of it.", example: "Il pleuvait, du coup on est restés à la maison." } ],
             exercises: [
-              { type: "blank", prompt: "La nuit, on voit les ___.", answer: "étoiles" },
-              { type: "blank", prompt: "Bonne ___, dors bien !", answer: "nuit" },
-              { type: "rewrite", prompt: "Make it plural: « Une étoile brille. »", answer: "Des étoiles brillent." } ] },
+              { type: "blank", prompt: "___ fait, je préfère rester à la maison.", answer: "En" },
+              { type: "blank", prompt: "Au ___, tu viens samedi ?", answer: "fait" },
+              { type: "rewrite", prompt: "Join with « du coup »: « Le bus était en retard. » + « J'ai pris un taxi. »", answer: "Le bus était en retard, du coup j'ai pris un taxi." } ] },
 
           { words: [
-              { word: "le bonheur", kind: "noun, masculine", meaning: "happiness", etymology: "bon (good) + heur (luck): happiness was \"good luck\".", example: "Le bonheur est simple." },
-              { word: "le sourire", kind: "noun, masculine", meaning: "smile", etymology: "From Latin 'subridere', \"to laugh underneath\".", example: "Elle a un joli sourire." },
-              { word: "doucement", kind: "adverb", meaning: "gently, softly, slowly", etymology: "From 'doux' (soft, sweet).", example: "Parle doucement, le bébé dort." } ],
+              { word: "profiter de", kind: "verb", meaning: "to enjoy, to make the most of", etymology: "From Latin 'proficere', to make progress, like English 'profit'.", example: "Profite bien de tes vacances !" },
+              { word: "se détendre", kind: "verb", meaning: "to relax", etymology: "dé + tendre (to stretch): to loosen up.", example: "Je me détends avec un bon livre." },
+              { word: "le bien-être", kind: "noun, masculine", meaning: "well-being", etymology: "bien (well) + être (to be).", example: "Le sport est bon pour le bien-être." } ],
             exercises: [
-              { type: "blank", prompt: "Le bébé dort : parle ___.", answer: "doucement" },
-              { type: "blank", prompt: "Ton ___ est magnifique.", answer: "sourire" },
-              { type: "rewrite", prompt: "Finish the sentence for yourself: « Le bonheur, c'est… »", answer: "Le bonheur, c'est un café au soleil." } ] }
+              { type: "blank", prompt: "___ bien du soleil !", answer: "Profite" },
+              { type: "blank", prompt: "Le soir, je me ___ dans un bain chaud.", answer: "détends" },
+              { type: "rewrite", prompt: "Change « je » to « nous »: « Je profite du week-end. »", answer: "Nous profitons du week-end." } ] }
         ],
 
         /* INTERMEDIATE — kept for later. Not shown yet (see levelOptions below). */
