@@ -94,30 +94,21 @@
     v.insertBefore(img, v.firstChild);
   }
 
+  /** The picture only: no words on it (the words go under it). */
   function visual(x, wide) {
     var d = x.data, v;
     var cls = "ig-visual v-" + x.kind + (wide ? " wide" : "");
     if (x.kind === "article" || x.kind === "news") {
-      v = el("span", { class: cls + " designed", style: "background-image:" + pattern(x.kind, d.title) }, [
-        x.kind === "news" ? el("span", { class: "v-mast", text: d.source }) : el("span", { class: "v-quote", text: "“" }),
-        el("span", { class: "v-shade" }),
-        el("span", { class: "v-title", text: d.title }),
-        x.kind === "article" ? el("span", { class: "v-src", text: d.source }) : null
-      ]);
+      v = el("span", { class: cls + " designed", style: "background-image:" + pattern(x.kind, d.title) });
       if (d.image) addPhoto(v, d.image);
       else if (d.link) findImage(d.link, function (url) { addPhoto(v, url); });
     } else if (x.kind === "video") {
       v = el("span", { class: cls + (d.youtubeId ? "" : " designed"), style: d.youtubeId ? null : "background-image:" + pattern("video", d.title) }, [
-        d.youtubeId ? ytThumb(d.youtubeId) : null, d.youtubeId ? el("span", { class: "v-shade" }) : null,
-        el("span", { class: "v-play", html: ICON.play }), el("span", { class: "v-title", text: d.title }), el("span", { class: "v-src", text: videoSource(d) })]);
+        d.youtubeId ? ytThumb(d.youtubeId) : null, el("span", { class: "v-play", html: ICON.play })]);
     } else if (x.kind === "song") {
-      var img = el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(d.youtubeId) + "/hqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
-      img.addEventListener("error", function () { img.remove(); });
-      v = el("span", { class: cls }, [img, el("span", { class: "v-shade" }), el("span", { class: "v-play", html: ICON.play }), el("span", { class: "v-title", text: d.title }), el("span", { class: "v-src", text: d.artist })]);
+      v = el("span", { class: cls }, [ytThumb(d.youtubeId), el("span", { class: "v-play", html: ICON.play })]);
     } else {
-      var lines = d.text.split("\n").filter(function (l) { return l.trim(); }).slice(0, 3).join("\n");
-      v = el("span", { class: cls + " designed", style: "background-image:" + pattern("poem", d.title) }, [
-        el("span", { class: "v-orn", text: "❦" }), el("span", { class: "v-lines", text: lines }), el("span", { class: "v-src", text: d.poet })]);
+      v = el("span", { class: cls + " designed", style: "background-image:" + pattern("poem", d.title) }, [el("span", { class: "v-orn", text: "❦" })]);
     }
     return v;
   }

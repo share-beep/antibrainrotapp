@@ -1321,3 +1321,23 @@ body:not([data-theme="light"]) .toast { color: #000; }
 .fav-head > .pop-head { flex: 1; min-width: 0; }
 .fav-head > .fav-list-btn { flex: none; margin-top: 4px; margin-right: 44px; }
 @media (max-width: 600px) { .fav-head { flex-wrap: wrap; } .fav-head > .fav-list-btn { margin-right: 0; } }
+
+/* ---- Explore on Today: big pictures in two columns, words underneath ---- */
+.card-explore .ex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; flex: 1; }
+.ex-intro { display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 4px 2px 52px; }
+.ex-word { font: italic 600 clamp(34px, 4vw, 46px)/1 var(--serif); margin: 0; letter-spacing: -0.02em; }
+.card-explore .ig-tile { flex-direction: column; align-items: stretch; gap: 8px; }
+.card-explore .ig-visual { width: 100% !important; aspect-ratio: 1 / 1; padding: 0; flex: none; border-radius: 14px; }
+.ig-visual img, .ig-visual .v-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.06); }
+.ig-visual .v-play { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; z-index: 1; background: rgba(0,0,0,.25); }
+.ex-card.post .ig-visual .v-play { width: 64px; height: 64px; }
+.ig-visual .v-orn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 34px; opacity: .5; color: #111; }
+.card-explore .ig-cap { gap: 2px; padding: 0 2px; }
+.card-explore .ig-kind { font-size: 9.5px !important; }
+.card-explore .ig-title { font-size: 14px; line-height: 1.25; -webkit-line-clamp: 2; }
+.ig-by { font-size: 12px; color: var(--muted); }
+.card-explore .ig-done { top: 8px; right: 8px; }
+.card-explore .card-foot { display: none; }
+.ig-visual > .v-orn { position: absolute; }
+.ig-visual > .v-orn { position: absolute !important; }
+.ig-visual.wide, .ex-card.post .ig-visual.wide { padding: 0 !important; }

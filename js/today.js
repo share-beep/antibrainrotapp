@@ -366,23 +366,34 @@
   }
 
   /* ---- Explore: a small feed of five tiles ---- */
+  /** Words under a picture: songs and poems say who made them. */
+  function exploreCaption(x) {
+    var d = x.data;
+    if (x.kind === "song") return [el("strong", { class: "ig-title", text: d.title }), el("span", { class: "ig-by", text: d.artist })];
+    if (x.kind === "poem") return [el("strong", { class: "ig-title", text: d.title }), el("span", { class: "ig-by", text: d.poet })];
+    return [el("span", { class: "ig-kind", text: A.views.explore.kicker(x, true) }), el("strong", { class: "ig-title", text: d.title })];
+  }
   function exploreCard() {
     var feed = A.exploreFor(TODAY);
     var n = feed.filter(function (x) { return Store.isDone(TODAY, x.item.id); }).length;
-    var c = card("explore", "Explore", [
-      el("div", { class: "ig-feed" }, feed.map(function (x) {
+    var c = el("article", { class: "card card-explore", tabindex: "0", role: "button" }, [
+      el("div", { class: "ex-grid" }, [
+        el("div", { class: "ex-intro" }, [
+          el("h3", { class: "ex-word", text: "Explore" }),
+          el("p", { class: "card-sub", text: n === 5 ? "All five explored." : n + " of 5 explored today" }),
+          el("span", { class: "more", html: "Open Explore " + ICON.arrow })
+        ])
+      ].concat(feed.map(function (x) {
         var done = Store.isDone(TODAY, x.item.id);
         return el("button", { type: "button", class: "ig-tile" + (done ? " done" : ""), "aria-label": x.kind + ": " + x.data.title, onclick: function (e) { e.stopPropagation(); A.views.explore.open(x); } }, [
           A.views.explore.visual(x),
-          el("span", { class: "ig-cap" }, [
-            el("span", { class: "ig-kind", text: A.views.explore.kicker(x, true) }),
-            el("strong", { class: "ig-title", text: x.data.title })
-          ]),
+          el("span", { class: "ig-cap" }, exploreCaption(x)),
           done ? el("span", { class: "ig-done", text: "✓" }) : null
         ]);
-      })),
-      el("div", { class: "card-foot" }, [el("span", { class: "muted", text: n + " / 5" }), el("span", { class: "more", html: "Open Explore " + ICON.arrow })])
-    ], function () { location.hash = "#explore"; });
+      })))
+    ]);
+    c.addEventListener("click", function () { location.hash = "#explore"; });
+    c.addEventListener("keydown", function (e) { if (e.target === c && e.key === "Enter") location.hash = "#explore"; });
     return c;
   }
 
