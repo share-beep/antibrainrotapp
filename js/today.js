@@ -475,10 +475,10 @@
   function inkFill(panel) {
     var n = A.learnedWords().length, cycle = n % FILL_CYCLE, f = cycle / FILL_CYCLE;
     // a soft, wide fade: the solid ink sits low, and a long gentle blend climbs above it
-    var level = f * 100, band = 18 + f * 32;
-    panel.style.setProperty("--ink", Math.min(1, 0.35 + f * 2).toFixed(2));
-    panel.style.setProperty("--fill", Math.max(0, level - band * 0.5).toFixed(1) + "%");
-    panel.style.setProperty("--fade", Math.max(level + band * 0.5, 16).toFixed(1) + "%");
+    var level = f * 100, band = 60 + f * 60;
+    panel.style.setProperty("--ink", Math.min(1, 0.3 + f * 1.6).toFixed(2));
+    panel.style.setProperty("--fill", Math.max(0, level - band * 0.55).toFixed(1) + "%");
+    panel.style.setProperty("--fade", Math.max(level + band * 0.45, 35).toFixed(1) + "%");
     return { n: n, cycle: cycle };
   }
 

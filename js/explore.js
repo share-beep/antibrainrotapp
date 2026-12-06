@@ -81,16 +81,32 @@
     function sumIn(arr, x0, y0, w, h) { var s2 = 0; for (var yy = y0; yy < y0 + h; yy++) for (var xx = x0; xx < x0 + w; xx++) s2 += arr[yy * cw + xx]; return s2; }
     // the crop "cover" would show: baseW × baseH cells
     var baseW = Math.min(cw, ch * boxAspect), baseH = Math.min(ch, cw / boxAspect);
+    // Rule: only move the picture when it really has writing on it. A plain photo stays as it is.
+    var totalText = 0, textCells = 0;
+    for (i = 0; i < t2.length; i++) if (t2[i] > 0) { textCells++; totalText += t2[i]; }
+    if (textCells < Math.max(4, t2.length * 0.04)) { img.setAttribute("data-crop", "none"); return; }
+    // grow the writing area by one cell, so the first and last letters count too
+    var tm = new Float32Array(cw * ch);
+    for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) if (t2[y * cw + x] > 0)
+      for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+        var yy2 = y + dy, xx2 = x + dx;
+        if (yy2 >= 0 && yy2 < ch && xx2 >= 0 && xx2 < cw) tm[yy2 * cw + xx2] = 1;
+      }
+    var totalMask = 0; for (i = 0; i < tm.length; i++) totalMask += tm[i];
+    // Then: the gentlest crop that leaves the writing out (little or no zoom, so the image stays recognisable).
     var best = null;
-    [1, 1.2, 1.4, 1.65, 1.9].forEach(function (z) {
+    [1, 1.15, 1.3].some(function (z) {
       var w = Math.max(2, Math.round(baseW / z)), h = Math.max(2, Math.round(baseH / z));
       for (var y0 = 0; y0 + h <= ch; y0++) for (var x0 = 0; x0 + w <= cw; x0++) {
-        var tx = sumIn(t2, x0, y0, w, h), pc = sumIn(pic, x0, y0, w, h);
-        var score = pc / (w * h) - tx / (w * h) * 4 - (tx > 0 ? 1.5 : 0) - (z - 1) * 0.5
-          - (Math.abs(x0 + w / 2 - cw / 2) / cw + Math.abs(y0 + h / 2 - ch / 2) / ch) * 0.6;
+        var tx = sumIn(tm, x0, y0, w, h);
+        if (tx > totalMask * 0.05) continue;
+        var score = sumIn(pic, x0, y0, w, h) / (w * h) - tx / totalMask * 2
+          - (Math.abs(x0 + w / 2 - cw / 2) / cw + Math.abs(y0 + h / 2 - ch / 2) / ch) * 0.3;
         if (!best || score > best.score) best = { score: score, z: z, x: x0, y: y0, w: w, h: h };
       }
+      return !!best;
     });
+    if (!best) { img.setAttribute("data-crop", "kept"); return; }  // writing everywhere: keep the normal view
     if (!best) return;
     // show exactly that window: object-position picks the cover crop, a scale zooms into it
     function axis(start, size, base, total) {
