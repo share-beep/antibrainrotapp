@@ -324,6 +324,10 @@
       var newerBtn = el("button", { type: "button", class: "turn-btn", html: "<span>Newer</span> →", "aria-label": "Newer day", onclick: function (e) { e.stopPropagation(); turn(1); } });
       var noteBtn = el("button", { type: "button", class: "pen-btn", "aria-pressed": "false", onmousedown: function (e) { e.preventDefault(); }, onclick: function (e) { e.stopPropagation(); setNoteMode(!noteMode); } });
       stage.appendChild(el("nav", { class: "paper-nav", onclick: A.stop }, [olderBtn, noteBtn, newerBtn]));
+      // Big arrows at the sides of the screen: easy to hit on a tablet.
+      var sideOlder = el("button", { type: "button", class: "side-turn left", "aria-label": "Older day", html: "‹", onclick: function (e) { e.stopPropagation(); turn(-1); } });
+      var sideNewer = el("button", { type: "button", class: "side-turn right", "aria-label": "Newer day", html: "›", onclick: function (e) { e.stopPropagation(); turn(1); } });
+      stage.appendChild(sideOlder); stage.appendChild(sideNewer);
       var hlBtn = el("button", { type: "button", class: "hl-btn", hidden: true, html: "🖍 Highlight", onmousedown: function (e) { e.preventDefault(); } });
       stage.appendChild(hlBtn);
       body.appendChild(stage);
@@ -345,6 +349,7 @@
         placeNotes(stage, sheet, k, ctl);
         olderBtn.disabled = idx <= 0;
         newerBtn.disabled = idx >= dates.length - 1;
+        sideOlder.disabled = olderBtn.disabled; sideNewer.disabled = newerBtn.disabled;
       }
       var busy = false;
       function turn(dir) {
@@ -409,13 +414,14 @@
       }
       document.addEventListener("keydown", onKey);
       var sx = null, sy = null;
-      holder.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-      holder.addEventListener("touchend", function (e) {
-        if (sx === null) return;
+      stage.addEventListener("touchstart", function (e) { if (e.touches.length !== 1) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      stage.addEventListener("touchend", function (e) {
+        if (sx === null || noteMode) return;
         var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
         sx = null;
-        if (!window.getSelection().isCollapsed) return; // selecting text, not turning
-        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? 1 : -1);
+        var sel = window.getSelection();
+        if (sel && !sel.isCollapsed && String(sel).trim()) return; // selecting text, not turning
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) turn(dx < 0 ? 1 : -1);
       });
       m.onClose(function () {
         document.removeEventListener("keydown", onKey);
@@ -423,7 +429,7 @@
         if (document.body.getAttribute("data-view") === "archive") render();
       });
       draw();
-      if (!openDay.hinted) { openDay.hinted = true; A.toast("Select text to highlight it. “Add note” lets you write anywhere."); }
+      if (!openDay.hinted) { openDay.hinted = true; A.toast("Swipe or use the arrows to turn the page. Select text to highlight it."); }
     }, { paper: true, label: "Newspaper page" });
   }
 

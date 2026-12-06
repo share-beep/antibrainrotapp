@@ -298,7 +298,10 @@
       el("p", { class: "open-text", text: c.task }),
       el("p", { class: "meta-line", text: c.minutes + " min · " + c.materials }),
       el("div", { class: "card-foot" }, [
-        el("button", { type: "button", class: "btn-link", text: "Notes", onclick: function (e) { e.stopPropagation(); openCreative(); } }),
+        el("span", { class: "foot-links" }, [
+          el("button", { type: "button", class: "btn-link", text: "How did it go?", onclick: function (e) { e.stopPropagation(); openCreative(); } }),
+          el("button", { type: "button", class: "btn-link", text: "Archive", onclick: function (e) { e.stopPropagation(); openJournal("creative"); } })
+        ]),
         A.doneButton(TODAY, day.items.creative, "Done")
       ])
     ]);
@@ -308,8 +311,8 @@
     Modal.open(function (body) {
       body.appendChild(A.popHeader("Daily Creative Prompt", c.title, c.minutes + " min · " + c.materials));
       body.appendChild(el("p", { class: "lead", text: c.task }));
-      body.appendChild(el("div", { class: "actions" }, A.doneButton(TODAY, day.items.creative, "Done")));
-      body.appendChild(A.notesArea(TODAY, "creative", "Creative: " + c.title));
+      body.appendChild(el("div", { class: "actions" }, [A.doneButton(TODAY, day.items.creative, "Done"), el("button", { type: "button", class: "btn-link", text: "See all your creative days", onclick: function () { openJournal("creative"); } })]));
+      body.appendChild(A.notesArea(TODAY, "creative", "Creative: " + c.title, { title: "How did it go?", placeholder: "Tell me about your experience. What did you make? How did it feel?" }));
     }, { label: c.title });
   }
 
@@ -320,7 +323,10 @@
       el("p", { class: "moment-text", text: m.text }),
       el("p", { class: "open-text muted-text", text: m.longer }),
       el("div", { class: "card-foot" }, [
-        el("button", { type: "button", class: "btn-link", text: "Notes", onclick: function (e) { e.stopPropagation(); openMoment(); } }),
+        el("span", { class: "foot-links" }, [
+          el("button", { type: "button", class: "btn-link", text: "How was it?", onclick: function (e) { e.stopPropagation(); openMoment(); } }),
+          el("button", { type: "button", class: "btn-link", text: "Archive", onclick: function (e) { e.stopPropagation(); openJournal("moment"); } })
+        ]),
         A.doneButton(TODAY, day.items.moment, "Done")
       ])
     ]);
@@ -331,9 +337,32 @@
       body.appendChild(A.popHeader("Be in the Moment", m.title, null));
       body.appendChild(el("p", { class: "moment-big", text: m.text }));
       body.appendChild(el("p", { class: "lead", text: m.longer }));
-      body.appendChild(el("div", { class: "actions" }, A.doneButton(TODAY, day.items.moment, "Done")));
-      body.appendChild(A.notesArea(TODAY, "moment", "Moment: " + m.title));
+      body.appendChild(el("div", { class: "actions" }, [A.doneButton(TODAY, day.items.moment, "Done"), el("button", { type: "button", class: "btn-link", text: "See all your moments", onclick: function () { openJournal("moment"); } })]));
+      body.appendChild(A.notesArea(TODAY, "moment", "Moment: " + m.title, { title: "How was it?", placeholder: "Tell me how it was. What did you notice?" }));
     }, { label: m.title });
+  }
+
+  /* ---- A journal for each: only the creative prompts (or moments) you did, with what you wrote ---- */
+  function openJournal(kind) {
+    var isC = kind === "creative";
+    var days = Store.allDates().filter(function (k) {
+      var it = A.dayItems(k).items[kind];
+      return Store.isDone(k, it.id) || Store.notes(k, kind).length;
+    });
+    Modal.open(function (body) {
+      body.appendChild(A.popHeader(isC ? "Daily Creative Prompt" : "Be in the Moment", isC ? "Your creative archive" : "Your moments",
+        days.length ? days.length + (days.length === 1 ? " day" : " days") + ", with what you wrote about them." : "Nothing here yet."));
+      if (!days.length) { body.appendChild(el("p", { class: "placeholder", text: isC ? "When you do a creative prompt or write how it went, it is kept here." : "When you take a moment or write how it was, it is kept here." })); return; }
+      body.appendChild(el("div", { class: "journal" }, days.map(function (k) {
+        var day = A.dayItems(k), x = isC ? day.creative : day.moment, done = Store.isDone(k, day.items[kind].id), notes = Store.notes(k, kind);
+        return el("article", { class: "j-entry" }, [
+          el("p", { class: "kicker", text: A.pretty(k) + (done ? " · ✓ done" : "") }),
+          el("h3", { class: "card-title", text: x.title }),
+          el("p", { class: "j-task", text: isC ? x.task : x.text }),
+          notes.length ? el("div", { class: "j-notes" }, notes.map(function (n) { return el("p", { class: "j-note", text: n.text }); })) : el("p", { class: "j-empty", text: "No words written." })
+        ]);
+      })));
+    }, { label: isC ? "Creative archive" : "Moments archive" });
   }
 
   /* ---- Explore: a small feed of five tiles ---- */
@@ -370,6 +399,18 @@
     levelSel.addEventListener("change", function () { Store.setSetting("level", levelSel.value); onChange(); });
     return el("div", { class: "lang-settings", onclick: A.stop }, [langSel, levelSel]);
   }
+  function swapButton(slot, L, after) {
+    var left = L.swapsLeft;
+    return el("button", {
+      type: "button", class: "swap-btn", disabled: left <= 0,
+      title: left > 0 ? "Already know it? Get another word (" + left + " left today)" : "No more new words today",
+      "aria-label": "Swap this word for a new one", html: "↻",
+      onclick: function (e) {
+        e.stopPropagation();
+        if (A.swapWord(TODAY, slot)) { A.toast("A new word. " + (left - 1) + (left - 1 === 1 ? " swap" : " swaps") + " left today."); after(); }
+      }
+    });
+  }
   function languageCard(day) {
     var L = day.lang;
     var children = [el("div", { class: "lang-top" }, [el("h3", { class: "card-title", text: L.available ? L.langName + " · 3 new words" : "Language Corner" }), languageSettings(render)])];
@@ -378,75 +419,188 @@
       return card("language", "Language Corner", children, null);
     }
     if (L.notice) children.push(el("p", { class: "notice", text: L.notice }));
-    children.push(el("div", { class: "words" }, L.day.words.map(function (w) {
+    children.push(el("div", { class: "words" }, L.day.words.map(function (w, i) {
       return el("div", { class: "word" }, [
-        el("div", { class: "word-line" }, [el("strong", { text: w.word }), A.speakButton(w.word, L.speechLang)]),
+        el("div", { class: "word-line" }, [el("strong", { text: w.word }), A.speakButton(w.word, L.speechLang), swapButton(i, L, render)]),
         el("span", { class: "word-kind", text: w.kind }),
         el("span", { class: "word-meaning", text: w.meaning })
       ]);
     })));
+    var n = L.day.exercises.length;
     var answered = L.day.exercises.filter(function (x, i) { return Store.answer(TODAY, "lang:" + i); }).length;
     children.push(el("div", { class: "card-foot" }, [
-      el("span", { class: "more", html: "3 exercises · " + answered + " answered " + ICON.arrow }),
+      el("span", { class: "more", html: n + " exercises · " + answered + " answered " + ICON.arrow }),
+      el("span", { class: "lang-games" }, [
+        el("button", { type: "button", class: "btn-link", text: "Dictionary", onclick: function (e) { e.stopPropagation(); openDictionary(); } }),
+        el("button", { type: "button", class: "btn-link", text: "Flashcards", onclick: function (e) { e.stopPropagation(); openFlashcards(); } })
+      ]),
       A.doneButton(TODAY, day.items.lang, "Done")
     ]));
     return card("language", "Language Corner", children, openLanguage);
   }
-  /** The example sentence, word by word: French on top, English right under each piece. */
-  function exampleBlock(w, lang) {
-    var pieces = (w.gloss || "").split("|").map(function (part) {
+  function glossOf(str) {
+    return (str || "").split("|").map(function (part) {
       var i = part.indexOf(" = ");
       return i < 0 ? null : { fr: part.slice(0, i).trim(), en: part.slice(i + 3).trim() };
     }).filter(Boolean);
+  }
+  function glossRow(str) {
+    return el("div", { class: "gloss" }, glossOf(str).map(function (p) {
+      return el("span", { class: "g-chunk" + (p.fr === "___" ? " g-gap" : "") }, [el("span", { class: "g-fr", text: p.fr === "___" ? "_____" : p.fr }), el("span", { class: "g-en", text: p.en })]);
+    }));
+  }
+  /** The example sentence, word by word: French on top, English right under each piece. */
+  function exampleBlock(w, lang) {
+    var pieces = glossOf(w.gloss);
     return el("div", { class: "example" }, [
       el("div", { class: "ex-top" }, [el("span", { class: "ex-label", text: "Example" }), A.speakButton(w.example, lang, "Listen to the example")]),
-      pieces.length
-        ? el("div", { class: "gloss" }, pieces.map(function (p) {
-            return el("span", { class: "g-chunk" }, [el("span", { class: "g-fr", text: p.fr }), el("span", { class: "g-en", text: p.en })]);
-          }))
-        : el("p", { class: "g-plain", text: w.example }),
+      pieces.length ? glossRow(w.gloss) : el("p", { class: "g-plain", text: w.example }),
       w.translation ? el("p", { class: "g-tr", text: w.translation }) : null
+    ]);
+  }
+
+  /** How dark the practice page is: it fills up with every word learned, then starts again (90 words ≈ one month). */
+  var FILL_CYCLE = 90;
+  function inkFill(panel) {
+    var n = A.learnedWords().length, cycle = n % FILL_CYCLE, f = cycle / FILL_CYCLE;
+    var edge = Math.max(1.2, f * 100);
+    panel.style.setProperty("--fill", edge.toFixed(1) + "%");
+    panel.style.setProperty("--fade", (edge + 6 + (1 - f) * 10).toFixed(1) + "%");
+    return { n: n, cycle: cycle };
+  }
+
+  function exerciseItem(x, i, L) {
+    var key = "lang:" + i, input, blank = x.type === "blank";
+    if (blank) input = el("input", { type: "text", class: "ex-input", "aria-label": "Your answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+    else input = el("textarea", { class: "ex-input", rows: 2, "aria-label": "Your sentence" });
+    input.value = Store.answer(TODAY, key);
+    input.addEventListener("input", function () { Store.setAnswer(TODAY, key, input.value); if (input.tagName === "TEXTAREA") A.autosize(input); });
+    var full = blank && x.prompt ? x.prompt.replace("___", x.answer) : x.answer;
+    var ans = el("div", { class: "ex-answer", hidden: true }, [
+      el("div", { class: "ex-top" }, [el("strong", { text: (blank ? "Answer: " : "One possible answer: ") + x.answer }), A.speakButton(blank ? full : x.answer, L.speechLang, "Listen to the answer")]),
+      !blank && x.answerTranslation ? el("p", { class: "g-tr", text: x.answerTranslation }) : null
+    ]);
+    var promptEl, help = [];
+    if (blank) {
+      promptEl = el("p", { class: "ex-prompt" }, x.prompt.split("___").reduce(function (acc, part, idx, arr) { acc.push(part); if (idx < arr.length - 1) acc.push(el("span", { class: "gap", text: "_____" })); return acc; }, []));
+      if (x.gloss) help.push(glossRow(x.gloss));
+      if (x.translation) help.push(el("p", { class: "g-tr", text: x.translation }));
+    } else if (x.sentence) {
+      promptEl = el("div", {}, [el("p", { class: "ex-task", text: x.task }), el("p", { class: "ex-prompt", text: x.sentence })]);
+      if (x.gloss) help.push(glossRow(x.gloss));
+      if (x.translation) help.push(el("p", { class: "g-tr", text: x.translation }));
+    } else promptEl = el("p", { class: "ex-prompt", text: x.prompt });
+    return el("li", { class: "exercise" }, [
+      el("div", { class: "ex-top" }, [
+        el("span", { class: "ex-type", text: (blank ? "Fill in the blank" : "Rewrite") + (x.word ? " · " + x.word : "") }),
+        A.speakButton(blank ? full : (x.sentence || x.prompt), L.speechLang, "Listen to the sentence")
+      ]),
+      promptEl,
+      help.length ? el("div", { class: "ex-help" }, help) : null,
+      input,
+      el("button", { class: "btn-link", type: "button", text: "Show answer", onclick: function () { ans.hidden = !ans.hidden; this.textContent = ans.hidden ? "Show answer" : "Hide answer"; } }),
+      ans
     ]);
   }
 
   function openLanguage() {
     var day = A.dayItems(TODAY), L = day.lang;
     Modal.open(function (body) {
+      var panel = body.closest(".modal-panel");
       body.appendChild(el("div", { class: "lang-pop-top" }, [
         A.popHeader("Language Corner", L.available ? L.langName + " · " + A.cap(L.level) : "Language Corner", "Three words for today."),
         languageSettings(openLanguage)
       ]));
       if (!L.available) { body.appendChild(el("p", { class: "placeholder", text: L.notice })); body.appendChild(A.notesArea(TODAY, "language", "Language Corner")); return; }
+      var ink = inkFill(panel);
+      body.appendChild(el("div", { class: "lang-tools" }, [
+        el("button", { type: "button", class: "tool-btn", html: "<span>📖</span> Pocket dictionary", onclick: openDictionary }),
+        el("button", { type: "button", class: "tool-btn", html: "<span>🃏</span> Flashcards", onclick: openFlashcards }),
+        el("span", { class: "ink-meter", text: ink.cycle + " / " + FILL_CYCLE + " words · this page darkens as you learn" })
+      ]));
       if (L.notice) body.appendChild(el("p", { class: "notice", text: L.notice }));
-      body.appendChild(el("div", { class: "word-cards" }, L.day.words.map(function (w) {
+      body.appendChild(el("div", { class: "word-cards" }, L.day.words.map(function (w, i) {
         return el("div", { class: "word-card" }, [
-          el("div", { class: "word-line" }, [el("strong", { class: "w-big", text: w.word }), A.speakButton(w.word, L.speechLang)]),
+          el("div", { class: "word-line" }, [el("strong", { class: "w-big", text: w.word }), A.speakButton(w.word, L.speechLang), swapButton(i, L, openLanguage)]),
           el("span", { class: "word-kind", text: w.kind }),
           el("p", { class: "word-meaning", text: w.meaning }),
           exampleBlock(w, L.speechLang)
         ]);
       })));
       body.appendChild(el("h3", { class: "sec-title", text: "Practice · your answers save by themselves" }));
-      body.appendChild(el("ol", { class: "exercises" }, L.day.exercises.map(function (x, i) {
-        var key = "lang:" + i, input;
-        if (x.type === "blank") input = el("input", { type: "text", class: "ex-input", "aria-label": "Your answer", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
-        else input = el("textarea", { class: "ex-input", rows: 2, "aria-label": "Your sentence" });
-        input.value = Store.answer(TODAY, key);
-        input.addEventListener("input", function () { Store.setAnswer(TODAY, key, input.value); if (input.tagName === "TEXTAREA") A.autosize(input); });
-        var ans = el("p", { class: "ex-answer", hidden: true, text: (x.type === "blank" ? "Answer: " : "One possible answer: ") + x.answer });
-        var promptEl = x.type === "blank"
-          ? el("p", { class: "ex-prompt" }, x.prompt.split("___").reduce(function (acc, part, idx, arr) { acc.push(part); if (idx < arr.length - 1) acc.push(el("span", { class: "gap", text: "_____" })); return acc; }, []))
-          : el("p", { class: "ex-prompt", text: x.prompt });
-        return el("li", { class: "exercise" }, [
-          el("span", { class: "ex-type", text: x.type === "blank" ? "Fill in the blank" : "Rewrite" }),
-          promptEl, input,
-          el("button", { class: "btn-link", type: "button", text: "Show answer", onclick: function () { ans.hidden = !ans.hidden; this.textContent = ans.hidden ? "Show answer" : "Hide answer"; } }),
-          ans
+      body.appendChild(el("ol", { class: "exercises" }, L.day.exercises.map(function (x, i) { return exerciseItem(x, i, L); })));
+      body.appendChild(el("div", { class: "actions" }, A.doneButton(TODAY, day.items.lang, "Done")));
+      body.appendChild(el("div", { class: "lang-notes" }, A.notesArea(TODAY, "language", "Language Corner")));
+    }, { label: "Language Corner", kind: "language" });
+  }
+
+  /* ---- Pocket dictionary: every word you learned ---- */
+  function openDictionary() {
+    var L = A.languageFor(TODAY), words = A.learnedWords().slice().sort(function (a, b) { return a.word.localeCompare(b.word, "fr"); });
+    Modal.open(function (body) {
+      body.appendChild(A.popHeader("Language Corner", "Pocket dictionary", words.length ? words.length + (words.length === 1 ? " word" : " words") + " you have learned." : "Empty for now."));
+      body.appendChild(el("div", { class: "lang-tools" }, [
+        el("button", { type: "button", class: "tool-btn", html: "← Today's words", onclick: openLanguage }),
+        el("button", { type: "button", class: "tool-btn", html: "<span>🃏</span> Flashcards", onclick: openFlashcards })
+      ]));
+      if (!words.length) { body.appendChild(el("p", { class: "placeholder", text: "When you mark a day's words as done, they come here: your own little dictionary." })); return; }
+      body.appendChild(el("dl", { class: "dict" }, words.map(function (w) {
+        return el("div", { class: "dict-row" }, [
+          el("dt", {}, [el("strong", { text: w.word }), A.speakButton(w.word, L.speechLang), el("span", { class: "word-kind", text: w.kind })]),
+          el("dd", {}, [el("span", { class: "dict-mean", text: w.meaning }), w.example ? el("span", { class: "dict-ex", text: w.example + (w.translation ? " · " + w.translation : "") }) : null])
         ]);
       })));
-      body.appendChild(el("div", { class: "actions" }, A.doneButton(TODAY, day.items.lang, "Done")));
-      body.appendChild(A.notesArea(TODAY, "language", "Language Corner"));
-    }, { label: "Language Corner" });
+    }, { label: "Pocket dictionary" });
+  }
+
+  /* ---- Flashcards: a tiny game with your own words ---- */
+  function openFlashcards() {
+    var L = A.languageFor(TODAY), words = A.learnedWords().slice();
+    var mode = "fr", i = 0, flipped = false;
+    function shuffle() { for (var j = words.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)); var t = words[j]; words[j] = words[r]; words[r] = t; } }
+    shuffle();
+    Modal.open(function (body) {
+      body.appendChild(A.popHeader("Language Corner · mini game", "Flashcards", "Guess the meaning, then turn the card."));
+      var tools = el("div", { class: "lang-tools" }, [
+        el("button", { type: "button", class: "tool-btn", html: "← Today's words", onclick: openLanguage }),
+        el("button", { type: "button", class: "tool-btn", html: "<span>📖</span> Dictionary", onclick: openDictionary })
+      ]);
+      body.appendChild(tools);
+      if (!words.length) { body.appendChild(el("p", { class: "placeholder", text: "Your deck is empty. Mark a day's words as done and they become cards here." })); return; }
+      var seg = el("div", { class: "seg", role: "group", "aria-label": "Direction" });
+      function segBtn(v, t) { return el("button", { type: "button", class: "seg-btn" + (mode === v ? " on" : ""), text: t, onclick: function () { mode = v; flipped = false; seg.querySelectorAll(".seg-btn").forEach(function (b) { b.classList.toggle("on", b === this); }, this); draw(); } }); }
+      seg.appendChild(segBtn("fr", L.langName + " → English")); seg.appendChild(segBtn("en", "English → " + L.langName));
+      body.appendChild(el("div", { class: "fc-mode" }, seg));
+      var stage = el("div", { class: "fc-stage" });
+      var count = el("p", { class: "fc-count" });
+      body.appendChild(stage);
+      body.appendChild(el("div", { class: "fc-nav" }, [
+        el("button", { type: "button", class: "btn-done", text: "← Previous", onclick: function () { i = (i - 1 + words.length) % words.length; flipped = false; draw(); } }),
+        count,
+        el("button", { type: "button", class: "btn", text: "Next →", onclick: function () { i = (i + 1) % words.length; if (!i) shuffle(); flipped = false; draw(); } })
+      ]));
+      function face(side) {
+        var w = words[i], french = (mode === "fr") === (side === "front");
+        return el("div", { class: "fc-face fc-" + side }, [
+          el("span", { class: "fc-lang", text: french ? L.langName : "English" }),
+          el("strong", { class: "fc-word", text: french ? w.word : w.meaning }),
+          french ? el("span", { class: "word-kind", text: w.kind }) : null,
+          el("span", { class: "fc-speak" }, A.speakButton(w.word, L.speechLang)),
+          el("button", { type: "button", class: "fc-turn", "aria-label": "Turn the card", html: side === "front" ? "Turn ↻" : "↺ Back", onclick: function (e) { e.stopPropagation(); flip(); } })
+        ]);
+      }
+      var cardEl;
+      function flip() { flipped = !flipped; cardEl.classList.toggle("flipped", flipped); }
+      function draw() {
+        stage.innerHTML = "";
+        cardEl = el("div", { class: "fc-card" + (flipped ? " flipped" : ""), tabindex: "0", role: "button", "aria-label": "Flashcard, tap to turn" }, [el("div", { class: "fc-inner" }, [face("front"), face("back")])]);
+        cardEl.addEventListener("click", function (e) { if (!e.target.closest(".btn-icon")) flip(); });
+        cardEl.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+        stage.appendChild(cardEl);
+        count.textContent = (i + 1) + " / " + words.length;
+      }
+      draw();
+    }, { label: "Flashcards" });
   }
 
   A.views.today = { render: render, updateHeaderStats: updateHeaderStats, openMap: openMap };

@@ -124,7 +124,8 @@
   /* ---------------- Notes: save by themselves, can be edited and deleted ---------------- */
   function autosize(ta) { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; }
 
-  function notesArea(date, ctx, label) {
+  function notesArea(date, ctx, label, opts) {
+    opts = opts || {};
     var wrap = el("section", { class: "notes" });
     var statusEl, statusTimer;
     function saved() {
@@ -136,7 +137,7 @@
     function render() {
       wrap.innerHTML = "";
       statusEl = el("span", { class: "notes-status", "aria-live": "polite" });
-      wrap.appendChild(el("div", { class: "notes-head" }, [el("h3", { text: "Notes" }), statusEl]));
+      wrap.appendChild(el("div", { class: "notes-head" }, [el("h3", { text: opts.title || "Notes" }), statusEl]));
       Store.notes(date, ctx).forEach(function (n) { wrap.appendChild(noteRow(n)); });
       wrap.appendChild(composer());
       requestAnimationFrame(function () { wrap.querySelectorAll("textarea").forEach(autosize); });
@@ -161,7 +162,7 @@
     }
     function composer() {
       var id = null;
-      var ta = el("textarea", { class: "note-text composer", rows: 2, placeholder: "Write a note… it saves by itself.", "aria-label": "New note" });
+      var ta = el("textarea", { class: "note-text composer", rows: 2, placeholder: opts.placeholder || "Write a note… it saves by itself.", "aria-label": "New note" });
       ta.addEventListener("input", function () {
         autosize(ta);
         if (!id && !ta.value.trim()) return;
@@ -203,6 +204,8 @@
       panel.classList.toggle("dark", !!opts.dark);
       root.classList.toggle("paper-mode", !!opts.paper);
       panel.setAttribute("aria-label", opts.label || "Details");
+      panel.setAttribute("data-kind", opts.kind || "");
+      panel.removeAttribute("style");
       if (!isOpen) {
         isOpen = true;
         lastFocus = document.activeElement;
@@ -350,7 +353,60 @@
       notice = "The " + level + " level is coming soon. Showing " + first + " for now.";
       level = first;
     }
-    return { available: true, code: s.language, langName: lang.name, speechLang: lang.speechLang, level: level, day: pick(days, k), notice: notice };
+    var n = ((dayNumber(k) % days.length) + days.length) % days.length;
+    return { available: true, code: s.language, langName: lang.name, speechLang: lang.speechLang, level: level, day: buildLangDay(days, n, k), notice: notice, swapsLeft: MAX_SWAPS - swapsOf(k).length };
+  }
+
+  /* ---- Words of a day. A word you already know can be swapped (at most 3 a day). ---- */
+  var MAX_SWAPS = 3;
+  function wordsPool(days) {
+    var out = [];
+    days.forEach(function (d, i) { d.words.forEach(function (w, j) { if (!w.id) w.id = "d" + i + "w" + j; out.push(w); }); });
+    return out;
+  }
+  function swapsOf(k) { try { return JSON.parse(Store.answer(k, "lang:swaps") || "[]"); } catch (e) { return []; } }
+  function buildLangDay(days, n, k) {
+    var pool = wordsPool(days), base = days[n];
+    var words = base.words.slice();
+    swapsOf(k).forEach(function (sw) {
+      var w = pool.find(function (x) { return x.id === sw.to; });
+      if (w && words[sw.slot]) words[sw.slot] = w;
+    });
+    var exercises;
+    if (words.every(function (w) { return w.practice; })) {
+      exercises = words.map(function (w) { return Object.assign({ type: "blank", word: w.word }, w.practice.blank); })
+        .concat(words.map(function (w) { return Object.assign({ type: "rewrite", word: w.word }, w.practice.rewrite); }));
+    } else exercises = base.exercises;
+    return { words: words, exercises: exercises, index: n };
+  }
+  /** Replace the word in `slot` with a new one the user has not met yet. */
+  function swapWord(k, slot) {
+    var L = languageFor(k);
+    if (!L.available || L.swapsLeft <= 0) return false;
+    var days = C.language[L.code].levels[L.level], pool = wordsPool(days);
+    var seen = {};
+    learnedWords().forEach(function (w) { seen[w.id] = 1; });
+    L.day.words.forEach(function (w) { seen[w.id] = 1; });
+    swapsOf(k).forEach(function (sw) { seen[sw.from] = 1; seen[sw.to] = 1; });
+    var start = ((L.day.index + 1) * 3 + slot * 7) % pool.length, next = null;
+    for (var i = 0; i < pool.length && !next; i++) { var c = pool[(start + i) % pool.length]; if (!seen[c.id]) next = c; }
+    if (!next) return false;
+    var list = swapsOf(k);
+    list.push({ slot: slot, from: L.day.words[slot].id, to: next.id });
+    // answers of the swapped word's exercises start empty again
+    Store.setAnswer(k, "lang:" + slot, ""); Store.setAnswer(k, "lang:" + (slot + 3), "");
+    Store.setAnswer(k, "lang:swaps", JSON.stringify(list));
+    return true;
+  }
+  /** Every word from days the user marked as done: the personal vocabulary. */
+  function learnedWords() {
+    var out = [], seen = {};
+    Store.allDates().slice().sort().forEach(function (k) {
+      var L = languageFor(k);
+      if (!L.available || !Store.isDone(k, "lang-" + L.code + "-" + L.level)) return;
+      L.day.words.forEach(function (w) { if (!seen[w.id]) { seen[w.id] = 1; out.push(w); } });
+    });
+    return out;
   }
 
   /** Picks today's item from a pool, following the user's interests.
@@ -455,6 +511,6 @@
     speak: speak, speakButton: speakButton, toast: toast, doneButton: doneButton, refreshDoneButtons: refreshDoneButtons,
     autosize: autosize, notesArea: notesArea, Modal: Modal, popHeader: popHeader, countdown: countdown,
     serverUrl: serverUrl, askCoach: askCoach, coachReady: coachReady, openCoachSettings: openCoachSettings, languageFor: languageFor, exploreFor: exploreFor, dayItems: dayItems,
-    doneCount: doneCount, totals: totals, learnedOn: learnedOn, views: {}
+    doneCount: doneCount, totals: totals, learnedOn: learnedOn, swapWord: swapWord, learnedWords: learnedWords, views: {}
   };
 })();

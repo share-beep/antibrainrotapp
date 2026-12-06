@@ -25,36 +25,90 @@
   }
 
   /* ---------------- Visual previews (also used on Today) ----------------
-     Made from type and simple shapes, so nothing is copied from other sites.
-     Songs use the official YouTube thumbnail, shown in black and white. */
-  /** Short label: "Article · Philosophy · 6 min". Songs and poems need no topic. */
-  function kicker(x, short) {
-    var d = x.data, k = KIND[x.kind].label;
-    if (x.kind === "song" || x.kind === "poem") return k;
-    return k + " · " + A.topicLabel(d.topic) + (!short && d.minutes ? " · " + d.minutes + " min" : "");
+     1. Videos and songs: their own thumbnail, in black and white.
+     2. Articles and news: the main picture of the article itself (the one the
+        site shares, e.g. the spider on an Aeon essay), found once and remembered.
+     3. No picture? A designed cover: a pattern made for each kind, with the title on it. */
+  function hash(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rnd(seed) { return function () { seed = (seed + 0x6D2B79F5) | 0; var t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function svgUrl(svg) { return "url(\"data:image/svg+xml," + encodeURIComponent(svg) + "\")"; }
+
+  /** A different pattern for each kind; the same title always gets the same cover. */
+  function pattern(kind, title) {
+    var r = rnd(hash(title || kind)), W = 400, H = 300, out = [], i, j;
+    if (kind === "article") {           // contour lines, like a map of an idea
+      var cx = 80 + r() * 240, cy = 60 + r() * 180;
+      for (i = 1; i < 26; i++) {
+        var rx = i * 16 + r() * 6, ry = i * 11 + r() * 6;
+        out.push('<ellipse cx="' + cx.toFixed(0) + '" cy="' + cy.toFixed(0) + '" rx="' + rx.toFixed(0) + '" ry="' + ry.toFixed(0) + '" transform="rotate(' + (r() * 30 - 15).toFixed(0) + " " + cx.toFixed(0) + " " + cy.toFixed(0) + ')" fill="none" stroke="#fff" stroke-opacity="' + (0.07 + 0.2 * (1 - i / 26)).toFixed(2) + '" stroke-width="1"/>');
+      }
+    } else if (kind === "news") {       // halftone dots, like a printed photo
+      var fx = r() * W, fy = r() * H;
+      for (j = 0; j < 20; j++) for (i = 0; i < 27; i++) {
+        var x = i * 15 + (j % 2) * 7.5, y = j * 15, d = Math.hypot(x - fx, y - fy) / 420;
+        var rad = Math.max(0.4, 5.4 * (1 - d));
+        out.push('<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="' + rad.toFixed(1) + '" fill="#111"/>');
+      }
+    } else if (kind === "poem") {       // soft waves, like breath
+      var amp = 8 + r() * 10, freq = 0.012 + r() * 0.01, ph = r() * 6;
+      for (j = 0; j < 22; j++) {
+        var d2 = "M0 " + (j * 14);
+        for (i = 0; i <= W; i += 10) d2 += " L" + i + " " + (j * 14 + Math.sin(i * freq + ph + j * 0.35) * amp).toFixed(1);
+        out.push('<path d="' + d2 + '" fill="none" stroke="#111" stroke-opacity="' + (0.05 + (j % 4 === 0 ? 0.1 : 0.03)).toFixed(2) + '" stroke-width="1"/>');
+      }
+    } else {                            // video without a picture: a spotlight of rays
+      var ox = W / 2, oy = H * 0.42;
+      for (i = 0; i < 48; i++) { var ang = i / 48 * Math.PI * 2; out.push('<line x1="' + ox + '" y1="' + oy + '" x2="' + (ox + Math.cos(ang) * 500).toFixed(0) + '" y2="' + (oy + Math.sin(ang) * 500).toFixed(0) + '" stroke="#fff" stroke-opacity="' + (i % 2 ? 0.05 : 0.11) + '"/>'); }
+    }
+    return svgUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="xMidYMid slice">' + out.join("") + "</svg>");
   }
 
-  function photo(src) {
-    var img = el("img", { src: src, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
-    img.addEventListener("error", function () { var p = img.parentNode; img.remove(); if (p) p.classList.remove("has-photo"); });
-    return img;
+  /* Finding the article's own picture: a small public service reads the page's
+     share image (og:image). Asked once per article, then remembered on this device. */
+  var IMG_KEY = "abr:img:";
+  function cachedImage(link) { try { return localStorage.getItem(IMG_KEY + link); } catch (e) { return null; } }
+  function rememberImage(link, url) { try { localStorage.setItem(IMG_KEY + link, url || ""); } catch (e) { /* ignore */ } }
+  var pending = {};
+  function findImage(link, done) {
+    var c = cachedImage(link);
+    if (c !== null) { if (c) done(c); return; }
+    if (!window.fetch) return;
+    if (pending[link]) { pending[link].push(done); return; }
+    pending[link] = [done];
+    fetch("https://api.microlink.io/?url=" + encodeURIComponent(link), { referrerPolicy: "no-referrer" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        var url = j && j.data && j.data.image && j.data.image.url;
+        if (url && !/^https:/.test(url)) url = "";
+        rememberImage(link, url || "");
+        (pending[link] || []).forEach(function (fn) { if (url) fn(url); });
+      })
+      .catch(function () { /* offline or limit reached: keep the designed cover, try again another day */ })
+      .then(function () { delete pending[link]; });
+  }
+
+  function addPhoto(v, src) {
+    var img = el("img", { src: src, alt: "", loading: "lazy", referrerpolicy: "no-referrer", class: "v-photo" });
+    img.addEventListener("load", function () { v.classList.add("has-photo"); });
+    img.addEventListener("error", function () { img.remove(); v.classList.remove("has-photo"); });
+    v.insertBefore(img, v.firstChild);
   }
 
   function visual(x, wide) {
     var d = x.data, v;
     var cls = "ig-visual v-" + x.kind + (wide ? " wide" : "");
-    if ((x.kind === "article" || x.kind === "news") && d.image) {
-      v = el("span", { class: cls + " has-photo" }, [photo(d.image), el("span", { class: "v-shade" }), el("span", { class: "v-src on-photo", text: d.source })]);
-    } else if (x.kind === "article") {
-      v = el("span", { class: cls }, [el("span", { class: "v-quote", text: "“" }), el("span", { class: "v-title", text: d.title }), el("span", { class: "v-src", text: d.source })]);
-    } else if (x.kind === "news") {
-      v = el("span", { class: cls }, [
-        el("span", { class: "v-mast", text: d.source }),
-        el("span", { class: "v-head", text: d.title }),
-        el("span", { class: "v-cols" }, [el("i"), el("i"), el("i"), el("i"), el("i"), el("i")])
+    if (x.kind === "article" || x.kind === "news") {
+      v = el("span", { class: cls + " designed", style: "background-image:" + pattern(x.kind, d.title) }, [
+        x.kind === "news" ? el("span", { class: "v-mast", text: d.source }) : el("span", { class: "v-quote", text: "“" }),
+        el("span", { class: "v-shade" }),
+        el("span", { class: "v-title", text: d.title }),
+        x.kind === "article" ? el("span", { class: "v-src", text: d.source }) : null
       ]);
+      if (d.image) addPhoto(v, d.image);
+      else if (d.link) findImage(d.link, function (url) { addPhoto(v, url); });
     } else if (x.kind === "video") {
-      v = el("span", { class: cls }, [d.youtubeId ? ytThumb(d.youtubeId) : null, d.youtubeId ? el("span", { class: "v-shade" }) : null,
+      v = el("span", { class: cls + (d.youtubeId ? "" : " designed"), style: d.youtubeId ? null : "background-image:" + pattern("video", d.title) }, [
+        d.youtubeId ? ytThumb(d.youtubeId) : null, d.youtubeId ? el("span", { class: "v-shade" }) : null,
         el("span", { class: "v-play", html: ICON.play }), el("span", { class: "v-title", text: d.title }), el("span", { class: "v-src", text: videoSource(d) })]);
     } else if (x.kind === "song") {
       var img = el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(d.youtubeId) + "/hqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
@@ -62,9 +116,17 @@
       v = el("span", { class: cls }, [img, el("span", { class: "v-shade" }), el("span", { class: "v-play", html: ICON.play }), el("span", { class: "v-title", text: d.title }), el("span", { class: "v-src", text: d.artist })]);
     } else {
       var lines = d.text.split("\n").filter(function (l) { return l.trim(); }).slice(0, 3).join("\n");
-      v = el("span", { class: cls }, [el("span", { class: "v-lines", text: lines }), el("span", { class: "v-src", text: d.poet })]);
+      v = el("span", { class: cls + " designed", style: "background-image:" + pattern("poem", d.title) }, [
+        el("span", { class: "v-orn", text: "❦" }), el("span", { class: "v-lines", text: lines }), el("span", { class: "v-src", text: d.poet })]);
     }
     return v;
+  }
+
+  /** Short label: "Article · Philosophy · 6 min". Songs and poems need no topic. */
+  function kicker(x, short) {
+    var d = x.data, k = KIND[x.kind].label;
+    if (x.kind === "song" || x.kind === "poem") return k;
+    return k + " · " + A.topicLabel(d.topic) + (!short && d.minutes ? " · " + d.minutes + " min" : "");
   }
 
   function open(x) {
