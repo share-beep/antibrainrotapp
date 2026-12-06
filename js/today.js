@@ -336,32 +336,39 @@
   /** Words under a picture: songs and poems say who made them. */
   function exploreCaption(x) {
     var d = x.data;
-    if (x.kind === "song") return [el("strong", { class: "ig-title", text: d.title }), el("span", { class: "ig-by", text: d.artist })];
-    if (x.kind === "poem") return [el("strong", { class: "ig-title", text: d.title }), el("span", { class: "ig-by", text: d.poet })];
+    if (x.kind === "song") return [el("span", { class: "ig-kind", text: "Song" }), el("strong", { class: "ig-title", text: d.title }), el("span", { class: "ig-by", text: d.artist })];
     return [el("span", { class: "ig-kind", text: A.views.explore.kicker(x, true) }), el("strong", { class: "ig-title", text: d.title })];
   }
+  /** Explore on Today: the title is the button; four pictures; the poem as a wide strip whose lines fade out. */
   function exploreCard() {
     var feed = A.exploreFor(TODAY);
-    var n = feed.filter(function (x) { return Store.isDone(TODAY, x.item.id); }).length;
-    var c = el("article", { class: "card card-explore", tabindex: "0", role: "button" }, [
-      el("div", { class: "ex-grid" }, [
-        el("div", { class: "ex-intro" }, [
-          el("h3", { class: "ex-word", text: "Explore" }),
-          el("p", { class: "card-sub", text: n === 5 ? "All five explored." : n + " of 5 explored today" }),
-          el("span", { class: "more", html: "Open Explore " + ICON.arrow })
-        ])
-      ].concat(["poem", "article", "news", "video", "song"].map(function (kind) { return feed.find(function (x) { return x.kind === kind; }); }).map(function (x) {
-        var done = Store.isDone(TODAY, x.item.id);
-        return el("button", { type: "button", class: "ig-tile" + (done ? " done" : ""), "aria-label": x.kind + ": " + x.data.title, onclick: function (e) { e.stopPropagation(); A.views.explore.open(x); } }, [
-          A.views.explore.visual(x),
-          el("span", { class: "ig-cap" }, exploreCaption(x)),
-          done ? el("span", { class: "ig-done", text: "✓" }) : null
-        ]);
-      })))
+    function find(kind) { return feed.find(function (x) { return x.kind === kind; }); }
+    function openTile(x) { return function (e) { e.stopPropagation(); A.views.explore.open(x); }; }
+    var tiles = ["article", "news", "video", "song"].map(find).filter(Boolean).map(function (x) {
+      var done = Store.isDone(TODAY, x.item.id);
+      return el("button", { type: "button", class: "ig-tile" + (done ? " done" : ""), "aria-label": x.kind + ": " + x.data.title, onclick: openTile(x) }, [
+        A.views.explore.visual(x),
+        el("span", { class: "ig-cap" }, exploreCaption(x)),
+        done ? el("span", { class: "ig-done", text: "✓" }) : null
+      ]);
+    });
+    var poem = find("poem"), poemEl = null;
+    if (poem) {
+      var lines = (poem.data.text || "").split("\n").filter(function (l) { return l.trim(); }).slice(0, 3);
+      poemEl = el("button", { type: "button", class: "ex-poem" + (Store.isDone(TODAY, poem.item.id) ? " done" : ""), "aria-label": "Poem: " + poem.data.title, onclick: openTile(poem) }, [
+        el("span", { class: "ig-kind", text: "Poem" }),
+        el("span", { class: "ep-lines" }, lines.map(function (l) { return el("span", { text: l }); })),
+        el("span", { class: "ep-by" }, [el("strong", { text: poem.data.title }), el("span", { text: " · " + poem.data.poet })])
+      ]);
+    }
+    var title = el("button", { type: "button", class: "ex-title-btn", onclick: function (e) { e.stopPropagation(); location.hash = "#explore"; } }, [
+      el("span", { class: "ex-word", text: "Explore" }), el("span", { class: "ex-arrow", html: ICON.arrow })
     ]);
-    c.addEventListener("click", function () { location.hash = "#explore"; });
-    c.addEventListener("keydown", function (e) { if (e.target === c && e.key === "Enter") location.hash = "#explore"; });
-    return c;
+    return el("article", { class: "card card-explore v2" }, [
+      el("div", { class: "ex-hero" }, title),
+      el("div", { class: "ex-grid" }, tiles),
+      poemEl
+    ]);
   }
 
   /* ---- Language Corner ---- */
@@ -394,7 +401,6 @@
     var children = [el("div", { class: "lang-top" }, [
       el("div", { class: "lang-head" }, [
         el("h3", { class: "card-title lang-name", text: L.available ? L.langName : "Language" }),
-        L.available && L.day.keyword ? el("p", { class: "lang-keyword", text: L.day.keyword }) : null
       ]),
       languageSettings(render)
     ])];

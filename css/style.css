@@ -1445,3 +1445,45 @@ body:not([data-theme="light"]) .tab-map:hover { border-color: #fff; background: 
 .card-explore .ig-cap { height: 56px; min-height: 0; overflow: hidden; }
 .card-language .lang-name { font: 600 clamp(24px, 2.8vw, 30px)/1.1 var(--serif); }
 .modal-panel[data-kind="language"] .pop-sub { font: italic 18px/1.35 var(--serif); }
+
+/* ---------- v43: airy Explore card, bigger name with a small constellation ---------- */
+.card-explore.v2 { display: flex; flex-direction: column; gap: 18px; cursor: default; }
+.card-explore.v2 .ex-hero { min-height: 150px; display: flex; align-items: flex-end; justify-content: center; padding: 30px 0 8px; }
+.ex-title-btn { background: none; border: 0; padding: 4px 10px; cursor: pointer; color: inherit; display: inline-flex; align-items: center; gap: 10px; border-radius: 12px; }
+.ex-title-btn .ex-word { font: italic 600 clamp(40px, 4.6vw, 58px)/1 var(--serif); letter-spacing: -0.02em; }
+.ex-title-btn .ex-arrow { opacity: .45; transition: opacity .2s, transform .2s; }
+.ex-title-btn .ex-arrow svg { width: 20px; height: 20px; }
+.ex-title-btn:hover .ex-arrow, .ex-title-btn:focus-visible .ex-arrow { opacity: 1; transform: translate(2px, -2px); }
+.ex-title-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.card-explore.v2 .ex-grid { flex: none; }
+.card-explore .ig-cap { height: auto; min-height: 58px; }
+.ex-poem {
+  position: relative; display: flex; flex-direction: column; gap: 8px; text-align: left; width: 100%; cursor: pointer;
+  background: #f4f1e8; color: #111; border: 0; border-radius: 14px; padding: 14px 16px 12px; overflow: hidden;
+}
+.ex-poem .ig-kind { color: #6b665c; }
+.ex-poem .ep-lines { display: flex; flex-direction: column; font: italic 15px/1.45 var(--serif);
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 100%); mask-image: linear-gradient(to bottom, #000 30%, transparent 100%); }
+.ex-poem .ep-lines span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-poem .ep-by { font-size: 12.5px; color: #6b665c; }
+.ex-poem .ep-by strong { font: 600 14px var(--serif); color: #111; }
+.ex-poem:hover { box-shadow: 0 0 0 1px rgba(255,255,255,.5); }
+
+.top { margin: 14px 0 26px; }
+.app-name { font-size: clamp(40px, 6vw, 64px); gap: 14px; }
+.logo-stars { position: relative; display: inline-block; width: .62em; height: .9em; flex: none; }
+.logo-stars .ls { position: absolute; line-height: 1; animation: logo-twinkle 4s ease-in-out infinite; }
+.logo-stars .ls1 { font-size: .42em; left: 0; top: .28em; }
+.logo-stars .ls2 { font-size: .2em; left: .42em; top: .05em; animation-delay: -1.3s; animation-duration: 3.2s; }
+.logo-stars .ls3 { font-size: .14em; left: .38em; top: .72em; animation-delay: -2.4s; animation-duration: 5s; }
+body:not([data-theme="light"]) .logo-stars { color: #fff; }
+@media (prefers-reduced-motion: reduce) { .logo-stars .ls { animation: none; } }
+.app-name { gap: 10px; }
+.logo-stars { width: .85em; height: 1em; }
+.logo-stars .ls1 { font-size: .46em; left: .02em; top: .34em; }
+.logo-stars .ls2 { font-size: .26em; left: .5em; top: .08em; }
+.logo-stars .ls3 { font-size: .18em; left: .56em; top: .74em; }
+.logo-stars { width: .8em; height: 1em; margin-right: 4px; }
+.logo-stars .ls1 { font-size: .5em; left: 0; top: 34%; }
+.logo-stars .ls2 { font-size: .28em; left: 58%; top: 4%; }
+.logo-stars .ls3 { font-size: .17em; left: 72%; top: 74%; }
