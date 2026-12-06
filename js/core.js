@@ -244,7 +244,7 @@
 
   function popHeader(kicker, title, sub) {
     return el("header", { class: "pop-head" }, [
-      el("p", { class: "kicker", text: kicker }),
+      kicker ? el("p", { class: "kicker", text: kicker }) : null,
       el("h2", { class: "pop-title", text: title }),
       sub ? el("p", { class: "pop-sub", text: sub }) : null
     ]);
@@ -386,6 +386,13 @@
     var list = tags.length > 1 ? tags.slice(0, -1).join(", ") + " & " + tags[tags.length - 1] : tags[0];
     return kinds.length === 1 && KIND_PLURAL[kinds[0]] ? "Useful " + KIND_PLURAL[kinds[0]] + ": " + list : "A mix: " + list;
   }
+  /** One short word for what today's words are about (e.g. "Time"): the tag most of them share. */
+  function keywordOf(words, base) {
+    var count = {}, best = base.tag || "", top = 0;
+    words.forEach(function (w) { var t = w.tag || base.tag; if (t) count[t] = (count[t] || 0) + 1; });
+    Object.keys(count).forEach(function (t) { if (count[t] > top || (count[t] === top && t === base.tag)) { top = count[t]; best = t; } });
+    return best ? best.charAt(0).toUpperCase() + best.slice(1) : "";
+  }
   function buildLangDay(days, n, k, level) {
     var pool = wordsPool(days, level), base = days[n];
     var words = base.words.slice();
@@ -398,7 +405,7 @@
       exercises = words.map(function (w) { return Object.assign({ type: "blank", word: w.word }, w.practice.blank); })
         .concat(words.map(function (w) { return Object.assign({ type: "rewrite", word: w.word }, w.practice.rewrite); }));
     } else exercises = base.exercises || [];
-    return { words: words, exercises: exercises, index: n, theme: themeOf(words, base) };
+    return { words: words, exercises: exercises, index: n, theme: themeOf(words, base), keyword: keywordOf(words, base) };
   }
   /** Replace the word in `slot` with a new one the user has not met yet. */
   function swapWord(k, slot) {

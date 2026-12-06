@@ -105,7 +105,7 @@
     // Rule: only move the picture when it really has writing on it. A plain photo stays as it is.
     var totalText = 0, textCells = 0;
     for (i = 0; i < t2.length; i++) if (t2[i] > 0) { textCells++; totalText += t2[i]; }
-    if (textCells < Math.max(4, t2.length * 0.04)) { img.setAttribute("data-crop", "none"); return; }
+    if (textCells < Math.max(8, t2.length * 0.07)) { img.setAttribute("data-crop", "none"); return; }
     // grow the writing area by one cell, so the first and last letters count too
     var tm = new Float32Array(cw * ch);
     for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) if (t2[y * cw + x] > 0)
@@ -212,7 +212,8 @@
   }
 
   function addPhoto(v, src) {
-    var img = smartImg(src);
+    var img = el("img", { alt: "", loading: "lazy", referrerpolicy: "no-referrer", class: "v-photo", src: src });
+    img.addEventListener("error", function () { img.remove(); });
     img.addEventListener("load", function () { v.classList.add("has-photo"); });
     v.insertBefore(img, v.firstChild);
   }

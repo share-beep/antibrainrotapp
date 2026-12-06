@@ -77,7 +77,7 @@
   /* ---------------- Grid ---------------- */
   function card(area, kicker, children, onOpen) {
     var c = el("article", { class: "card card-" + area, tabindex: onOpen ? "0" : null, role: onOpen ? "button" : null },
-      [el("p", { class: "kicker", text: kicker }), children]);
+      [kicker ? el("p", { class: "kicker", text: kicker }) : null, children]);
     if (onOpen) {
       c.addEventListener("click", onOpen);
       c.addEventListener("keydown", function (e) { if (e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onOpen(); } });
@@ -111,18 +111,13 @@
     var action = a.finished || next < 0 ? "See today's result"
       : next === 0 ? (book ? "Start reading" : "Choose your book")
       : next === 2 ? "See your coach" : "Continue: " + steps[next].name;
-    var sub = !book ? "Pick a book you have at home. One page a day is enough."
-      : a.finished ? "Done for today. Well spoken."
-      : a.read ? "Read today: p. " + a.read.from + (a.read.to > a.read.from ? "–" + a.read.to : "") + (book.author ? " · " + book.author : "")
-      : "Today: page " + book.nextPage + (book.author ? " · " + book.author : "");
-
-    return card("artic", "Articulation · today's practice", [
+    return card("artic", null, [
       el("div", { class: "artic-main" }, [
         el("div", { class: "artic-text" }, [
-          el("h3", { class: "artic-book", text: book ? book.title : "Read. Speak. Write." }),
-          el("p", { class: "artic-sub", text: sub })
+          el("h3", { class: "artic-title", text: "Articulation" }),
+          el("p", { class: "artic-bookname", text: book ? book.title : "Choose a book to begin" })
         ]),
-        el("span", { class: "btn btn-lg", html: action + " " + ICON.arrow })
+        el("span", { class: "btn btn-sm", html: action + " " + ICON.arrow })
       ]),
       el("ol", { class: "artic-steps" }, steps.map(function (x, i) {
         var cls = x.done ? "done" : i === next ? "current" : "";
@@ -158,8 +153,7 @@
     return el("div", { class: "chart-wrap" + (big ? " big" : ""), html: svg + "</svg>" });
   }
   function progressCard() {
-    var days = weekKeys(TODAY).filter(function (k) { return A.doneCount(k) > 0; }).length, st = streak(), t = A.totals();
-    function mini(n, label) { return el("div", { class: "mini-stat" }, [el("strong", { text: String(n) }), el("span", { text: label })]); }
+    var days = weekKeys(TODAY).filter(function (k) { return A.doneCount(k) > 0; }).length, st = streak();
     return card("progress", "My Progress", [
       el("div", { class: "progress-strip" }, [
         el("div", { class: "ps-week" }, [
@@ -173,12 +167,6 @@
             weekChart(false)
           ])
         ]),
-        el("div", { class: "ps-stats" }, [
-          mini(t.pages, t.pages === 1 ? "page read" : "pages read"),
-          mini(t.learned, "words learned"),
-          mini(Math.round(t.spokenSeconds / 60), "min spoken"),
-          mini(t.starCount, t.starCount === 1 ? "star" : "stars")
-        ]),
         el("span", { class: "more", html: "Details " + ICON.arrow })
       ])
     ], openProgress);
@@ -190,7 +178,7 @@
       body.appendChild(A.popHeader("My Progress", "How your practice is growing", "A quiet, honest record. Every number here is something you really did."));
       body.appendChild(el("div", { class: "stat-row" }, [
         stat(t.pages, "pages read"), stat(t.books, t.books === 1 ? "book" : "books"), stat(t.learned, "words & phrases learned"),
-        stat(Math.round(t.spokenSeconds / 60), "minutes spoken"), stat(t.wordsWritten, "words written"), stat(streak(), "day streak")
+        stat(Math.round(t.spokenSeconds / 60), "minutes spoken"), stat(t.wordsWritten, "words written"), stat(t.starCount, t.starCount === 1 ? "star" : "stars"), stat(streak(), "day streak")
       ]));
       body.appendChild(el("h3", { class: "sec-title", text: "This week" }));
       body.appendChild(weekChart(true));
@@ -403,10 +391,16 @@
   }
   function languageCard(day) {
     var L = day.lang;
-    var children = [el("div", { class: "lang-top" }, [el("h3", { class: "card-title", text: L.available ? L.langName + " · " + L.day.theme : "Language Corner" }), languageSettings(render)])];
+    var children = [el("div", { class: "lang-top" }, [
+      el("div", { class: "lang-head" }, [
+        el("h3", { class: "card-title lang-name", text: L.available ? L.langName : "Language" }),
+        L.available && L.day.keyword ? el("p", { class: "lang-keyword", text: L.day.keyword }) : null
+      ]),
+      languageSettings(render)
+    ])];
     if (!L.available) {
       children.push(el("p", { class: "placeholder", text: L.notice }));
-      return card("language", "Language Corner", children, null);
+      return card("language", null, children, null);
     }
     if (L.notice) children.push(el("p", { class: "notice", text: L.notice }));
     children.push(el("div", { class: "words" }, L.day.words.map(function (w, i) {
@@ -419,14 +413,14 @@
     var n = L.day.exercises.length;
     var answered = L.day.exercises.filter(function (x, i) { return Store.answer(TODAY, "lang:" + i); }).length;
     children.push(el("div", { class: "card-foot" }, [
-      el("span", { class: "more", html: n + " exercises · " + answered + " answered " + ICON.arrow }),
       el("span", { class: "lang-games" }, [
+        el("button", { type: "button", class: "btn-link", text: "Exercises" + (answered ? " · " + answered + "/" + n : ""), onclick: function (e) { e.stopPropagation(); openLanguage(); } }),
         el("button", { type: "button", class: "btn-link", text: "Dictionary", onclick: function (e) { e.stopPropagation(); openDictionary(); } }),
         el("button", { type: "button", class: "btn-link", text: "Flashcards", onclick: function (e) { e.stopPropagation(); openFlashcards(); } })
       ]),
       A.doneButton(TODAY, day.items.lang, "Done")
     ]));
-    return card("language", "Language Corner", children, openLanguage);
+    return card("language", null, children, openLanguage);
   }
   function glossOf(str) {
     return (str || "").split("|").map(function (part) {
@@ -441,11 +435,10 @@
   }
   /** The example sentence, word by word: French on top, English right under each piece. */
   function exampleBlock(w, lang) {
-    var pieces = glossOf(w.gloss);
-    return el("div", { class: "example" }, [
-      el("div", { class: "ex-top" }, [el("span", { class: "ex-label", text: "Example" }), A.speakButton(w.example, lang, "Listen to the example")]),
-      pieces.length ? glossRow(w.gloss) : el("p", { class: "g-plain", text: w.example }),
-      w.translation ? el("p", { class: "g-tr", text: w.translation }) : null
+    if (!w.example) return null;
+    return el("div", { class: "example tidy" }, [
+      el("div", { class: "ex-line" }, [el("p", { class: "ex-fr", text: w.example }), A.speakButton(w.example, lang, "Listen to the example")]),
+      w.translation ? el("p", { class: "ex-en", text: w.translation }) : null
     ]);
   }
 
@@ -501,7 +494,7 @@
     Modal.open(function (body) {
       var panel = body.closest(".modal-panel");
       body.appendChild(el("div", { class: "lang-pop-top" }, [
-        A.popHeader("Language Corner", L.available ? L.langName + " · " + A.cap(L.level) : "Language Corner", L.available ? "Today: " + L.day.theme.toLowerCase() + "." : null),
+        A.popHeader(null, L.available ? L.langName : "Language", L.available ? L.day.keyword : null),
         languageSettings(openLanguage)
       ]));
       if (!L.available) { body.appendChild(el("p", { class: "placeholder", text: L.notice })); body.appendChild(A.notesArea(TODAY, "language", "Language Corner")); return; }
@@ -515,8 +508,7 @@
       body.appendChild(el("div", { class: "word-cards" }, L.day.words.map(function (w, i) {
         return el("div", { class: "word-card" }, [
           el("div", { class: "word-line" }, [el("strong", { class: "w-big", text: w.word }), A.speakButton(w.word, L.speechLang), swapButton(i, L, openLanguage)]),
-          el("span", { class: "word-kind", text: w.kind }),
-          el("p", { class: "word-meaning", text: w.meaning }),
+          el("p", { class: "word-meta" }, [el("span", { class: "word-kind", text: w.kind }), el("span", { class: "word-meaning", text: w.meaning })]),
           exampleBlock(w, L.speechLang)
         ]);
       })));
