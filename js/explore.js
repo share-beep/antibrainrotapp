@@ -291,7 +291,10 @@
         var row = el("div", { class: "fav-row", role: "button", tabindex: "0" }, [
           kind === "song" ? el("span", { class: "fav-thumb" }, el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(d.youtubeId) + "/default.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" }))
                           : el("span", { class: "fav-thumb poem", text: "❦" }),
-          el("span", { class: "fav-text" }, [el("strong", { text: d.title }), el("span", { text: (kind === "song" ? d.artist : d.poet) + " · " + d.year })]),
+          el("span", { class: "fav-text" }, [
+            el("strong", { text: d.title }), el("span", { text: (kind === "song" ? d.artist : d.poet) + " · " + d.year }),
+            notesAbout(kind, d.title).length ? el("em", { class: "fav-note", text: notesAbout(kind, d.title).join("  ·  ") }) : null
+          ]),
           favButton(kind, d.id)
         ]);
         row.addEventListener("click", function () { kind === "song" ? openSong(x) : openPoem(x); });
@@ -299,6 +302,14 @@
         return row;
       })));
     }, { label: kind === "song" ? "Favourite songs" : "Favourite poems" });
+  }
+  /** What you wrote about this song or poem, on any day. */
+  function notesAbout(kind, title) {
+    var label = (kind === "song" ? "Song: " : "Poem: ") + title, out = [];
+    Store.allDates().forEach(function (k) {
+      Store.notes(k, kind).forEach(function (n) { if (n.label === label && n.text.trim()) out.push(n.text.trim()); });
+    });
+    return out;
   }
   function headWithFavs(kind, header) {
     return el("div", { class: "lang-pop-top fav-head" }, [header, favListButton(kind)]);
