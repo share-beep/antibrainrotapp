@@ -1361,5 +1361,11 @@ body:not([data-theme="light"]) .toast { color: #000; }
 .ex-help { margin: 0 !important; }
 .card-explore .ex-grid { align-items: start; }
 .card-explore .ig-cap { min-height: 52px; }
-.card-explore .ig-visual img { transform: scale(1.02); }
-.fav-text .fav-note { font: italic 14px/1.4 var(--serif); color: var(--muted); opacity: .8; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fav-row .fav-note { flex: 0 1 42%; text-align: right; font: italic 14px/1.4 var(--serif); color: var(--muted); opacity: .8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* "Explore": centred on the same axis as the picture beside it */
+.card-explore .ex-intro { aspect-ratio: 1 / 1; padding: 0; justify-content: center; align-items: center; text-align: center; gap: 8px; }
+.card-explore .ex-word { font-size: clamp(40px, 5vw, 58px); }
+.card-explore .ex-intro .card-sub { margin: 0; }
+
+.fav-text { flex: 1 1 auto; }
+@media (max-width: 600px) { .fav-row { flex-wrap: wrap; } .fav-row .fav-note { order: 3; flex-basis: 100%; text-align: left; } }

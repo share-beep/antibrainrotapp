@@ -19,9 +19,91 @@
   function tedLink(slug) { return "https://www.ted.com/talks/" + slug; }
   function videoSource(d) { return d.ted ? d.by + " · TED" : d.by; }
   function ytThumb(id) {
-    var img = el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/mqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
-    img.addEventListener("error", function () { img.remove(); });
+    return smartImg("https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/mqdefault.jpg");
+  }
+
+  /* ---------------- Picture only, no words: a smart crop ----------------
+     Many thumbnails have a title written on them. Writing makes many small, sharp,
+     high-contrast edges packed together; a person or an object makes fewer, softer ones.
+     We look at the picture on a tiny canvas, find where the writing is, and slide the
+     crop to the part with the most picture and the least writing.
+     To read the pixels the picture is fetched through a public image service that allows
+     it (images.weserv.nl). If that fails, the picture is shown with a normal centre crop. */
+  var PROXY = "https://images.weserv.nl/?w=480&output=jpg&url=";
+  function smartImg(src) {
+    var img = el("img", { alt: "", loading: "lazy", referrerpolicy: "no-referrer", crossorigin: "anonymous", class: "v-photo" });
+    var tried = false;
+    img.addEventListener("load", function () { if (!tried) try { cropAwayText(img); } catch (e) { /* tainted or unsupported: keep centre */ } });
+    img.addEventListener("error", function () {
+      if (tried) { img.remove(); return; }
+      tried = true; img.removeAttribute("crossorigin"); img.src = src;
+    });
+    img.src = PROXY + encodeURIComponent(src);
     return img;
+  }
+  function cropAwayText(img) {
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!iw || !ih) return;
+    var box = img.parentNode && img.parentNode.getBoundingClientRect();
+    var boxAspect = box && box.height ? box.width / box.height : 1;
+    // a small grid over the picture: in each cell, how much writing and how much picture.
+    // Writing = along a line, the light/dark contrast flips back and forth many times (strokes);
+    // the outline of a person or object flips once.
+    var W = 128, H = Math.max(12, Math.round(W * ih / iw)), CS = 6, cw = Math.floor(W / CS), ch = Math.floor(H / CS);
+    var c = document.createElement("canvas"); c.width = W; c.height = H;
+    var g = c.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0, W, H);
+    var px = g.getImageData(0, 0, W, H).data, L = new Float32Array(W * H), i, x, y;
+    for (i = 0; i < W * H; i++) L[i] = 0.3 * px[i * 4] + 0.59 * px[i * 4 + 1] + 0.11 * px[i * 4 + 2];
+    var flips = new Float32Array(cw * ch), pic = new Float32Array(cw * ch);
+    for (y = 0; y < ch * CS; y++) {
+      var lastSign = 0, lastX = -99;
+      for (x = 1; x < cw * CS - 1; x++) {
+        var gx = L[y * W + x + 1] - L[y * W + x - 1];
+        var cell = Math.floor(y / CS) * cw + Math.floor(x / CS);
+        var gy = y > 0 && y < H - 1 ? L[(y + 1) * W + x] - L[(y - 1) * W + x] : 0;
+        var m = Math.abs(gx) + Math.abs(gy);
+        if (m > 14) pic[cell] += Math.min(m, 120) / 120;
+        if (Math.abs(gx) > 50) {
+          var sg = gx > 0 ? 1 : -1;
+          if (lastSign && sg !== lastSign && x - lastX <= 5) flips[cell] += 1;  // a stroke: dark then light again, close together
+          lastSign = sg; lastX = x;
+        }
+      }
+    }
+    var t2 = new Float32Array(cw * ch);
+    for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) {
+      var v = flips[y * cw + x], nb = Math.max(x > 0 ? flips[y * cw + x - 1] : 0, x < cw - 1 ? flips[y * cw + x + 1] : 0);
+      t2[y * cw + x] = v >= 4 && nb >= 3 ? v : 0;
+      // picture is what is not writing
+      pic[y * cw + x] = Math.max(0, pic[y * cw + x] - v * 1.5);
+    }
+    function sumIn(arr, x0, y0, w, h) { var s2 = 0; for (var yy = y0; yy < y0 + h; yy++) for (var xx = x0; xx < x0 + w; xx++) s2 += arr[yy * cw + xx]; return s2; }
+    // the crop "cover" would show: baseW × baseH cells
+    var baseW = Math.min(cw, ch * boxAspect), baseH = Math.min(ch, cw / boxAspect);
+    var best = null;
+    [1, 1.2, 1.4, 1.65, 1.9].forEach(function (z) {
+      var w = Math.max(2, Math.round(baseW / z)), h = Math.max(2, Math.round(baseH / z));
+      for (var y0 = 0; y0 + h <= ch; y0++) for (var x0 = 0; x0 + w <= cw; x0++) {
+        var tx = sumIn(t2, x0, y0, w, h), pc = sumIn(pic, x0, y0, w, h);
+        var score = pc / (w * h) - tx / (w * h) * 4 - (tx > 0 ? 1.5 : 0) - (z - 1) * 0.5
+          - (Math.abs(x0 + w / 2 - cw / 2) / cw + Math.abs(y0 + h / 2 - ch / 2) / ch) * 0.6;
+        if (!best || score > best.score) best = { score: score, z: z, x: x0, y: y0, w: w, h: h };
+      }
+    });
+    if (!best) return;
+    // show exactly that window: object-position picks the cover crop, a scale zooms into it
+    function axis(start, size, base, total) {
+      var s0 = Math.min(Math.max(start + size / 2 - base / 2, 0), Math.max(0, total - base));
+      var posPct = total - base > 0 ? s0 / (total - base) * 100 : 50;
+      var a2 = (start - s0) / base, z = base / size;
+      var origin = z > 1.01 ? Math.min(1, Math.max(0, a2 / (1 - 1 / z))) * 100 : 50;
+      return { pos: posPct, origin: origin };
+    }
+    var ax = axis(best.x, best.w, baseW, cw), ay = axis(best.y, best.h, baseH, ch);
+    img.style.objectPosition = ax.pos.toFixed(1) + "% " + ay.pos.toFixed(1) + "%";
+    if (best.z > 1) { img.style.transformOrigin = ax.origin.toFixed(1) + "% " + ay.origin.toFixed(1) + "%"; img.style.transform = "scale(" + best.z + ")"; }
+    img.setAttribute("data-crop", best.x + "," + best.y + " z" + best.z);
   }
 
   /* ---------------- Visual previews (also used on Today) ----------------
@@ -88,9 +170,8 @@
   }
 
   function addPhoto(v, src) {
-    var img = el("img", { src: src, alt: "", loading: "lazy", referrerpolicy: "no-referrer", class: "v-photo" });
+    var img = smartImg(src);
     img.addEventListener("load", function () { v.classList.add("has-photo"); });
-    img.addEventListener("error", function () { img.remove(); v.classList.remove("has-photo"); });
     v.insertBefore(img, v.firstChild);
   }
 
@@ -292,9 +373,9 @@
           kind === "song" ? el("span", { class: "fav-thumb" }, el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(d.youtubeId) + "/default.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" }))
                           : el("span", { class: "fav-thumb poem", text: "❦" }),
           el("span", { class: "fav-text" }, [
-            el("strong", { text: d.title }), el("span", { text: (kind === "song" ? d.artist : d.poet) + " · " + d.year }),
-            notesAbout(kind, d.title).length ? el("em", { class: "fav-note", text: notesAbout(kind, d.title).join("  ·  ") }) : null
+            el("strong", { text: d.title }), el("span", { text: (kind === "song" ? d.artist : d.poet) + " · " + d.year })
           ]),
+          notesAbout(kind, d.title).length ? el("em", { class: "fav-note", text: notesAbout(kind, d.title).join("  ·  ") }) : null,
           favButton(kind, d.id)
         ]);
         row.addEventListener("click", function () { kind === "song" ? openSong(x) : openPoem(x); });
