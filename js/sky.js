@@ -42,6 +42,92 @@
     return { x: 0.5 + d * 1.12 * Math.cos(a), y: 0.5 + d * Math.sin(a), axis: r() * Math.PI, stretch: 1.3 + r() * 0.9 };
   }
 
+  /* What becomes a star (a discovery you can make "yours"), and what becomes a small sky form.
+     Small forms can't be double-tapped: they are progress, not interests. */
+  var FORM_TYPES = { language: "word", reading: "page", song: "song", poem: "poem", speaking: "skip", writing: "skip" };
+
+  // Constellation shapes each topic slowly fills in (points in a -1..1 box, then the lines between them).
+  var SHAPES = {
+    philosophy:  { name: "Orion", p: [[-0.5,-0.9],[0.5,-0.85],[-0.18,-0.05],[0,0],[0.18,0.05],[-0.55,0.9],[0.6,0.85]], e: [[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]] },
+    psychology:  { name: "Cassiopeia", p: [[-1,-0.2],[-0.5,0.4],[0,-0.1],[0.5,0.4],[1,-0.3]], e: [[0,1],[1,2],[2,3],[3,4]] },
+    sociology:   { name: "Pleiades", p: [[0,0],[0.35,-0.2],[0.6,0.15],[0.3,0.4],[-0.3,0.3],[-0.45,-0.15],[0.1,-0.5]], e: [[0,1],[1,2],[2,3],[3,0],[0,4],[4,5],[5,6],[6,1]] },
+    history:     { name: "Big Dipper", p: [[-1,-0.3],[-0.62,-0.38],[-0.27,-0.28],[0.05,-0.12],[0.12,0.3],[0.72,0.36],[0.78,-0.08]], e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,3]] },
+    language:    { name: "Lyra", p: [[0,-0.9],[-0.2,-0.3],[0.25,-0.25],[0.35,0.5],[-0.1,0.45]], e: [[0,1],[0,2],[1,2],[2,3],[3,4],[4,1]] },
+    art:         { name: "Cygnus", p: [[0,-1],[0,-0.3],[0,0.3],[0,0.9],[-0.8,-0.1],[-0.4,-0.2],[0.4,-0.4],[0.8,-0.5]], e: [[0,1],[1,2],[2,3],[4,5],[5,1],[1,6],[6,7]] },
+    creativity:  { name: "Leo", p: [[-0.9,-0.8],[-0.6,-0.95],[-0.4,-0.6],[-0.55,-0.25],[-0.45,0.2],[0.4,0],[0.9,0.3],[0.4,0.45]], e: [[0,1],[1,2],[2,3],[3,4],[4,7],[7,6],[6,5],[5,3]] },
+    nature:      { name: "Scorpius", p: [[-1,-0.6],[-0.7,-0.5],[-0.4,-0.3],[-0.2,0],[-0.1,0.35],[0.15,0.65],[0.5,0.8],[0.8,0.6],[0.75,0.3]], e: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8]] },
+    science:     { name: "Aquila", p: [[0,-0.15],[-0.25,-0.4],[0.25,0.1],[-0.9,0.2],[0.9,-0.45],[-0.45,-0.85],[0.45,0.7]], e: [[3,0],[0,4],[5,1],[1,0],[0,2],[2,6]] },
+    astronomy:   { name: "Crux", p: [[0,-0.9],[0,0.9],[-0.6,0.05],[0.55,-0.1],[0.25,0.3]], e: [[0,1],[2,3]] },
+    astrology:   { name: "Gemini", p: [[-0.4,-0.9],[0.3,-0.95],[-0.45,-0.2],[0.25,-0.25],[-0.5,0.5],[0.2,0.45],[-0.55,0.95],[0.15,0.9]], e: [[0,1],[0,2],[2,4],[4,6],[1,3],[3,5],[5,7]] },
+    mindfulness: { name: "Corona Borealis", p: [[-0.9,0],[-0.6,0.35],[-0.2,0.5],[0.2,0.5],[0.6,0.35],[0.9,0]], e: [[0,1],[1,2],[2,3],[3,4],[4,5]] }
+  };
+
+  function gauss(r) { var u = Math.max(1e-6, r()), v = r(); return [Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * v), Math.sqrt(-2 * Math.log(u)) * Math.sin(6.2832 * v)]; }
+
+  /** Everything in the sky, laid out once per change (cheap to redraw every frame). */
+  function buildModel(W, VH, S) {
+    var all = Store.stars();
+    var stars = [], forms = [], planets = [], shapes = [];
+    var byTopic = {};
+    all.forEach(function (s) {
+      var f = FORM_TYPES[s.type];
+      if (!f) (byTopic[s.topic] = byTopic[s.topic] || []).push(s);
+      else if (f === "word") for (var i = 0; i < 3; i++) forms.push({ kind: "word", src: s, idx: i, topic: "language" });
+      else if (f === "song" || f === "poem") forms.push({ kind: f, src: s, idx: 0, topic: s.topic });
+    });
+
+    function place(topic) { var c = topicCenter(topic); return { c: c, cx: c.x * W, cy: c.y * VH }; }
+    function clampIn(p) { var m = 16; p.x = Math.min(W - m, Math.max(m, p.x)); p.y = Math.min(VH - m, Math.max(m, p.y)); return p; }
+
+    // Stars: fill the topic's constellation shape first, then gather around it.
+    Object.keys(byTopic).forEach(function (topic) {
+      var list = byTopic[topic].sort(function (a, b) { return a.at - b.at; });
+      var P = place(topic), shape = SHAPES[topic] || SHAPES.philosophy;
+      var Rt = S * 0.075, rot = (P.c.axis - Math.PI / 2) * 0.45, cr = Math.cos(rot), sr = Math.sin(rot);
+      var tpl = shape.p.map(function (q) { return { x: P.cx + (q[0] * cr - q[1] * sr) * Rt * 1.15, y: P.cy + (q[0] * sr + q[1] * cr) * Rt }; });
+      var filled = [];
+      list.forEach(function (s, i) {
+        var r = rng(hash(s.id)), pt;
+        if (i < tpl.length) { pt = { x: tpl[i].x + (r() - 0.5) * Rt * 0.12, y: tpl[i].y + (r() - 0.5) * Rt * 0.12 }; filled[i] = pt; }
+        else { var g = gauss(r); pt = { x: P.cx + g[0] * Rt * 1.3, y: P.cy + g[1] * Rt * 0.9 }; }
+        clampIn(pt);
+        stars.push({ kind: "star", star: s, x: pt.x, y: pt.y, ph: r() * 6.28, sp: 0.6 + r() * 1.2, topic: topic });
+      });
+      shapes.push({ topic: topic, tpl: tpl, filled: filled, edges: shape.e, cx: P.cx, cy: P.cy, R: Rt, count: list.length, name: shape.name });
+    });
+
+    // Words, songs and poems: small forms drifting in their topic's region.
+    forms.forEach(function (f) {
+      var P = place(f.topic), r = rng(hash(f.src.id + ":" + f.idx)), g = gauss(r), spread = f.kind === "word" ? 2.4 : 1.8;
+      var pt = clampIn({ x: P.cx + g[0] * S * 0.05 * spread, y: P.cy + g[1] * S * 0.04 * spread });
+      f.x = pt.x; f.y = pt.y; f.ph = r() * 6.28;
+    });
+
+    // Books: a planet each, with a cloud of read pages around it.
+    var pages = {};
+    Store.allDates().forEach(function (k) {
+      var a = Store.artic(k);
+      if (a.read && a.read.bookId) pages[a.read.bookId] = (pages[a.read.bookId] || 0) + Math.max(1, a.read.to - a.read.from + 1);
+    });
+    var Rp = Math.max(13, Math.min(22, S * 0.028)); // a finished book is about 5–6 times a star
+    Store.books().forEach(function (b) {
+      var read = pages[b.id] || 0;
+      var pos = Math.max(0, (b.nextPage || 1) - 1);
+      var finished = !!b.finished || (b.totalPages > 0 && pos >= b.totalPages);
+      var progress = finished ? 1 : b.totalPages > 0 ? Math.min(0.99, pos / b.totalPages) : Math.min(0.85, read / 300);
+      var P = place(b.topic || "language"), r = rng(hash("book-" + b.id));
+      var ang = r() * 6.28, dist = S * (0.11 + r() * 0.05);
+      var pt = clampIn({ x: P.cx + Math.cos(ang) * dist * 1.2, y: P.cy + Math.sin(ang) * dist });
+      var planet = { kind: "planet", book: b, x: pt.x, y: pt.y, R: Rp, progress: progress, finished: finished, read: read, tilt: -0.5 + r() * 0.6, ph: r() * 6.28 };
+      planets.push(planet);
+      for (var i = 0; i < Math.min(read, 160); i++) {
+        var q = rng(hash(b.id + "-page-" + i)), a2 = q() * 6.28, rr = Rp * (1.8 + q() * 2.4);
+        forms.push({ kind: "page", book: b, planet: planet, x: pt.x + Math.cos(a2) * rr * 1.25, y: pt.y + Math.sin(a2) * rr * 0.8, ph: q() * 6.28, topic: b.topic });
+      }
+    });
+    return { stars: stars, forms: forms, planets: planets, shapes: shapes, total: all.length };
+  }
+
   // Background "dust": fixed random positions, generated once.
   var BG = (function () {
     var r = rng(42), list = [];
@@ -79,6 +165,38 @@
       ctx.save(); ctx.translate(x, y); ctx.rotate(pl.tilt);
       ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.ellipse(0, 0, R * 2.1, R * 0.5, 0, 0, Math.PI); ctx.stroke(); ctx.restore();
+    }
+  }
+
+  /** A book as a planet. progress 0..1: clouds thin out and the planet sharpens. Finished: ring + turning bands. */
+  function drawBookPlanet(ctx, pl, t) {
+    var x = pl.x, y = pl.y, R = pl.R, p = pl.progress, alpha = pl.finished ? 1 : 0.16 + 0.6 * p;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    var halo = ctx.createRadialGradient(x, y, R * 0.8, x, y, R * 2.6);
+    halo.addColorStop(0, "rgba(255,255,255," + (pl.finished ? 0.12 : 0.05) + ")"); halo.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, R * 2.6, 0, Math.PI * 2); ctx.fill();
+    if (pl.finished) { ctx.save(); ctx.translate(x, y); ctx.rotate(pl.tilt); ctx.strokeStyle = "rgba(255,255,255,0.32)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(0, 0, R * 2.2, R * 0.55, 0, Math.PI, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    var g = ctx.createRadialGradient(x - R * 0.4, y - R * 0.4, R * 0.1, x, y, R);
+    g.addColorStop(0, "rgba(240,240,245,0.95)"); g.addColorStop(0.55, "rgba(150,150,160,0.75)"); g.addColorStop(1, "rgba(35,35,42,0.9)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.fill();
+    // bands that drift sideways = the planet turning
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.clip();
+    var shift = pl.finished ? (t * 0.25 + pl.ph) % 1 : 0;
+    ctx.strokeStyle = "rgba(255,255,255,0.18)"; ctx.lineWidth = R * 0.18;
+    for (var k = -1; k <= 1; k++) { var yy = y + k * R * 0.45; ctx.beginPath(); ctx.moveTo(x - R * 1.2 + shift * R, yy - R * 0.08); ctx.lineTo(x + R * 1.2 + shift * R, yy + R * 0.08); ctx.stroke(); }
+    ctx.restore();
+    if (pl.finished) { ctx.save(); ctx.translate(x, y); ctx.rotate(pl.tilt); ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1.7; ctx.beginPath(); ctx.ellipse(0, 0, R * 2.2, R * 0.55, 0, 0, Math.PI); ctx.stroke(); ctx.restore(); }
+    ctx.restore();
+    // clouds in front, thinner as you read
+    if (!pl.finished) {
+      var r = rng(hash("cloud-" + pl.book.id)), dens = 0.55 * (1 - p);
+      for (var i = 0; i < 6; i++) {
+        var cx = x + (r() - 0.5) * R * 2.6, cy = y + (r() - 0.5) * R * 1.8, cr = R * (0.9 + r() * 1.1);
+        var cg = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr);
+        cg.addColorStop(0, "rgba(60,60,72," + dens.toFixed(3) + ")"); cg.addColorStop(1, "rgba(60,60,72,0)");
+        ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+      }
     }
   }
 
@@ -167,38 +285,62 @@
   };
 
   SkyView.prototype.hit = function (p) {
-    var best = null, bestD = 18;
+    var best = null, bestD = 20;
     this.points.forEach(function (pt) {
-      var d = Math.hypot(pt.x - p.x, pt.y - p.y);
+      var reach = pt.kind === "planet" ? pt.R * 1.6 : 0;
+      var d = Math.hypot(pt.x - p.x, pt.y - p.y) - reach;
+      // stars win a tie against the small forms around them
+      if (pt.kind !== "star") d += 4;
       if (d < bestD) { bestD = d; best = pt; }
     });
     return best;
   };
 
-  // Single tap = show label. Double tap = make it MY star (or faint again).
+  // Single tap = show label. Double tap on a STAR = make it mine (or faint again).
+  // Words, pages, songs, poems and books are progress, not interests: no double tap.
   SkyView.prototype.onTap = function (e) {
     var p = this.local(e);
     var hit = this.hit(p);
     var now = performance.now();
-    if (hit && this.lastTap && now - this.lastTap.t < 380 && this.lastTap.id === hit.star.id) {
+    var id = hit && hit.kind === "star" ? hit.star.id : null;
+    if (id && this.lastTap && now - this.lastTap.t < 380 && this.lastTap.id === id) {
       this.lastTap = null;
-      var s = Store.toggleBright(hit.star.id);
+      var s = Store.toggleBright(id);
       if (s) this.pulses.push({ id: s.id, t0: now / 1000, on: s.bright });
       this.showTip(hit);
       return;
     }
-    this.lastTap = { t: now, id: hit ? hit.star.id : null };
+    this.lastTap = { t: now, id: id };
     if (hit) this.showTip(hit); else this.hideTip();
   };
 
-  SkyView.prototype.showTip = function (pt) {
+  function short(t, n) { t = String(t || ""); return t.length > n ? t.slice(0, n - 1) + "…" : t; }
+
+  SkyView.prototype.tipLines = function (pt) {
+    if (pt.kind === "planet") {
+      var b = pt.book;
+      return [b.title, pt.finished ? "Finished · " + (pt.read || "all") + " pages read" : (pt.read ? pt.read + " pages read" : "Just started"),
+        pt.finished ? "A whole world, read." : "The clouds clear as you read."];
+    }
+    if (pt.kind === "word") {
+      var n = Store.stars().filter(function (x) { return x.type === "language"; }).length;
+      return [short(pt.src.title, 40), "Language · " + n + (n === 1 ? " day" : " days") + " of words", "Stardust: every word you learn."];
+    }
+    if (pt.kind === "song") return [short(pt.src.title, 40), "Song · " + prettyDate(pt.src.date), "A little sparkle for every song."];
+    if (pt.kind === "poem") return [short(pt.src.title, 40), "Poem · " + prettyDate(pt.src.date), "A small ring for every poem."];
     var s = Store.stars().find(function (x) { return x.id === pt.star.id; }) || pt.star;
     var topic = (window.CONTENT.topics[s.topic] || {}).label || s.topic;
+    return [short(s.title, 60), (TYPE_LABEL[s.type] || s.type) + " · " + topic + " · " + prettyDate(s.date),
+      s.bright ? "★ One of your stars. Double-tap to dim." : "Double-tap to make it your star."];
+  };
+
+  SkyView.prototype.showTip = function (pt) {
+    var lines = this.tipLines(pt);
     var tip = this.tip;
     tip.innerHTML = "";
-    var t = document.createElement("strong"); t.textContent = s.title; tip.appendChild(t);
-    var m = document.createElement("span"); m.textContent = (TYPE_LABEL[s.type] || s.type) + " · " + topic + " · " + prettyDate(s.date); tip.appendChild(m);
-    var h = document.createElement("em"); h.textContent = s.bright ? "★ One of your stars. Double-tap to dim." : "Double-tap to make it your star."; tip.appendChild(h);
+    var t = document.createElement("strong"); t.textContent = lines[0]; tip.appendChild(t);
+    var m = document.createElement("span"); m.textContent = lines[1]; tip.appendChild(m);
+    var h = document.createElement("em"); h.textContent = lines[2]; tip.appendChild(h);
     tip.hidden = false;
     var x = Math.min(Math.max(pt.x, 110), this.W - 110);
     var below = pt.y < 150;
@@ -221,7 +363,6 @@
     var ctx = this.ctx, W = this.W, H = this.H, S = Math.min(W, H);
     var all = Store.stars();
     var onlyMine = Store.settings().skyFilter === "mine";
-    var stars = onlyMine ? all.filter(function (s) { return s.bright; }) : all;
     var total = all.length;
     var growth = Math.min(1, total / 60); // 0 = empty sky, 1 = full galaxy
     var tw = reduceMotion ? 0 : 1;
@@ -278,114 +419,102 @@
       ctx.fillRect(ax, ay, d.s, d.s);
     }
 
-    // 3. Group stars by topic and place them in their region.
-    var byTopic = {};
-    all.forEach(function (s) { (byTopic[s.topic] = byTopic[s.topic] || []).push(s); });
-    var visible = {};
-    stars.forEach(function (s) { visible[s.id] = true; });
+    // 3. Lay out everything (only when something changed or the size changed).
+    var key = Store.version() + "|" + Math.round(W) + "|" + Math.round(VH);
+    if (this.modelKey !== key) { this.model = buildModel(W, VH, S); this.modelKey = key; }
+    var M = this.model, now = time, points = [];
+    var showForms = !onlyMine;
 
-    var points = [];
-    var self = this;
-    Object.keys(byTopic).forEach(function (topic) {
-      var list = byTopic[topic].slice().sort(function (a, b) { return a.at - b.at; });
-      var c = topicCenter(topic);
-      var cx = c.x * W, cy = c.y * VH;
-      var R = S * 0.06 * (0.7 + 0.5 * Math.min(1, list.length / 15)); // cluster slowly spreads as it grows
-      var ca = Math.cos(c.axis), sa = Math.sin(c.axis);
-      var pts = list.map(function (s) {
-        var r = rng(hash(s.id));
-        // Soft, uneven cloud: most stars near the middle, a few drifting far away.
-        var u = Math.max(1e-6, r()), v = r();
-        var g1 = Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * v), g2 = Math.sqrt(-2 * Math.log(u)) * Math.sin(6.2832 * v);
-        var spread = r() < 0.15 ? 2.4 : 1;                               // some stray stars
-        var lx = g1 * R * c.stretch * spread, ly = g2 * R * 0.65 * spread; // stretched along the region's own axis
-        var px = cx + lx * ca - ly * sa, py = cy + lx * sa + ly * ca, m = 16;
-        // keep stray stars inside the sky (bounce back from the edges)
-        if (px < m) px = m + (m - px) * 0.3; if (px > W - m) px = W - m - (px - W + m) * 0.3;
-        if (py < m) py = m + (m - py) * 0.3; if (py > VH - m) py = VH - m - (py - VH + m) * 0.3;
-        return { star: s, x: px, y: py, ph: r() * 6.28, sp: 0.6 + r() * 1.2 };
-      }).filter(function (p) { return visible[p.star.id]; });
-
-      // Region glow
-      if (pts.length) {
-        var rg = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 2.6);
-        rg.addColorStop(0, "rgba(255,255,255," + Math.min(0.015 + pts.length * 0.004, 0.05) + ")");
-        rg.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = rg;
-        ctx.beginPath(); ctx.arc(cx, cy, R * 2.6, 0, Math.PI * 2); ctx.fill();
-      }
-
-      // Constellation lines: each star links to its nearest earlier star, but only if it is close.
-      if (pts.length >= 3) {
-        var maxLink = R * 2.2;
-        ctx.strokeStyle = "rgba(255,255,255," + Math.min(0.1 + pts.length * 0.02, 0.32).toFixed(3) + ")";
-        ctx.lineWidth = 0.7;
-        ctx.beginPath();
-        for (var k = 1; k < pts.length; k++) {
-          var best = null, bd = Infinity;
-          for (var m = 0; m < k; m++) {
-            var dd = Math.hypot(pts[k].x - pts[m].x, pts[k].y - pts[m].y);
-            if (dd < bd) { bd = dd; best = pts[m]; }
-          }
-          if (bd > maxLink) continue;
-          ctx.moveTo(best.x, best.y); ctx.lineTo(pts[k].x, pts[k].y);
-        }
-        ctx.stroke();
-      }
-      points = points.concat(pts);
+    // Soft glow under each constellation
+    M.shapes.forEach(function (sh) {
+      var rg = ctx.createRadialGradient(sh.cx, sh.cy, 0, sh.cx, sh.cy, sh.R * 2.6);
+      rg.addColorStop(0, "rgba(255,255,255," + Math.min(0.012 + sh.count * 0.004, 0.045) + ")");
+      rg.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(sh.cx, sh.cy, sh.R * 2.6, 0, Math.PI * 2); ctx.fill();
     });
 
-    // 4. Topic labels (full map only).
-    if (this.opts.interactive) {
-      ctx.font = "600 10px system-ui, -apple-system, Segoe UI, sans-serif";
+    // Constellation lines, and (on the big map) a whisper of the stars still to come
+    var interactive = this.opts.interactive;
+    M.shapes.forEach(function (sh) {
+      if (interactive && !onlyMine) {
+        ctx.fillStyle = "rgba(255,255,255,0.13)";
+        sh.tpl.forEach(function (q, i) { if (!sh.filled[i]) { ctx.beginPath(); ctx.arc(q.x, q.y, 0.9, 0, Math.PI * 2); ctx.fill(); } });
+        ctx.setLineDash([2, 4]); ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 0.6; ctx.beginPath();
+        sh.edges.forEach(function (e) { if (!(sh.filled[e[0]] && sh.filled[e[1]])) { ctx.moveTo(sh.tpl[e[0]].x, sh.tpl[e[0]].y); ctx.lineTo(sh.tpl[e[1]].x, sh.tpl[e[1]].y); } });
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (onlyMine) return;
+      ctx.strokeStyle = "rgba(255,255,255," + Math.min(0.16 + sh.count * 0.02, 0.38).toFixed(3) + ")";
+      ctx.lineWidth = 0.8; ctx.beginPath();
+      sh.edges.forEach(function (e) { var a1 = sh.filled[e[0]], b1 = sh.filled[e[1]]; if (a1 && b1) { ctx.moveTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y); } });
+      ctx.stroke();
+    });
+
+    // Topic names: small and quiet, under the stars
+    if (interactive) {
+      ctx.font = "500 9px system-ui, -apple-system, Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      TOPIC_ORDER.forEach(function (topic) {
-        var c = topicCenter(topic);
-        // Only name the regions where you already have stars: your map shows only what you did.
-        if (!(byTopic[topic] || []).length) return;
-        ctx.fillStyle = "rgba(255,255,255,0.5)";
-        var label = ((window.CONTENT.topics[topic] || {}).label || topic).toUpperCase().split("").join(" ");
-        ctx.fillText(label, c.x * W, c.y * VH - S * 0.09 - 6);
+      ctx.fillStyle = "rgba(255,255,255,0.26)";
+      M.shapes.forEach(function (sh) {
+        var label = ((window.CONTENT.topics[sh.topic] || {}).label || sh.topic).toUpperCase().split("").join(" ");
+        ctx.fillText(label, sh.cx, sh.cy + sh.R * 1.45 + 10);
       });
     }
 
-    // 5. The stars themselves.
-    var now = time;
-    points.forEach(function (p) {
+    // Small forms: words (finest dust), book pages (dust), songs (tiny sparkles), poems (little rings)
+    if (showForms) M.forms.forEach(function (f) {
+      var tw2 = 0.75 + 0.25 * Math.sin(now * 0.9 * tw + f.ph);
+      if (f.kind === "word") { ctx.fillStyle = "rgba(255,255,255," + (0.45 * tw2).toFixed(3) + ")"; ctx.fillRect(f.x, f.y, 1, 1); }
+      else if (f.kind === "page") { ctx.fillStyle = "rgba(225,225,232," + (0.55 * tw2).toFixed(3) + ")"; ctx.beginPath(); ctx.arc(f.x, f.y, 0.9, 0, Math.PI * 2); ctx.fill(); }
+      else if (f.kind === "song") {
+        ctx.strokeStyle = "rgba(255,255,255," + (0.7 * tw2).toFixed(3) + ")"; ctx.lineWidth = 0.8; ctx.beginPath();
+        ctx.moveTo(f.x - 3, f.y); ctx.lineTo(f.x + 3, f.y); ctx.moveTo(f.x, f.y - 3); ctx.lineTo(f.x, f.y + 3); ctx.stroke();
+      } else if (f.kind === "poem") {
+        ctx.strokeStyle = "rgba(255,255,255," + (0.75 * tw2).toFixed(3) + ")"; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.arc(f.x, f.y, 2.6, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255," + (0.8 * tw2).toFixed(3) + ")"; ctx.beginPath(); ctx.arc(f.x, f.y, 0.8, 0, Math.PI * 2); ctx.fill();
+      }
+      if (f.kind !== "page") points.push(f);
+    });
+
+    // Book planets: hidden in clouds at first, clearer as you read, ringed and turning when finished
+    if (showForms) M.planets.forEach(function (pl) { drawBookPlanet(ctx, pl, now * tw); points.push(pl); });
+
+    // The stars themselves (on top: they are the heart of the map)
+    var visibleStars = onlyMine ? M.stars.filter(function (p) { return p.star.bright; }) : M.stars;
+    visibleStars.forEach(function (p) {
       var s = p.star;
       if (s.bright) {
         var a = 0.88 + 0.12 * Math.sin(now * p.sp * tw + p.ph);
-        var gl = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 12);
-        gl.addColorStop(0, "rgba(255,255,255," + (0.45 * a).toFixed(3) + ")");
+        var gl = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 16);
+        gl.addColorStop(0, "rgba(255,255,255," + (0.5 * a).toFixed(3) + ")");
         gl.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = gl;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255," + (0.55 * a).toFixed(3) + ")";
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(p.x - 8, p.y); ctx.lineTo(p.x + 8, p.y);
-        ctx.moveTo(p.x, p.y - 8); ctx.lineTo(p.x, p.y + 8);
-        ctx.stroke();
-        ctx.fillStyle = "#fff";
-        ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255," + (0.6 * a).toFixed(3) + ")"; ctx.lineWidth = 0.9; ctx.beginPath();
+        ctx.moveTo(p.x - 11, p.y); ctx.lineTo(p.x + 11, p.y); ctx.moveTo(p.x, p.y - 11); ctx.lineTo(p.x, p.y + 11); ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p.x, p.y, 3.1, 0, Math.PI * 2); ctx.fill();
       } else {
-        var fa = 0.42 + 0.2 * Math.sin(now * p.sp * tw + p.ph);
-        ctx.fillStyle = "rgba(255,255,255," + fa.toFixed(3) + ")";
-        ctx.beginPath(); ctx.arc(p.x, p.y, 1.4, 0, Math.PI * 2); ctx.fill();
+        var fa = 0.55 + 0.25 * Math.sin(now * p.sp * tw + p.ph);
+        var g2 = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 6);
+        g2.addColorStop(0, "rgba(255,255,255," + (0.25 * fa).toFixed(3) + ")"); g2.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255," + fa.toFixed(3) + ")"; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
       }
+      points.push(p);
     });
 
     // 6. Little ring when a star changes.
     this.pulses = this.pulses.filter(function (pu) {
       var age = now - pu.t0;
       if (age > 0.9) return false;
-      var pt = points.find(function (p) { return p.star.id === pu.id; });
+      var pt = M.stars.find(function (p) { return p.star.id === pu.id; });
       if (!pt) return false;
       ctx.strokeStyle = "rgba(255,255,255," + (0.7 * (1 - age / 0.9)).toFixed(3) + ")";
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(pt.x, pt.y, 4 + age * 28, 0, Math.PI * 2); ctx.stroke();
       return true;
     });
+    var total = M.total;
 
     // 6b. Now and then a shooting star crosses the background sky.
     if (this.opts.background && tw) {

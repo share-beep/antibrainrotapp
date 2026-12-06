@@ -10,6 +10,10 @@
   var headerSky;
   function renderHeader() {
     document.getElementById("edition-date").textContent = A.pretty(TODAY);
+    var h = new Date().getHours();
+    var greet = h < 5 ? "A quiet night." : h < 12 ? "Good morning." : h < 18 ? "Good afternoon." : "Good evening.";
+    var g = document.getElementById("greeting");
+    if (g.textContent !== greet) g.textContent = greet;
     updateHeaderStats();
     if (!headerSky) {
       var notToday = function () { return Modal.isOpen() || document.body.getAttribute("data-view") !== "today"; };
@@ -41,9 +45,19 @@
     var day = A.dayItems(TODAY);
     var done = day.list.filter(function (i) { return Store.isDone(TODAY, i.id); }).length;
     var meter = document.getElementById("today-meter");
-    meter.innerHTML = "";
-    meter.appendChild(el("span", { class: "meter-bar" }, el("span", { style: "width:" + Math.round(done / day.list.length * 100) + "%" })));
-    meter.appendChild(el("span", { class: "meter-text", text: done >= day.list.length ? "Today is complete. See you tomorrow." : "Today: " + done + " of " + day.list.length + " done" }));
+    var total = day.list.length, C2 = 2 * Math.PI * 22, frac = total ? done / total : 0;
+    var ring = meter.querySelector(".ring-fg");
+    if (!ring) {
+      meter.innerHTML = '<svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="ring-bg" cx="26" cy="26" r="22"/>' +
+        '<circle class="ring-fg" cx="26" cy="26" r="22" stroke-dasharray="' + C2.toFixed(1) + '" stroke-dashoffset="' + C2.toFixed(1) + '"/></svg>' +
+        '<span class="ring-num"></span><span class="meter-text"></span>';
+      ring = meter.querySelector(".ring-fg");
+      ring.getBoundingClientRect();
+    }
+    requestAnimationFrame(function () { ring.style.strokeDashoffset = (C2 * (1 - frac)).toFixed(1); });
+    meter.querySelector(".ring-num").textContent = done + "/" + total;
+    meter.querySelector(".meter-text").innerHTML = done >= total ? "Today is complete.<br>See you tomorrow." : "done today";
+    meter.classList.toggle("complete", done >= total);
   }
 
   /* ---------------- Full Curiosity Map ---------------- */
@@ -72,7 +86,7 @@
       ]));
       var wrap = el("div", { class: "sky-wrap sky-full" });
       body.appendChild(wrap);
-      body.appendChild(el("p", { class: "map-hint", text: "Tap a star to see what it was. Double-tap it to make it bright: “this is MY star”. Each topic has its own region; as stars gather, they form constellations." }));
+      body.appendChild(el("p", { class: "map-hint", text: "Stars are what you discovered: tap to see one, double-tap to make it yours. Each topic slowly fills its own constellation. Words are stardust, songs sparkle, poems are little rings, and every book is a planet that clears as you read." }));
       body.appendChild(A.notesArea(TODAY, "map", "Curiosity Map"));
       requestAnimationFrame(function () {
         var view = new SkyView(wrap, { interactive: true });
@@ -170,11 +184,15 @@
     return card("progress", "My Progress", [
       el("div", { class: "progress-strip" }, [
         el("div", { class: "ps-week" }, [
-          el("div", {}, [
-            el("h3", { class: "card-title", text: days + " of 7 days" }),
-            el("p", { class: "card-sub", text: "practised this week" + (st > 1 ? " · " + st + "-day streak" : "") })
+          el("div", { class: "ps-big", style: "--glow:" + (days / 7).toFixed(3) + ";--days:" + days }, [
+            el("span", { class: "ps-star", "aria-hidden": "true" }),
+            el("strong", { class: "ps-num", text: String(days) }),
+            el("span", { class: "ps-unit", text: days === 1 ? "day" : "days" })
           ]),
-          weekChart(false)
+          el("div", { class: "ps-side" }, [
+            el("p", { class: "card-sub", text: "practised this week" + (st > 1 ? " · " + st + "-day streak" : "") }),
+            weekChart(false)
+          ])
         ]),
         el("div", { class: "ps-stats" }, [
           mini(t.pages, t.pages === 1 ? "page read" : "pages read"),
@@ -322,13 +340,13 @@
   function exploreCard() {
     var feed = A.exploreFor(TODAY);
     var n = feed.filter(function (x) { return Store.isDone(TODAY, x.item.id); }).length;
-    var c = card("explore", "Explore · five small things for you", [
+    var c = card("explore", "Explore", [
       el("div", { class: "ig-feed" }, feed.map(function (x) {
         var done = Store.isDone(TODAY, x.item.id);
         return el("button", { type: "button", class: "ig-tile" + (done ? " done" : ""), "aria-label": x.kind + ": " + x.data.title, onclick: function (e) { e.stopPropagation(); A.views.explore.open(x); } }, [
           A.views.explore.visual(x),
           el("span", { class: "ig-cap" }, [
-            el("span", { class: "ig-kind", text: x.kind + " · " + A.topicLabel(x.data.topic) }),
+            el("span", { class: "ig-kind", text: A.views.explore.kicker(x, true) }),
             el("strong", { class: "ig-title", text: x.data.title })
           ]),
           done ? el("span", { class: "ig-done", text: "✓" }) : null

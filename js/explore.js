@@ -27,10 +27,25 @@
   /* ---------------- Visual previews (also used on Today) ----------------
      Made from type and simple shapes, so nothing is copied from other sites.
      Songs use the official YouTube thumbnail, shown in black and white. */
+  /** Short label: "Article · Philosophy · 6 min". Songs and poems need no topic. */
+  function kicker(x, short) {
+    var d = x.data, k = KIND[x.kind].label;
+    if (x.kind === "song" || x.kind === "poem") return k;
+    return k + " · " + A.topicLabel(d.topic) + (!short && d.minutes ? " · " + d.minutes + " min" : "");
+  }
+
+  function photo(src) {
+    var img = el("img", { src: src, alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+    img.addEventListener("error", function () { var p = img.parentNode; img.remove(); if (p) p.classList.remove("has-photo"); });
+    return img;
+  }
+
   function visual(x, wide) {
     var d = x.data, v;
     var cls = "ig-visual v-" + x.kind + (wide ? " wide" : "");
-    if (x.kind === "article") {
+    if ((x.kind === "article" || x.kind === "news") && d.image) {
+      v = el("span", { class: cls + " has-photo" }, [photo(d.image), el("span", { class: "v-shade" }), el("span", { class: "v-src on-photo", text: d.source })]);
+    } else if (x.kind === "article") {
       v = el("span", { class: cls }, [el("span", { class: "v-quote", text: "“" }), el("span", { class: "v-title", text: d.title }), el("span", { class: "v-src", text: d.source })]);
     } else if (x.kind === "news") {
       v = el("span", { class: cls }, [
@@ -105,9 +120,7 @@
     root.innerHTML = "";
     var interests = Store.settings().interests || [];
     root.appendChild(el("header", { class: "view-head" }, [
-      el("p", { class: "kicker", text: "Explore · " + A.pretty(TODAY, false) }),
-      el("h2", { class: "view-title", text: "Five small things, chosen for you." }),
-      el("p", { class: "pop-sub", text: "No endless feed. An article, a news page, a video, a song and a poem from sources you can trust." })
+      el("h2", { class: "view-title", text: "Explore" })
     ]));
 
     if (interests.length < 2) {
@@ -116,9 +129,8 @@
     }
 
     root.appendChild(el("div", { class: "interest-row" }, [
-      el("span", { class: "muted", text: "Your interests:" }),
       interests.map(function (t) { return el("span", { class: "chip", text: A.topicLabel(t) }); }),
-      el("button", { type: "button", class: "btn-done small", html: ICON.pen + " Change", onclick: function () {
+      el("button", { type: "button", class: "btn-link small", text: "Change", onclick: function () {
         Modal.open(function (body) {
           body.appendChild(A.popHeader("Explore", "Your interests", null));
           body.appendChild(interestPicker(function () { Modal.close(); render(); }, function () { Modal.close(); }));
@@ -134,13 +146,15 @@
 
   function shell(x, children, onOpen) {
     var d = x.data, k = KIND[x.kind];
-    var c = el("article", { class: "ex-card ex-" + x.kind, tabindex: "0", role: "button" }, [
+    var c = el("article", { class: "ex-card post ex-" + x.kind, tabindex: "0", role: "button" }, [
       visual(x, true),
-      el("p", { class: "kicker", text: k.label + " · " + A.topicLabel(d.topic) + (d.minutes ? " · " + d.minutes + " min" : "") }),
-      children,
-      el("div", { class: "card-foot" }, [
-        el("span", { class: "more", html: (x.kind === "article" || x.kind === "news" ? "Open " + host(d.link) : "Open") + " " + ICON.arrow }),
-        A.doneButton(TODAY, x.item, k.done)
+      el("div", { class: "post-body" }, [
+        el("p", { class: "kicker", text: kicker(x) }),
+        children,
+        el("div", { class: "card-foot" }, [
+          el("span", { class: "more", html: (x.kind === "article" || x.kind === "news" ? host(d.link) : "Open") + " " + ICON.arrow }),
+          A.doneButton(TODAY, x.item, k.done)
+        ])
       ])
     ]);
     c.addEventListener("click", onOpen);
@@ -153,28 +167,22 @@
     if (x.kind === "article" || x.kind === "news") {
       return shell(x, [
         el("h3", { class: "card-title", text: d.title }),
-        el("p", { class: "source", text: d.source }),
-        el("p", { class: "open-text", text: d.summary })
+        el("p", { class: "open-text clamp2", text: d.summary })
       ], function () { window.open(d.link, "_blank", "noopener"); });
     }
     if (x.kind === "video") {
       return shell(x, [
         el("h3", { class: "card-title", text: d.title }),
         el("p", { class: "source", text: videoSource(d) }),
-        el("p", { class: "open-text", text: d.summary })
+        el("p", { class: "open-text clamp2", text: d.summary })
       ], function () { openVideo(x); });
     }
     if (x.kind === "song") {
-      return shell(x, el("div", { class: "song-row" }, [
-        el("span", { class: "song-icon", html: ICON.muted, title: "Nothing plays until you press play" }),
-        el("div", {}, [el("h3", { class: "card-title", text: d.title }), el("p", { class: "card-sub", text: d.artist + " · " + d.year })])
-      ]), function () { openSong(x); });
+      return shell(x, [el("h3", { class: "card-title", text: d.title }), el("p", { class: "card-sub", text: d.artist + " · " + d.year })], function () { openSong(x); });
     }
-    var first = d.text.split("\n").filter(function (l) { return l.trim(); }).slice(0, 4).join("\n");
     return shell(x, [
       el("h3", { class: "card-title", text: d.title }),
       el("p", { class: "card-sub", text: d.poet + ", " + d.year }),
-      el("p", { class: "poem-lines fade", text: first })
     ], function () { openPoem(x); });
   }
 
@@ -201,7 +209,7 @@
   function openSong(x) {
     var s = x.data;
     Modal.open(function (body) {
-      body.appendChild(A.popHeader("Song · " + A.topicLabel(s.topic), s.title, s.artist + " · " + s.year));
+      body.appendChild(A.popHeader("Song", s.title, s.artist + " · " + s.year));
       body.appendChild(el("div", { class: "video" }, el("iframe", {
         src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(s.youtubeId) + "?rel=0",
         title: s.title + " by " + s.artist, loading: "lazy", allowfullscreen: true,
@@ -220,7 +228,7 @@
   function openPoem(x) {
     var p = x.data;
     Modal.open(function (body) {
-      body.appendChild(A.popHeader("Poem · " + A.topicLabel(p.topic), p.title, p.poet + ", " + p.year));
+      body.appendChild(A.popHeader("Poem", p.title, p.poet + ", " + p.year));
       body.appendChild(el("div", { class: "poem-full", text: p.text }));
       body.appendChild(el("div", { class: "about" }, [el("strong", { text: "About " + p.poet }), el("p", { text: p.aboutPoet })]));
       body.appendChild(el("div", { class: "actions" }, [A.doneButton(TODAY, x.item, "Read")]));
@@ -228,5 +236,5 @@
     }, { label: p.title });
   }
 
-  A.views.explore = { render: render, visual: visual, open: open };
+  A.views.explore = { render: render, visual: visual, open: open, kicker: kicker };
 })();

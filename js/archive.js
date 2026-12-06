@@ -15,10 +15,25 @@
     return list.sort(); // oldest first
   }
 
+  /** One short, memorable word or phrase for the day: what made it different. */
+  function cut(t, n) { t = String(t || "").trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t; }
   function headline(k) {
-    var a = Store.artic(k);
-    if (a.read) return "Page " + a.read.from + (a.read.to > a.read.from ? "–" + a.read.to : "") + " of “" + a.read.title + "”";
-    return "A day of small discoveries";
+    var learned = A.learnedOn(k);
+    if (learned.length && learned[0].term) return "“" + A.cap(cut(learned[0].term, 40)) + "”";
+    var day = A.dayItems(k), it = day.items;
+    if (it.lang && Store.isDone(k, it.lang.id) && day.lang.day && day.lang.day.words.length) return "“" + day.lang.day.words[0].word + "”";
+    if (Store.isDone(k, it.moment.id)) return it.moment.title;
+    if (Store.isDone(k, it.creative.id)) return it.creative.title;
+    var explored = Store.stars().filter(function (s) { return s.date === k && ["article", "news", "video", "song", "poem"].indexOf(s.type) >= 0; });
+    if (explored.length) return cut(explored[0].title, 48);
+    return it.moment.title;
+  }
+  function deck(k) {
+    var a = Store.artic(k), out = [];
+    if (a.read) out.push(a.read.title + " · " + (a.read.to - a.read.from + 1) + (a.read.to > a.read.from ? " pages" : " page"));
+    if (a.speak) out.push("spoke " + fmtSec(a.speak.seconds));
+    if (a.write && a.write.text) out.push("wrote " + A.wordCount(a.write.text) + " words");
+    return out.join(" · ");
   }
 
   /* ---------------- The list ---------------- */
@@ -39,9 +54,9 @@
       var d = Store.dayData(k) || {}, st = Store.stars().filter(function (s) { return s.date === k; });
       var nNotes = Object.keys(d.notes || {}).reduce(function (n, c) { return n + d.notes[c].length; }, 0);
       return el("button", { type: "button", class: "paper-thumb", onclick: function () { openDay(k); } }, [
-        el("span", { class: "pt-mast", text: "The Daily Anti-Brain Rot" }),
-        el("span", { class: "pt-date", text: A.pretty(k) + (k === TODAY ? " · Today" : "") }),
+        el("span", { class: "pt-top" }, [el("span", { class: "pt-mast", text: "The Daily" }), el("span", { class: "pt-date", text: k === TODAY ? "Today" : A.dateOf(k).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) })]),
         el("strong", { class: "pt-head", text: headline(k) }),
+        deck(k) ? el("span", { class: "pt-deck", text: deck(k) }) : null,
         el("span", { class: "pt-meta", text: Object.keys(d.done || {}).length + " done · " + st.length + " ✦ · " + nNotes + (nNotes === 1 ? " note" : " notes") })
       ]);
     })));
@@ -79,11 +94,11 @@
 
     // 1. The reading
     var lead = el("section", { class: "np-lead" }, [
-      el("p", { class: "np-label", text: "Today's reading" }),
+      el("p", { class: "np-label", text: "The day in a word" }),
       el("h2", { class: "np-headline", text: headline(k) })
     ]);
     if (a.read) {
-      var facts = [a.read.author, (a.read.to - a.read.from + 1) + (a.read.to > a.read.from ? " pages" : " page")];
+      var facts = [a.read.title + (a.read.author ? " by " + a.read.author : ""), (a.read.to - a.read.from + 1) + (a.read.to > a.read.from ? " pages" : " page")];
       if (a.speak) facts.push("spoke " + fmtSec(a.speak.seconds));
       if (a.write && a.write.text) facts.push("wrote " + A.wordCount(a.write.text) + " words");
       lead.appendChild(el("p", { class: "np-deck", text: facts.filter(Boolean).join("  ·  ") }));

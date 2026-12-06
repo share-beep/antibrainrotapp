@@ -37,7 +37,9 @@
 
   var state = load();
 
+  var rev = 0; // goes up on every change (lets the sky know when to re-arrange itself)
   function persist() {
+    rev++;
     try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable: keep in memory */ }
     listeners.forEach(function (fn) { try { fn(); } catch (e) { console.error(e); } });
   }
@@ -55,6 +57,7 @@
 
   window.Store = {
     onChange: function (fn) { listeners.push(fn); },
+    version: function () { return rev; },
 
     /* ---- completed items + stars ---- */
     isDone: function (date, itemId) {

@@ -83,6 +83,7 @@
         el("p", { class: "lead small", text: "Take about 10 minutes. Read one page slowly, that is enough. If you enjoy it, keep going." })
       ])
     ]));
+    if (!book.totalPages) panel.appendChild(totalPagesAsk(book));
 
     // Optional, gentle 10-minute timer
     var tLabel = el("span", { class: "timer", text: "10:00" });
@@ -132,10 +133,28 @@
     ]);
   }
 
+  /** Small inline question: how many pages has the book? (Its planet in the sky uses it.) */
+  function totalPagesAsk(book) {
+    var input = el("input", { type: "number", class: "page-input", min: "1", inputmode: "numeric", placeholder: "e.g. 240", "aria-label": "How many pages has the book?" });
+    return el("div", { class: "page-confirm compact total-ask" }, [
+      el("label", { text: "How many pages has this book? Your Curiosity Map turns it into a planet that clears as you read." }),
+      el("div", { class: "stepper-input" }, [input, el("button", { type: "button", class: "btn", text: "Save", onclick: function () {
+        var n = parseInt(input.value, 10);
+        if (n > 0) { book.totalPages = n; Store.saveBook(book); render(); }
+      } })])
+    ]);
+  }
+
   function saveRead(book, from, to) {
     Store.setArtic(TODAY, "read", { bookId: book.id, title: book.title, author: book.author || "", topic: book.topic, from: from, to: to, at: Date.now() });
     book.nextPage = to + 1;
+    var justFinished = book.totalPages > 0 && to >= book.totalPages && !book.finished;
+    if (justFinished) { book.finished = true; book.finishedAt = Date.now(); }
     Store.saveBook(book);
+    if (justFinished) {
+      setTimeout(function () { A.toast("🪐 You finished " + book.title + ". It is a full planet in your sky now."); }, 400);
+      editingBook = true;
+    }
     var it = A.dayItems(TODAY).items.read;
     if (Store.isDone(TODAY, it.id)) Store.toggleDone(TODAY, it); // refresh the star's title
     Store.markDone(TODAY, it);
@@ -147,20 +166,25 @@
     var author = el("input", { type: "text", class: "field", placeholder: "e.g. Antoine de Saint-Exupéry", autocomplete: "off" });
     var topic = el("select", { class: "field" }, Object.keys(C.topics).map(function (t) { return el("option", { value: t }, A.topicLabel(t)); }));
     var page = el("input", { type: "number", class: "field", min: "1", value: "1", inputmode: "numeric" });
+    var total = el("input", { type: "number", class: "field", min: "1", placeholder: "e.g. 240", inputmode: "numeric" });
     var err = el("p", { class: "form-error", "aria-live": "polite" });
     panel.appendChild(el("div", { class: "form-card" }, [
-      el("h3", { class: "card-title big", text: "Which book is in your hands this week?" }),
+      el("h3", { class: "card-title big", text: current && current.finished ? "You finished " + current.title + ". Which book is next?" : "Which book is in your hands this week?" }),
       el("p", { class: "lead small", text: "Choose a book you have at home and that interests you. Every day you read just one page of it." }),
       el("label", { class: "field-label" }, ["Book title", title]),
       el("label", { class: "field-label" }, ["Author (optional)", author]),
       el("label", { class: "field-label" }, ["What is it mostly about?", topic]),
-      el("label", { class: "field-label" }, ["Which page are you on?", page]),
+      el("div", { class: "field-pair" }, [
+        el("label", { class: "field-label" }, ["Which page are you on?", page]),
+        el("label", { class: "field-label" }, ["How many pages in total?", total])
+      ]),
       err,
       el("div", { class: "actions" }, [
         el("button", { type: "button", class: "btn", text: "Start with this book", onclick: function () {
           if (!title.value.trim()) { err.textContent = "Please write the book's title."; title.focus(); return; }
           var p = Math.max(1, parseInt(page.value, 10) || 1);
-          Store.saveBook({ title: title.value.trim(), author: author.value.trim(), topic: topic.value, startPage: p, nextPage: p });
+          var tp = parseInt(total.value, 10) || 0;
+          Store.saveBook({ title: title.value.trim(), author: author.value.trim(), topic: topic.value, startPage: p, nextPage: p, totalPages: tp > 0 ? tp : null });
           editingBook = false;
           render();
         } }),
