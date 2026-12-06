@@ -19,7 +19,10 @@
   function tedLink(slug) { return "https://www.ted.com/talks/" + slug; }
   function videoSource(d) { return d.ted ? d.by + " · TED" : d.by; }
   function ytThumb(id) {
-    return smartImg("https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/mqdefault.jpg");
+    // the sharper 480px picture (its black bars cut off by the proxy) so a close crop still looks clean
+    var hq = "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg";
+    return smartImg("https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/mqdefault.jpg",
+      "https://images.weserv.nl/?output=jpg&cx=0&cy=45&cw=480&ch=270&url=" + encodeURIComponent(hq));
   }
 
   /* ---------------- Picture only, no words: a smart crop ----------------
@@ -27,10 +30,16 @@
      high-contrast edges packed together; a person or an object makes fewer, softer ones.
      We look at the picture on a tiny canvas, find where the writing is, and slide the
      crop to the part with the most picture and the least writing.
+     THE RULE (subject crop):
+       1. No writing on the picture  -> leave it exactly as it is.
+       2. Writing on the picture     -> the box shows only the drawing/photo: zoom in on the
+          main figure (a person, an object) as far as needed so that no letter is visible,
+          with the figure filling the box (faces kept, top part preferred).
+       3. Never zoom more than needed: the smallest zoom that hides the writing wins.
      To read the pixels the picture is fetched through a public image service that allows
      it (images.weserv.nl). If that fails, the picture is shown with a normal centre crop. */
   var PROXY = "https://images.weserv.nl/?w=480&output=jpg&url=";
-  function smartImg(src) {
+  function smartImg(src, proxied) {
     var img = el("img", { alt: "", loading: "lazy", referrerpolicy: "no-referrer", crossorigin: "anonymous", class: "v-photo" });
     var tried = false;
     img.addEventListener("load", function () { if (!tried) try { cropAwayText(img); } catch (e) { /* tainted or unsupported: keep centre */ } });
@@ -38,7 +47,7 @@
       if (tried) { img.remove(); return; }
       tried = true; img.removeAttribute("crossorigin"); img.src = src;
     });
-    img.src = PROXY + encodeURIComponent(src);
+    img.src = proxied || PROXY + encodeURIComponent(src);
     return img;
   }
   function cropAwayText(img) {
@@ -49,35 +58,47 @@
     // a small grid over the picture: in each cell, how much writing and how much picture.
     // Writing = along a line, the light/dark contrast flips back and forth many times (strokes);
     // the outline of a person or object flips once.
-    var W = 128, H = Math.max(12, Math.round(W * ih / iw)), CS = 6, cw = Math.floor(W / CS), ch = Math.floor(H / CS);
+    var W = 192, H = Math.max(16, Math.round(W * ih / iw)), CS = 6, cw = Math.floor(W / CS), ch = Math.floor(H / CS);
     var c = document.createElement("canvas"); c.width = W; c.height = H;
     var g = c.getContext("2d", { willReadFrequently: true });
     g.drawImage(img, 0, 0, W, H);
     var px = g.getImageData(0, 0, W, H).data, L = new Float32Array(W * H), i, x, y;
     for (i = 0; i < W * H; i++) L[i] = 0.3 * px[i * 4] + 0.59 * px[i * 4 + 1] + 0.11 * px[i * 4 + 2];
+    // the background: the most common colour along the border
+    var hist = new Float32Array(32);
+    for (x = 0; x < W; x++) { hist[L[x] >> 3]++; hist[L[(H - 1) * W + x] >> 3]++; }
+    for (y = 0; y < H; y++) { hist[L[y * W] >> 3]++; hist[L[y * W + W - 1] >> 3]++; }
+    var bgBin = 0; for (i = 1; i < 32; i++) if (hist[i] > hist[bgBin]) bgBin = i;
+    var bgL = bgBin * 8 + 4;
     var flips = new Float32Array(cw * ch), pic = new Float32Array(cw * ch);
     for (y = 0; y < ch * CS; y++) {
       var lastSign = 0, lastX = -99;
       for (x = 1; x < cw * CS - 1; x++) {
-        var gx = L[y * W + x + 1] - L[y * W + x - 1];
         var cell = Math.floor(y / CS) * cw + Math.floor(x / CS);
-        var gy = y > 0 && y < H - 1 ? L[(y + 1) * W + x] - L[(y - 1) * W + x] : 0;
-        var m = Math.abs(gx) + Math.abs(gy);
-        if (m > 14) pic[cell] += Math.min(m, 120) / 120;
+        // picture = anything that is not the plain background
+        if (Math.abs(L[y * W + x] - bgL) > 24) pic[cell] += 1;
+        var gx = L[y * W + x + 1] - L[y * W + x - 1];
         if (Math.abs(gx) > 50) {
           var sg = gx > 0 ? 1 : -1;
-          if (lastSign && sg !== lastSign && x - lastX <= 5) flips[cell] += 1;  // a stroke: dark then light again, close together
+          if (lastSign && sg !== lastSign && x - lastX <= 6) flips[cell] += 1;  // a stroke: dark then light again, close together
           lastSign = sg; lastX = x;
         }
       }
     }
-    var t2 = new Float32Array(cw * ch);
-    for (y = 0; y < ch; y++) for (x = 0; x < cw; x++) {
-      var v = flips[y * cw + x], nb = Math.max(x > 0 ? flips[y * cw + x - 1] : 0, x < cw - 1 ? flips[y * cw + x + 1] : 0);
-      t2[y * cw + x] = v >= 4 && nb >= 3 ? v : 0;
-      // picture is what is not writing
-      pic[y * cw + x] = Math.max(0, pic[y * cw + x] - v * 1.5);
+    // writing comes in lines: a cell counts as writing only inside a horizontal run of >= 4 busy cells
+    var busy = new Uint8Array(cw * ch), t2 = new Float32Array(cw * ch);
+    for (i = 0; i < cw * ch; i++) busy[i] = flips[i] >= 3 ? 1 : 0;
+    for (y = 0; y < ch; y++) {
+      x = 0;
+      while (x < cw) {
+        if (!busy[y * cw + x]) { x++; continue; }
+        var x1 = x, gap = 0;
+        while (x1 + 1 < cw && (busy[y * cw + x1 + 1] || (x1 + 2 < cw && busy[y * cw + x1 + 2] && !gap++))) x1++;
+        if (x1 - x + 1 >= 4) for (var k = x; k <= x1; k++) t2[y * cw + k] = Math.max(1, flips[y * cw + k]);
+        x = x1 + 1;
+      }
     }
+    for (i = 0; i < cw * ch; i++) if (t2[i]) pic[i] = 0;   // writing is not picture
     function sumIn(arr, x0, y0, w, h) { var s2 = 0; for (var yy = y0; yy < y0 + h; yy++) for (var xx = x0; xx < x0 + w; xx++) s2 += arr[yy * cw + xx]; return s2; }
     // the crop "cover" would show: baseW × baseH cells
     var baseW = Math.min(cw, ch * boxAspect), baseH = Math.min(ch, cw / boxAspect);
@@ -95,16 +116,21 @@
     var totalMask = 0; for (i = 0; i < tm.length; i++) totalMask += tm[i];
     // Then: the gentlest crop that leaves the writing out (little or no zoom, so the image stays recognisable).
     var best = null;
-    [1, 1.15, 1.3].some(function (z) {
+    // how much picture an average non-writing cell has: an empty corner is not a "picture"
+    var picSum = 0, picN = 0; for (i = 0; i < pic.length; i++) if (!tm[i]) { picSum += pic[i]; picN++; }
+    var picAvg = picN ? picSum / picN : 0;
+    [1, 1.15, 1.3, 1.5, 1.75, 2, 2.4, 2.8, 3.3, 4, 4.6].some(function (z) {
       var w = Math.max(2, Math.round(baseW / z)), h = Math.max(2, Math.round(baseH / z));
       for (var y0 = 0; y0 + h <= ch; y0++) for (var x0 = 0; x0 + w <= cw; x0++) {
         var tx = sumIn(tm, x0, y0, w, h);
         if (tx > totalMask * 0.05) continue;
-        var score = sumIn(pic, x0, y0, w, h) / (w * h) - tx / totalMask * 2
-          - (Math.abs(x0 + w / 2 - cw / 2) / cw + Math.abs(y0 + h / 2 - ch / 2) / ch) * 0.3;
+        if (sumIn(pic, x0, y0, w, h) / (w * h) < picAvg * 0.8) continue;
+        // the window that holds the most drawing (the figure), slightly preferring its upper part (faces)
+        var score = sumIn(pic, x0, y0, w, h) / (w * h) / (picAvg || 1) * 0.5 - tx / totalMask * 2
+          - (y0 + h / 2) / ch * 1.6;
         if (!best || score > best.score) best = { score: score, z: z, x: x0, y: y0, w: w, h: h };
       }
-      return !!best;
+      return !!best;    // the smallest zoom that hides the writing wins
     });
     if (!best) { img.setAttribute("data-crop", "kept"); return; }  // writing everywhere: keep the normal view
     if (!best) return;
