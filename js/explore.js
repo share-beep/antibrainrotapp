@@ -17,6 +17,12 @@
 
   function host(url) { try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return url; } }
   function tedLink(slug) { return "https://www.ted.com/talks/" + slug; }
+  function videoSource(d) { return d.ted ? d.by + " · TED" : d.by; }
+  function ytThumb(id) {
+    var img = el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+    img.addEventListener("error", function () { img.remove(); });
+    return img;
+  }
 
   /* ---------------- Visual previews (also used on Today) ----------------
      Made from type and simple shapes, so nothing is copied from other sites.
@@ -33,7 +39,8 @@
         el("span", { class: "v-cols" }, [el("i"), el("i"), el("i"), el("i"), el("i"), el("i")])
       ]);
     } else if (x.kind === "video") {
-      v = el("span", { class: cls }, [el("span", { class: "v-play", html: ICON.play }), el("span", { class: "v-title", text: d.title }), el("span", { class: "v-src", text: d.by + " · TED" })]);
+      v = el("span", { class: cls }, [d.youtubeId ? ytThumb(d.youtubeId) : null, d.youtubeId ? el("span", { class: "v-shade" }) : null,
+        el("span", { class: "v-play", html: ICON.play }), el("span", { class: "v-title", text: d.title }), el("span", { class: "v-src", text: videoSource(d) })]);
     } else if (x.kind === "song") {
       var img = el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(d.youtubeId) + "/hqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
       img.addEventListener("error", function () { img.remove(); });
@@ -153,7 +160,7 @@
     if (x.kind === "video") {
       return shell(x, [
         el("h3", { class: "card-title", text: d.title }),
-        el("p", { class: "source", text: d.by + " · TED" }),
+        el("p", { class: "source", text: videoSource(d) }),
         el("p", { class: "open-text", text: d.summary })
       ], function () { openVideo(x); });
     }
@@ -175,15 +182,17 @@
   function openVideo(x) {
     var d = x.data;
     Modal.open(function (body) {
-      body.appendChild(A.popHeader("Video · " + A.topicLabel(d.topic) + " · " + d.minutes + " min", d.title, d.by + " · TED"));
+      body.appendChild(A.popHeader("Video · " + A.topicLabel(d.topic) + " · " + d.minutes + " min", d.title, videoSource(d)));
       body.appendChild(el("div", { class: "video" }, el("iframe", {
-        src: "https://embed.ted.com/talks/" + encodeURIComponent(d.ted), title: d.title, loading: "lazy", allowfullscreen: true,
+        src: d.youtubeId ? "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(d.youtubeId) + "?rel=0" : "https://embed.ted.com/talks/" + encodeURIComponent(d.ted), title: d.title, loading: "lazy", allowfullscreen: true,
         allow: "autoplay; fullscreen; encrypted-media", referrerpolicy: "strict-origin-when-cross-origin"
       })));
       body.appendChild(el("p", { class: "lead", text: d.summary }));
       body.appendChild(el("div", { class: "actions" }, [
         A.doneButton(TODAY, x.item, "Watched"),
-        el("a", { class: "btn-link", href: tedLink(d.ted), target: "_blank", rel: "noopener", text: "Watch on ted.com" })
+        d.youtubeId
+          ? el("a", { class: "btn-link", href: "https://www.youtube.com/watch?v=" + encodeURIComponent(d.youtubeId), target: "_blank", rel: "noopener", text: "Watch on YouTube" })
+          : el("a", { class: "btn-link", href: tedLink(d.ted), target: "_blank", rel: "noopener", text: "Watch on ted.com" })
       ]));
       body.appendChild(A.notesArea(TODAY, x.item.id, "Video: " + d.title));
     }, { label: d.title });

@@ -366,11 +366,17 @@
     return pick(pool.length ? pool : list, k, offset);
   }
 
+  /** News with a date is shown only while it is fresh (45 days); undated news never expires. */
+  function freshNews(k) {
+    var today = dayNumber(k);
+    return C.news.filter(function (n) { return !n.date || (today - dayNumber(n.date) <= 45 && today - dayNumber(n.date) >= 0); });
+  }
+
   function exploreFor(k) {
     var poem = pickByInterest(C.poems, k, 3), song = pickByInterest(C.songs, k, 5);
     return [
       { kind: "article", data: pickByInterest(C.articles, k, 0) },
-      { kind: "news", data: pickByInterest(C.news, k, 1) },
+      { kind: "news", data: pickByInterest(freshNews(k), k, 1) },
       { kind: "video", data: pickByInterest(C.videos, k, 2) },
       { kind: "song", data: song },
       { kind: "poem", data: poem }
