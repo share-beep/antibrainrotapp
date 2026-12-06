@@ -384,7 +384,7 @@
     });
     if (themes.length <= 1) return themes[0] || "3 new words";
     var list = tags.length > 1 ? tags.slice(0, -1).join(", ") + " & " + tags[tags.length - 1] : tags[0];
-    return kinds.length === 1 && KIND_PLURAL[kinds[0]] ? "Everyday " + KIND_PLURAL[kinds[0]] + ": " + list : "Words for " + list;
+    return kinds.length === 1 && KIND_PLURAL[kinds[0]] ? "Useful " + KIND_PLURAL[kinds[0]] + ": " + list : "A mix: " + list;
   }
   function buildLangDay(days, n, k, level) {
     var pool = wordsPool(days, level), base = days[n];
