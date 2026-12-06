@@ -413,7 +413,7 @@
   }
   function languageCard(day) {
     var L = day.lang;
-    var children = [el("div", { class: "lang-top" }, [el("h3", { class: "card-title", text: L.available ? L.langName + " · 3 new words" : "Language Corner" }), languageSettings(render)])];
+    var children = [el("div", { class: "lang-top" }, [el("h3", { class: "card-title", text: L.available ? L.langName + " · " + L.day.theme : "Language Corner" }), languageSettings(render)])];
     if (!L.available) {
       children.push(el("p", { class: "placeholder", text: L.notice }));
       return card("language", "Language Corner", children, null);
@@ -508,7 +508,7 @@
     Modal.open(function (body) {
       var panel = body.closest(".modal-panel");
       body.appendChild(el("div", { class: "lang-pop-top" }, [
-        A.popHeader("Language Corner", L.available ? L.langName + " · " + A.cap(L.level) : "Language Corner", "Three words for today."),
+        A.popHeader("Language Corner", L.available ? L.langName + " · " + A.cap(L.level) : "Language Corner", L.available ? "Today: " + L.day.theme.toLowerCase() + "." : null),
         languageSettings(openLanguage)
       ]));
       if (!L.available) { body.appendChild(el("p", { class: "placeholder", text: L.notice })); body.appendChild(A.notesArea(TODAY, "language", "Language Corner")); return; }

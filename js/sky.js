@@ -33,13 +33,31 @@
 
   // Regions are laid out like seeds in a sunflower / arms of a galaxy, each a little
   // off its ideal place, so the sky looks natural rather than a neat circle.
+  // After placing them, regions gently push each other away so none overlap.
+  var CENTERS = null;
   function topicCenter(topic) {
+    if (!CENTERS) {
+      CENTERS = {};
+      var list = TOPIC_ORDER.map(function (t) { var c = rawCenter(t); c.t = t; return c; });
+      for (var it = 0; it < 120; it++) {
+        for (var a = 0; a < list.length; a++) for (var b = a + 1; b < list.length; b++) {
+          var A1 = list[a], B1 = list[b], dx = B1.x - A1.x, dy = B1.y - A1.y, d = Math.hypot(dx, dy) || 0.001, min = 0.24;
+          if (d < min) { var push = (min - d) / 2, ux = dx / d, uy = dy / d; A1.x -= ux * push; A1.y -= uy * push; B1.x += ux * push; B1.y += uy * push; }
+        }
+        list.forEach(function (c) { c.x = Math.min(0.89, Math.max(0.11, c.x)); c.y = Math.min(0.87, Math.max(0.12, c.y)); });
+      }
+      list.forEach(function (c) { CENTERS[c.t] = c; });
+    }
+    return CENTERS[topic] || CENTERS[TOPIC_ORDER[0]];
+  }
+  function rawCenter(topic) {
     var i = TOPIC_ORDER.indexOf(topic);
     if (i < 0) i = 0;
     var n = TOPIC_ORDER.length, r = rng(hash("region-" + topic));
     var a = i * 2.39996 + 0.6 + (r() - 0.5) * 0.5;                 // golden angle + a little wobble
-    var d = 0.08 + 0.27 * Math.sqrt((i + 0.6) / n) + (r() - 0.5) * 0.04;
-    return { x: 0.5 + d * 1.12 * Math.cos(a), y: 0.5 + d * Math.sin(a), axis: r() * Math.PI, stretch: 1.3 + r() * 0.9 };
+    var d = 0.1 + 0.33 * Math.sqrt((i + 0.6) / n) + (r() - 0.5) * 0.03;
+    var x = 0.5 + d * 1.1 * Math.cos(a), y = 0.5 + d * Math.sin(a);
+    return { x: Math.min(0.9, Math.max(0.1, x)), y: Math.min(0.9, Math.max(0.1, y)), axis: r() * Math.PI, stretch: 1.3 + r() * 0.9 };
   }
 
   /* What becomes a star (a discovery you can make "yours"), and what becomes a small sky form.
@@ -83,7 +101,7 @@
     Object.keys(byTopic).forEach(function (topic) {
       var list = byTopic[topic].sort(function (a, b) { return a.at - b.at; });
       var P = place(topic), shape = SHAPES[topic] || SHAPES.philosophy;
-      var Rt = S * 0.075, rot = (P.c.axis - Math.PI / 2) * 0.45, cr = Math.cos(rot), sr = Math.sin(rot);
+      var Rt = S * 0.068, rot = (P.c.axis - Math.PI / 2) * 0.45, cr = Math.cos(rot), sr = Math.sin(rot);
       var tpl = shape.p.map(function (q) { return { x: P.cx + (q[0] * cr - q[1] * sr) * Rt * 1.15, y: P.cy + (q[0] * sr + q[1] * cr) * Rt }; });
       var filled = [];
       list.forEach(function (s, i) {
@@ -116,12 +134,24 @@
       var finished = !!b.finished || (b.totalPages > 0 && pos >= b.totalPages);
       var progress = finished ? 1 : b.totalPages > 0 ? Math.min(0.99, pos / b.totalPages) : Math.min(0.85, read / 300);
       var P = place(b.topic || "language"), r = rng(hash("book-" + b.id));
-      var ang = r() * 6.28, dist = S * (0.11 + r() * 0.05);
-      var pt = clampIn({ x: P.cx + Math.cos(ang) * dist * 1.2, y: P.cy + Math.sin(ang) * dist });
+      // find a quiet spot near its topic: as far as possible from every constellation and planet
+      var others = [];
+      shapes.forEach(function (sh) { sh.tpl.forEach(function (q) { others.push(q); }); others.push({ x: sh.cx, y: sh.cy + sh.R * 1.45 + 6 }); });
+      planets.forEach(function (o) { others.push(o); others.push(o); });
+      var best = null, bestScore = -1, a0 = r() * 6.28;
+      for (var ci = 0; ci < 24; ci++) {
+        var ang = a0 + ci / 12 * Math.PI * 2, dist = S * (ci < 12 ? 0.12 : 0.18);
+        var cand = clampIn({ x: P.cx + Math.cos(ang) * dist * 1.2, y: P.cy + Math.sin(ang) * dist });
+        var score = Infinity;
+        others.forEach(function (o) { score = Math.min(score, Math.hypot(o.x - cand.x, o.y - cand.y)); });
+        if (cand.x < Rp * 4 || cand.x > W - Rp * 4 || cand.y < Rp * 4 || cand.y > VH - Rp * 4) score *= 0.5;
+        if (score > bestScore) { bestScore = score; best = cand; }
+      }
+      var pt = best;
       var planet = { kind: "planet", book: b, x: pt.x, y: pt.y, R: Rp, progress: progress, finished: finished, read: read, tilt: -0.5 + r() * 0.6, ph: r() * 6.28 };
       planets.push(planet);
-      for (var i = 0; i < Math.min(read, 160); i++) {
-        var q = rng(hash(b.id + "-page-" + i)), a2 = q() * 6.28, rr = Rp * (1.8 + q() * 2.4);
+      for (var i = 0; i < Math.min(read, 60); i++) {
+        var q = rng(hash(b.id + "-page-" + i)), a2 = q() * 6.28, rr = Rp * (1.7 + q() * 1.4);
         forms.push({ kind: "page", book: b, planet: planet, x: pt.x + Math.cos(a2) * rr * 1.25, y: pt.y + Math.sin(a2) * rr * 0.8, ph: q() * 6.28, topic: b.topic });
       }
     });
@@ -198,6 +228,50 @@
         ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
       }
     }
+  }
+
+  /* ---- Stars with a little character: light spikes that taper, a soft core,
+     and a different shape for each kind of discovery. ---- */
+  function spike(ctx, x, y, len, ang, w, alpha) {
+    var ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
+    var px = -Math.sin(ang) * w, py = Math.cos(ang) * w;
+    var g = ctx.createLinearGradient(x, y, ex, ey);
+    g.addColorStop(0, "rgba(255,255,255," + alpha.toFixed(3) + ")");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(x + px, y + py); ctx.lineTo(ex, ey); ctx.lineTo(x - px, y - py); ctx.closePath(); ctx.fill();
+  }
+  var STAR_SHAPE = {          // spikes: [count, rotation, length factor]; extra: second set of short spikes
+    article:  { n: 4, rot: 0 },
+    news:     { n: 4, rot: Math.PI / 4 },
+    video:    { n: 6, rot: Math.PI / 2 },
+    creative: { n: 4, rot: 0, extra: { n: 4, rot: Math.PI / 4, f: 0.45 } },
+    moment:   { n: 0, ring: true }
+  };
+  function drawStar(ctx, x, y, type, bright, a, ph) {
+    var sh = STAR_SHAPE[type] || STAR_SHAPE.article;
+    var L = bright ? 17 : 7.5, W = bright ? 1.5 : 0.9, core = bright ? 2.6 : 1.5, halo = bright ? 20 : 8;
+    var hg = ctx.createRadialGradient(x, y, 0, x, y, halo);
+    hg.addColorStop(0, "rgba(255,255,255," + ((bright ? 0.45 : 0.22) * a).toFixed(3) + ")");
+    hg.addColorStop(0.35, "rgba(220,225,255," + ((bright ? 0.12 : 0.05) * a).toFixed(3) + ")");
+    hg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, halo, 0, Math.PI * 2); ctx.fill();
+    var i, k;
+    for (i = 0; i < sh.n; i++) spike(ctx, x, y, L * (i % 2 ? 0.8 : 1), sh.rot + i * Math.PI * 2 / sh.n, W, 0.85 * a);
+    if (sh.extra) for (k = 0; k < sh.extra.n; k++) spike(ctx, x, y, L * sh.extra.f, sh.extra.rot + k * Math.PI * 2 / sh.extra.n, W * 0.8, 0.6 * a);
+    if (sh.ring) {
+      ctx.strokeStyle = "rgba(255,255,255," + (0.45 * a).toFixed(3) + ")"; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.arc(x, y, bright ? 7 : 4, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (bright) { // a slow, thin cross of light that turns: this one is yours
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ph);
+      ctx.strokeStyle = "rgba(255,255,255," + (0.18 * a).toFixed(3) + ")"; ctx.lineWidth = 0.6;
+      ctx.beginPath(); ctx.arc(0, 0, 10.5, 0.2, 1.3); ctx.stroke(); ctx.beginPath(); ctx.arc(0, 0, 10.5, 3.34, 4.44); ctx.stroke();
+      ctx.restore();
+    }
+    var cg = ctx.createRadialGradient(x, y, 0, x, y, core * 1.6);
+    cg.addColorStop(0, "#fff"); cg.addColorStop(0.55, "rgba(255,255,255," + (0.9 * a).toFixed(3) + ")"); cg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(x, y, core * 1.6, 0, Math.PI * 2); ctx.fill();
   }
 
   var ARMS = (function () {
@@ -322,6 +396,10 @@
       return [b.title, pt.finished ? "Finished · " + (pt.read || "all") + " pages read" : (pt.read ? pt.read + " pages read" : "Just started"),
         pt.finished ? "A whole world, read." : "The clouds clear as you read."];
     }
+    if (pt.kind === "page") {
+      var pl = pt.planet;
+      return [pl.book.title, (pl.read || 0) + " pages read", "Every page you read is a speck of dust around its planet."];
+    }
     if (pt.kind === "word") {
       var n = Store.stars().filter(function (x) { return x.type === "language"; }).length;
       return [short(pt.src.title, 40), "Language · " + n + (n === 1 ? " day" : " days") + " of words", "Stardust: every word you learn."];
@@ -397,7 +475,8 @@
     }
 
     // 2. Background stars (always a few, more as the galaxy grows).
-    var nBg = 70 + Math.min(total * 6, 310);
+    //    Not on the big map: there, every dot you see is something you did.
+    var nBg = this.opts.interactive ? 0 : 70 + Math.min(total * 6, 310);
     var boost = 1;
     if (this.opts.background) { nBg = BG.length; boost = 2.4; }
     for (var tile = 0; tile * H < VH; tile++) {        // repeat the star dust down a tall sky
@@ -411,7 +490,7 @@
       }
     }
     // Spiral arm dust.
-    var nArm = Math.floor(growth * ARMS.length);
+    var nArm = this.opts.interactive ? 0 : Math.floor(growth * ARMS.length);
     for (var j = 0; j < nArm; j++) {
       var d = ARMS[j];
       var ax = W / 2 + (d.x - 0.5) * W * 0.95, ay = VH / 2 + (d.y - 0.5) * VH * 1.1;
@@ -437,9 +516,8 @@
     var interactive = this.opts.interactive;
     M.shapes.forEach(function (sh) {
       if (interactive && !onlyMine) {
-        ctx.fillStyle = "rgba(255,255,255,0.13)";
-        sh.tpl.forEach(function (q, i) { if (!sh.filled[i]) { ctx.beginPath(); ctx.arc(q.x, q.y, 0.9, 0, Math.PI * 2); ctx.fill(); } });
-        ctx.setLineDash([2, 4]); ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 0.6; ctx.beginPath();
+        // the shape still to fill: only a whisper of a dashed line, no dots
+        ctx.setLineDash([2, 5]); ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.lineWidth = 0.6; ctx.beginPath();
         sh.edges.forEach(function (e) { if (!(sh.filled[e[0]] && sh.filled[e[1]])) { ctx.moveTo(sh.tpl[e[0]].x, sh.tpl[e[0]].y); ctx.lineTo(sh.tpl[e[1]].x, sh.tpl[e[1]].y); } });
         ctx.stroke(); ctx.setLineDash([]);
       }
@@ -452,11 +530,11 @@
 
     // Topic names: small and quiet, under the stars
     if (interactive) {
-      ctx.font = "500 9px system-ui, -apple-system, Segoe UI, sans-serif";
+      ctx.font = "italic 400 13px 'Iowan Old Style', Palatino, Georgia, serif";
       ctx.textAlign = "center";
-      ctx.fillStyle = "rgba(255,255,255,0.26)";
+      ctx.fillStyle = "rgba(255,255,255,0.34)";
       M.shapes.forEach(function (sh) {
-        var label = ((window.CONTENT.topics[sh.topic] || {}).label || sh.topic).toUpperCase().split("").join(" ");
+        var label = (window.CONTENT.topics[sh.topic] || {}).label || sh.topic;
         ctx.fillText(label, sh.cx, sh.cy + sh.R * 1.45 + 10);
       });
     }
@@ -464,7 +542,7 @@
     // Small forms: words (finest dust), book pages (dust), songs (tiny sparkles), poems (little rings)
     if (showForms) M.forms.forEach(function (f) {
       var tw2 = 0.75 + 0.25 * Math.sin(now * 0.9 * tw + f.ph);
-      if (f.kind === "word") { ctx.fillStyle = "rgba(255,255,255," + (0.45 * tw2).toFixed(3) + ")"; ctx.fillRect(f.x, f.y, 1, 1); }
+      if (f.kind === "word") { ctx.fillStyle = "rgba(255,255,255," + (0.55 * tw2).toFixed(3) + ")"; ctx.beginPath(); ctx.arc(f.x, f.y, 0.8, 0, Math.PI * 2); ctx.fill(); }
       else if (f.kind === "page") { ctx.fillStyle = "rgba(225,225,232," + (0.55 * tw2).toFixed(3) + ")"; ctx.beginPath(); ctx.arc(f.x, f.y, 0.9, 0, Math.PI * 2); ctx.fill(); }
       else if (f.kind === "song") {
         ctx.strokeStyle = "rgba(255,255,255," + (0.7 * tw2).toFixed(3) + ")"; ctx.lineWidth = 0.8; ctx.beginPath();
@@ -474,7 +552,7 @@
         ctx.beginPath(); ctx.arc(f.x, f.y, 2.6, 0, Math.PI * 2); ctx.stroke();
         ctx.fillStyle = "rgba(255,255,255," + (0.8 * tw2).toFixed(3) + ")"; ctx.beginPath(); ctx.arc(f.x, f.y, 0.8, 0, Math.PI * 2); ctx.fill();
       }
-      if (f.kind !== "page") points.push(f);
+      points.push(f);
     });
 
     // Book planets: hidden in clouds at first, clearer as you read, ringed and turning when finished
@@ -483,23 +561,8 @@
     // The stars themselves (on top: they are the heart of the map)
     var visibleStars = onlyMine ? M.stars.filter(function (p) { return p.star.bright; }) : M.stars;
     visibleStars.forEach(function (p) {
-      var s = p.star;
-      if (s.bright) {
-        var a = 0.88 + 0.12 * Math.sin(now * p.sp * tw + p.ph);
-        var gl = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 16);
-        gl.addColorStop(0, "rgba(255,255,255," + (0.5 * a).toFixed(3) + ")");
-        gl.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(255,255,255," + (0.6 * a).toFixed(3) + ")"; ctx.lineWidth = 0.9; ctx.beginPath();
-        ctx.moveTo(p.x - 11, p.y); ctx.lineTo(p.x + 11, p.y); ctx.moveTo(p.x, p.y - 11); ctx.lineTo(p.x, p.y + 11); ctx.stroke();
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(p.x, p.y, 3.1, 0, Math.PI * 2); ctx.fill();
-      } else {
-        var fa = 0.55 + 0.25 * Math.sin(now * p.sp * tw + p.ph);
-        var g2 = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 6);
-        g2.addColorStop(0, "rgba(255,255,255," + (0.25 * fa).toFixed(3) + ")"); g2.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255," + fa.toFixed(3) + ")"; ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
-      }
+      var a = p.star.bright ? 0.88 + 0.12 * Math.sin(now * p.sp * tw + p.ph) : 0.6 + 0.25 * Math.sin(now * p.sp * tw + p.ph);
+      drawStar(ctx, p.x, p.y, p.star.type, p.star.bright, a, p.ph);
       points.push(p);
     });
 

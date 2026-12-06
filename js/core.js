@@ -377,7 +377,8 @@
       exercises = words.map(function (w) { return Object.assign({ type: "blank", word: w.word }, w.practice.blank); })
         .concat(words.map(function (w) { return Object.assign({ type: "rewrite", word: w.word }, w.practice.rewrite); }));
     } else exercises = base.exercises;
-    return { words: words, exercises: exercises, index: n };
+    // A swapped word may break the day's theme: then it is simply a mix.
+    return { words: words, exercises: exercises, index: n, theme: swapsOf(k).length ? "A mix of useful words" : (base.theme || "3 new words") };
   }
   /** Replace the word in `slot` with a new one the user has not met yet. */
   function swapWord(k, slot) {

@@ -1448,8 +1448,12 @@
  }
 };
 
+  // What the three words of each day have in common (shown next to "French").
+  var THEMES = ["How often you do things", "Memory and trying", "Wants and needs", "Words about time", "Easy everyday replies", "Staying and going", "Your neighbourhood", "Shopping and money", "Being on time", "How sure you are", "Getting around town", "Sharing and borrowing", "Describing people", "Daily routine verbs", "Giving your opinion", "Free time", "Home and moving", "At the restaurant", "Health and feelings", "The weather", "Phone and messages", "Housework", "Before, after, during", "Open, close, switch on", "Useful little phrases", "At work", "Celebrations", "How much: degree words", "Spoken connectors", "Rest and well-being"];
+
   var days = window.CONTENT.language.fr.levels.beginner;
   days.forEach(function (d, i) {
+    d.theme = THEMES[i];
     d.words.forEach(function (w, j) { w.id = "d" + i + "w" + j; if (PRACTICE[w.id]) w.practice = PRACTICE[w.id]; });
   });
 })();

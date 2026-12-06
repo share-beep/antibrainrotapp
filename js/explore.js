@@ -215,7 +215,10 @@
         children,
         el("div", { class: "card-foot" }, [
           el("span", { class: "more", html: (x.kind === "article" || x.kind === "news" ? host(d.link) : "Open") + " " + ICON.arrow }),
-          A.doneButton(TODAY, x.item, k.done)
+          el("span", { class: "foot-right" }, [
+            x.kind === "song" || x.kind === "poem" ? favButton(x.kind, d.id) : null,
+            A.doneButton(TODAY, x.item, k.done)
+          ])
         ])
       ])
     ]);
@@ -248,6 +251,68 @@
     ], function () { openPoem(x); });
   }
 
+  /* ---------------- Favourite songs and poems ---------------- */
+  var FAV_KEY = { song: "favSongs", poem: "favPoems" };
+  function favs(kind) { return (Store.settings()[FAV_KEY[kind]] || []).slice(); }
+  function isFav(kind, id) { return favs(kind).indexOf(id) >= 0; }
+  function toggleFav(kind, id) {
+    var list = favs(kind), i = list.indexOf(id);
+    if (i >= 0) list.splice(i, 1); else list.unshift(id);
+    Store.setSetting(FAV_KEY[kind], list);
+    return i < 0;
+  }
+  var HEART = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  function favButton(kind, id) {
+    var b = el("button", { type: "button", class: "fav-btn", "data-fav": kind + ":" + id });
+    function paint() {
+      var on = isFav(kind, id);
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.innerHTML = HEART + "<span>" + (on ? "Favourite" : "Add to favourites") + "</span>";
+    }
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var on = toggleFav(kind, id);
+      document.querySelectorAll('[data-fav="' + kind + ":" + id + '"]').forEach(function (x) { if (x.repaint) x.repaint(); });
+      b.classList.remove("pop"); void b.offsetWidth; if (on) b.classList.add("pop");
+      A.toast(on ? "♥ Added to your favourite " + kind + "s" : "Removed from favourites");
+    });
+    b.repaint = paint;
+    paint();
+    return b;
+  }
+  function asItem(kind, d) {
+    return { kind: kind, data: d, item: { id: d.id, title: d.title + " — " + (kind === "song" ? d.artist : d.poet), type: kind, topic: d.topic } };
+  }
+  /** "♥ Favourite songs (3)" — opens the list. Sits at the right of the pop-up's title. */
+  function favListButton(kind) {
+    var n = favs(kind).length;
+    return el("button", { type: "button", class: "tool-btn fav-list-btn", html: HEART + " Favourite " + kind + "s" + (n ? " · " + n : ""), onclick: function () { openFavs(kind); } });
+  }
+  function openFavs(kind) {
+    var pool = kind === "song" ? C.songs : C.poems;
+    var list = favs(kind).map(function (id) { return pool.find(function (x) { return x.id === id; }); }).filter(Boolean);
+    Modal.open(function (body) {
+      body.appendChild(A.popHeader(kind === "song" ? "Song" : "Poem", kind === "song" ? "Favourite songs" : "Favourite poems",
+        list.length ? list.length + (list.length === 1 ? " " + kind : " " + kind + "s") + " you loved." : "Nothing here yet. Tap ♥ under a " + kind + " to keep it."));
+      body.appendChild(el("div", { class: "fav-list" }, list.map(function (d) {
+        var x = asItem(kind, d);
+        var row = el("div", { class: "fav-row", role: "button", tabindex: "0" }, [
+          kind === "song" ? el("span", { class: "fav-thumb" }, el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(d.youtubeId) + "/default.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" }))
+                          : el("span", { class: "fav-thumb poem", text: "❦" }),
+          el("span", { class: "fav-text" }, [el("strong", { text: d.title }), el("span", { text: (kind === "song" ? d.artist : d.poet) + " · " + d.year })]),
+          favButton(kind, d.id)
+        ]);
+        row.addEventListener("click", function () { kind === "song" ? openSong(x) : openPoem(x); });
+        row.addEventListener("keydown", function (e) { if (e.key === "Enter") row.click(); });
+        return row;
+      })));
+    }, { label: kind === "song" ? "Favourite songs" : "Favourite poems" });
+  }
+  function headWithFavs(kind, header) {
+    return el("div", { class: "lang-pop-top fav-head" }, [header, favListButton(kind)]);
+  }
+
   /* ---------------- Pop-ups ---------------- */
   function openVideo(x) {
     var d = x.data;
@@ -271,7 +336,7 @@
   function openSong(x) {
     var s = x.data;
     Modal.open(function (body) {
-      body.appendChild(A.popHeader("Song", s.title, s.artist + " · " + s.year));
+      body.appendChild(headWithFavs("song", A.popHeader("Song", s.title, s.artist + " · " + s.year)));
       body.appendChild(el("div", { class: "video" }, el("iframe", {
         src: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(s.youtubeId) + "?rel=0",
         title: s.title + " by " + s.artist, loading: "lazy", allowfullscreen: true,
@@ -281,6 +346,7 @@
       body.appendChild(el("p", { class: "lead", text: s.note }));
       body.appendChild(el("div", { class: "actions" }, [
         A.doneButton(TODAY, x.item, "Listened"),
+        favButton("song", s.id),
         el("a", { class: "btn-link", href: "https://www.youtube.com/watch?v=" + encodeURIComponent(s.youtubeId), target: "_blank", rel: "noopener", text: "Video not loading? Open it on YouTube" })
       ]));
       body.appendChild(A.notesArea(TODAY, "song", "Song: " + s.title));
@@ -290,13 +356,13 @@
   function openPoem(x) {
     var p = x.data;
     Modal.open(function (body) {
-      body.appendChild(A.popHeader("Poem", p.title, p.poet + ", " + p.year));
+      body.appendChild(headWithFavs("poem", A.popHeader("Poem", p.title, p.poet + ", " + p.year)));
       body.appendChild(el("div", { class: "poem-full", text: p.text }));
       body.appendChild(el("div", { class: "about" }, [el("strong", { text: "About " + p.poet }), el("p", { text: p.aboutPoet })]));
-      body.appendChild(el("div", { class: "actions" }, [A.doneButton(TODAY, x.item, "Read")]));
+      body.appendChild(el("div", { class: "actions" }, [A.doneButton(TODAY, x.item, "Read"), favButton("poem", p.id)]));
       body.appendChild(A.notesArea(TODAY, "poem", "Poem: " + p.title));
     }, { label: p.title });
   }
 
-  A.views.explore = { render: render, visual: visual, open: open, kicker: kicker };
+  A.views.explore = { render: render, visual: visual, open: open, kicker: kicker, openFavs: openFavs };
 })();
