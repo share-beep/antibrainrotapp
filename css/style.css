@@ -1181,7 +1181,19 @@ body:not([data-theme="light"]) .toast { background: #fff; color: #0a0e1a; }
 /* The practice page slowly fills with ink, from the bottom, as you learn words. */
 .modal-panel[data-kind="language"] {
   background-color: #fff;
-  background-image: linear-gradient(to top, #000 0, #000 var(--fill, 1%), rgba(0,0,0,.55) calc(var(--fill, 1%) + 1.5%), #fff var(--fade, 12%));
+  background-image: linear-gradient(to top,
+    rgba(0,0,0,var(--ink,1)) 0,
+    rgba(0,0,0,var(--ink,1)) var(--fill, 0%),
+    rgba(0,0,0,calc(var(--ink,1) * 0.97)) calc(var(--fill, 0%) + (var(--fade, 20%) - var(--fill, 0%)) * 0.1),
+    rgba(0,0,0,calc(var(--ink,1) * 0.9)) calc(var(--fill, 0%) + (var(--fade, 20%) - var(--fill, 0%)) * 0.2),
+    rgba(0,0,0,calc(var(--ink,1) * 0.79)) calc(var(--fill, 0%) + (var(--fade, 20%) - var(--fill, 0%)) * 0.3),
+    rgba(0,0,0,calc(var(--ink,1) * 0.65)) calc(var(--fill, 0%) + (var(--fade, 20%) - var(--fill, 0%)) * 0.4),
+    rgba(0,0,0,calc(var(--ink,1) * 0.5)) calc(var(--fill, 0%) + (var(--fade, 20%) - var(--fill, 0%)) * 0.5),
+    rgba(0,0,0,calc(var(--ink,1) * 0.35)) calc(var(--fill, 0%) + (var(--fade, 20%) - var(--fill, 0%)) * 0.6),
+    rgba(0,0,0,calc(var(--ink,1) * 0.21)) calc(var(--fill, 0%) + (var(--fade, 20%) - var(--fill, 0%)) * 0.7),
+    rgba(0,0,0,calc(var(--ink,1) * 0.1)) calc(var(--fill, 0%) + (var(--fade, 20%) - var(--fill, 0%)) * 0.8),
+    rgba(0,0,0,calc(var(--ink,1) * 0.03)) calc(var(--fill, 0%) + (var(--fade, 20%) - var(--fill, 0%)) * 0.9),
+    rgba(0,0,0,calc(var(--ink,1) * 0)) calc(var(--fill, 0%) + (var(--fade, 20%) - var(--fill, 0%)) * 1));
   background-attachment: local;
 }
 .modal-panel[data-kind="language"] .word-card,
