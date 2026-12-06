@@ -10,10 +10,6 @@
   var headerSky;
   function renderHeader() {
     document.getElementById("edition-date").textContent = A.pretty(TODAY);
-    var h = new Date().getHours();
-    var greet = h < 5 ? "A quiet night." : h < 12 ? "Good morning." : h < 18 ? "Good afternoon." : "Good evening.";
-    var g = document.getElementById("greeting");
-    if (g.textContent !== greet) g.textContent = greet;
     updateHeaderStats();
     if (!headerSky) {
       var notToday = function () { return Modal.isOpen() || document.body.getAttribute("data-view") !== "today"; };
@@ -28,7 +24,6 @@
       new SkyView(hero.querySelector(".sky-wrap"), { interactive: false, pauseWhen: function () { return notToday() || !isLight(); } });
       hero.addEventListener("click", openMap);
       hero.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMap(); } });
-      document.getElementById("sky-strip").addEventListener("click", openMap);
       // Clicking the sky between the cards also opens the map.
       document.getElementById("app").addEventListener("click", function (e) {
         if (document.body.getAttribute("data-view") !== "today" || document.body.getAttribute("data-theme") === "light") return;
@@ -40,24 +35,8 @@
   function updateHeaderStats() {
     var all = Store.stars(), mine = all.filter(function (s) { return s.bright; }).length;
     var starText = all.length ? all.length + (all.length === 1 ? " star" : " stars") + " · " + mine + " yours" : "No stars yet";
-    document.getElementById("sky-stats").textContent = starText;
+    document.getElementById("nav-map").title = "Curiosity Map · " + starText;
     document.getElementById("sky-stats-hero").textContent = starText;
-    var day = A.dayItems(TODAY);
-    var done = day.list.filter(function (i) { return Store.isDone(TODAY, i.id); }).length;
-    var meter = document.getElementById("today-meter");
-    var total = day.list.length, C2 = 2 * Math.PI * 22, frac = total ? done / total : 0;
-    var ring = meter.querySelector(".ring-fg");
-    if (!ring) {
-      meter.innerHTML = '<svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle class="ring-bg" cx="26" cy="26" r="22"/>' +
-        '<circle class="ring-fg" cx="26" cy="26" r="22" stroke-dasharray="' + C2.toFixed(1) + '" stroke-dashoffset="' + C2.toFixed(1) + '"/></svg>' +
-        '<span class="ring-num"></span><span class="meter-text"></span>';
-      ring = meter.querySelector(".ring-fg");
-      ring.getBoundingClientRect();
-    }
-    requestAnimationFrame(function () { ring.style.strokeDashoffset = (C2 * (1 - frac)).toFixed(1); });
-    meter.querySelector(".ring-num").textContent = done + "/" + total;
-    meter.querySelector(".meter-text").innerHTML = done >= total ? "Today is complete.<br>See you tomorrow." : "done today";
-    meter.classList.toggle("complete", done >= total);
   }
 
   /* ---------------- Full Curiosity Map ---------------- */
@@ -616,6 +595,10 @@
       draw();
     }, { label: "Flashcards" });
   }
+
+  // the header line and the map button work on every tab
+  document.getElementById("edition-date").textContent = A.pretty(TODAY);
+  document.getElementById("nav-map").addEventListener("click", openMap);
 
   A.views.today = { render: render, updateHeaderStats: updateHeaderStats, openMap: openMap };
 })();

@@ -11,18 +11,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=UnifrakturMaguntia&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=40">
+  <link rel="stylesheet" href="css/style.css?v=41">
 </head>
 <body data-view="today">
   <div class="sky-bg" id="sky-bg" aria-hidden="true"></div>
   <main id="app">
     <header class="top">
-      <div class="brand">
-        <p class="logo"><span class="logo-star" aria-hidden="true">✦</span> Anti-Brain Rot</p>
-        <h1 class="greeting" id="greeting">Good day.</h1>
-        <p class="edition" id="edition-date"></p>
-      </div>
-      <div class="today-meter" id="today-meter" aria-live="polite"></div>
+      <h1 class="app-name"><span class="logo-star" aria-hidden="true">✦</span> Anti-Brain Rot</h1>
+      <p class="edition" id="edition-date"></p>
     </header>
 
     <nav class="tabs" aria-label="Sections">
@@ -30,6 +26,9 @@
       <a href="#articulate" data-tab="articulate">Articulation</a>
       <a href="#explore" data-tab="explore">Explore</a>
       <a href="#archive" data-tab="archive">Archive</a>
+      <button type="button" class="tab-map" id="nav-map" aria-label="Open your Curiosity Map">
+        <span class="logo-star" aria-hidden="true">✦</span><span class="tm-long"> Curiosity Map</span><span class="tm-short"> Map</span>
+      </button>
     </nav>
 
     <!-- TODAY -->
@@ -47,14 +46,6 @@
           </span>
         </div>
       </section>
-      <!-- Dark mode: the whole sky is the page background; this thin line opens the map. -->
-      <button type="button" class="sky-strip" id="sky-strip" aria-label="Open your Curiosity Map">
-        <span class="kicker light">Curiosity Map</span>
-        <span class="sky-stats" id="sky-stats"></span>
-        <span class="sky-open">Open map
-          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
-      </button>
       <section class="grid" id="grid" aria-label="Today"></section>
     </div>
 
@@ -90,17 +81,17 @@
 
   <!-- Order matters. When you change any file, raise every ?v= number by 1
        so browsers download the new files instead of old saved copies. -->
-  <script src="js/config.js?v=40"></script>
-  <script src="js/content.js?v=40"></script>
-  <script src="js/practice.js?v=40"></script>
-  <script src="js/levels.js?v=40"></script>
-  <script src="js/storage.js?v=40"></script>
-  <script src="js/sky.js?v=40"></script>
-  <script src="js/core.js?v=40"></script>
-  <script src="js/today.js?v=40"></script>
-  <script src="js/articulate.js?v=40"></script>
-  <script src="js/explore.js?v=40"></script>
-  <script src="js/archive.js?v=40"></script>
-  <script src="js/main.js?v=40"></script>
+  <script src="js/config.js?v=41"></script>
+  <script src="js/content.js?v=41"></script>
+  <script src="js/practice.js?v=41"></script>
+  <script src="js/levels.js?v=41"></script>
+  <script src="js/storage.js?v=41"></script>
+  <script src="js/sky.js?v=41"></script>
+  <script src="js/core.js?v=41"></script>
+  <script src="js/today.js?v=41"></script>
+  <script src="js/articulate.js?v=41"></script>
+  <script src="js/explore.js?v=41"></script>
+  <script src="js/archive.js?v=41"></script>
+  <script src="js/main.js?v=41"></script>
 </body>
 </html>
