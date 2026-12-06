@@ -1449,11 +1449,14 @@
 };
 
   // What the three words of each day have in common (shown next to "French").
-  var THEMES = ["How often you do things", "Memory and trying", "Wants and needs", "Words about time", "Easy everyday replies", "Staying and going", "Your neighbourhood", "Shopping and money", "Being on time", "How sure you are", "Getting around town", "Sharing and borrowing", "Describing people", "Daily routine verbs", "Giving your opinion", "Free time", "Home and moving", "At the restaurant", "Health and feelings", "The weather", "Phone and messages", "Housework", "Before, after, during", "Open, close, switch on", "Useful little phrases", "At work", "Celebrations", "How much: degree words", "Spoken connectors", "Rest and well-being"];
+  var THEMES = ["Adverbs of frequency: how often", "Verbs of memory and effort", "Saying what you want or need", "Common time adverbs: already, still, soon", "Short replies for everyday conversation", "Verbs for staying, waiting and going home", "People and places in your neighbourhood", "Shopping, prices and paying", "Being in a hurry, late or on time", "Adverbs of certainty: really, maybe, surely", "Getting around by train and metro", "Verbs for sharing, lending and borrowing", "Adjectives to describe people", "Reflexive verbs of your daily routine", "Giving your opinion in a conversation", "Free time and hobbies", "Renting and moving home", "Eating out at a restaurant", "Talking about pain and how you feel", "Talking about the weather", "Phones and staying in touch", "Housework and tidying up", "Prepositions of time: before, after, during", "Everyday action verbs: open, close, switch on", "Set phrases for advice and reactions", "Words for the workplace", "Invitations and celebrations", "Adverbs of degree: almost, enough, too much", "Spoken connectors: actually, by the way, so", "Rest, relaxation and well-being"];
+
+  // A short tag for each day, used when swapped words mix two themes ("Everyday adverbs: time & certainty").
+  var TAGS = ["frequency", "memory & effort", "wants & needs", "time", "quick replies", "staying & going", "the neighbourhood", "shopping", "being on time", "certainty", "transport", "sharing", "describing people", "daily routine", "opinions", "hobbies", "home", "the restaurant", "health", "the weather", "phones", "housework", "time order", "daily actions", "set phrases", "work", "celebrations", "degree", "conversation", "well-being"];
 
   var days = window.CONTENT.language.fr.levels.beginner;
   days.forEach(function (d, i) {
-    d.theme = THEMES[i];
+    d.theme = THEMES[i]; d.tag = TAGS[i];
     d.words.forEach(function (w, j) { w.id = "d" + i + "w" + j; if (PRACTICE[w.id]) w.practice = PRACTICE[w.id]; });
   });
 })();

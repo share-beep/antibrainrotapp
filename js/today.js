@@ -383,7 +383,7 @@
           el("p", { class: "card-sub", text: n === 5 ? "All five explored." : n + " of 5 explored today" }),
           el("span", { class: "more", html: "Open Explore " + ICON.arrow })
         ])
-      ].concat(feed.map(function (x) {
+      ].concat(["poem", "article", "news", "video", "song"].map(function (kind) { return feed.find(function (x) { return x.kind === kind; }); }).map(function (x) {
         var done = Store.isDone(TODAY, x.item.id);
         return el("button", { type: "button", class: "ig-tile" + (done ? " done" : ""), "aria-label": x.kind + ": " + x.data.title, onclick: function (e) { e.stopPropagation(); A.views.explore.open(x); } }, [
           A.views.explore.visual(x),
@@ -411,14 +411,14 @@
     return el("div", { class: "lang-settings", onclick: A.stop }, [langSel, levelSel]);
   }
   function swapButton(slot, L, after) {
-    var left = L.swapsLeft;
+    var left = L.swapsLeftFor(slot);
     return el("button", {
       type: "button", class: "swap-btn", disabled: left <= 0,
-      title: left > 0 ? "Already know it? Get another word (" + left + " left today)" : "No more new words today",
+      title: left > 0 ? "Already know it? Get another word (" + left + " left for this word today)" : "No more swaps for this word today",
       "aria-label": "Swap this word for a new one", html: "↻",
       onclick: function (e) {
         e.stopPropagation();
-        if (A.swapWord(TODAY, slot)) { A.toast("A new word. " + (left - 1) + (left - 1 === 1 ? " swap" : " swaps") + " left today."); after(); }
+        if (A.swapWord(TODAY, slot)) { A.toast("A new word. You can swap this one " + (left - 1) + " more " + (left - 1 === 1 ? "time" : "times") + " today."); after(); }
       }
     });
   }
@@ -491,15 +491,16 @@
       el("div", { class: "ex-top" }, [el("strong", { text: (blank ? "Answer: " : "One possible answer: ") + x.answer }), A.speakButton(blank ? full : x.answer, L.speechLang, "Listen to the answer")]),
       !blank && x.answerTranslation ? el("p", { class: "g-tr", text: x.answerTranslation }) : null
     ]);
+    // The sentence is written once: each French piece with its English right under it,
+    // then a thin line and the meaning of the whole sentence.
     var promptEl, help = [];
     if (blank) {
-      promptEl = el("p", { class: "ex-prompt" }, x.prompt.split("___").reduce(function (acc, part, idx, arr) { acc.push(part); if (idx < arr.length - 1) acc.push(el("span", { class: "gap", text: "_____" })); return acc; }, []));
-      if (x.gloss) help.push(glossRow(x.gloss));
-      if (x.translation) help.push(el("p", { class: "g-tr", text: x.translation }));
+      promptEl = x.gloss ? el("div", { class: "ex-sentence" }, glossRow(x.gloss))
+        : el("p", { class: "ex-prompt" }, x.prompt.split("___").reduce(function (acc, part, idx, arr) { acc.push(part); if (idx < arr.length - 1) acc.push(el("span", { class: "gap", text: "_____" })); return acc; }, []));
+      if (x.translation) help.push(el("p", { class: "ex-meaning", text: x.translation }));
     } else if (x.sentence) {
-      promptEl = el("div", {}, [el("p", { class: "ex-task", text: x.task }), el("p", { class: "ex-prompt", text: x.sentence })]);
-      if (x.gloss) help.push(glossRow(x.gloss));
-      if (x.translation) help.push(el("p", { class: "g-tr", text: x.translation }));
+      promptEl = el("div", {}, [el("p", { class: "ex-task", text: x.task }), x.gloss ? el("div", { class: "ex-sentence" }, glossRow(x.gloss)) : el("p", { class: "ex-prompt", text: x.sentence })]);
+      if (x.translation) help.push(el("p", { class: "ex-meaning", text: x.translation }));
     } else promptEl = el("p", { class: "ex-prompt", text: x.prompt });
     return el("li", { class: "exercise" }, [
       el("div", { class: "ex-top" }, [

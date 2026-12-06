@@ -340,12 +340,13 @@
   }
 
   /* ---------------- What a given day contains ---------------- */
-  function languageFor(k) {
+  function languageFor(k, levelOverride) {
     var s = Store.settings();
     var lang = C.language[s.language];
     var langName = (C.languageOptions.find(function (o) { return o.code === s.language; }) || {}).name || s.language;
     if (!lang) return { available: false, notice: langName + " is coming soon. Choose French to practise today.", langName: langName };
-    var level = C.levelOptions.indexOf(s.level) >= 0 ? s.level : C.levelOptions[0], notice = "";
+    var want = levelOverride || s.level;
+    var level = C.levelOptions.indexOf(want) >= 0 ? want : C.levelOptions[0], notice = "";
     var days = lang.levels[level];
     if (!days) {
       var first = Object.keys(lang.levels)[0];
@@ -354,21 +355,41 @@
       level = first;
     }
     var n = ((dayNumber(k) % days.length) + days.length) % days.length;
-    return { available: true, code: s.language, langName: lang.name, speechLang: lang.speechLang, level: level, day: buildLangDay(days, n, k), notice: notice, swapsLeft: MAX_SWAPS - swapsOf(k).length };
+    var day = buildLangDay(days, n, k, level);
+    return { available: true, code: s.language, langName: lang.name, speechLang: lang.speechLang, level: level, day: day, notice: notice,
+      swapsLeftFor: function (slot) { return MAX_SWAPS - swapsOf(k, level).filter(function (x) { return x.slot === slot; }).length; } };
   }
 
-  /* ---- Words of a day. A word you already know can be swapped (at most 3 a day). ---- */
+  /* ---- Words of a day. A word you already know can be swapped: 3 times for each word, each day. ---- */
   var MAX_SWAPS = 3;
-  function wordsPool(days) {
-    var out = [];
-    days.forEach(function (d, i) { d.words.forEach(function (w, j) { if (!w.id) w.id = "d" + i + "w" + j; out.push(w); }); });
+  function wordsPool(days, level) {
+    var out = [], pre = (level || "b").charAt(0);
+    days.forEach(function (d, i) { d.words.forEach(function (w, j) { if (!w.id) w.id = (pre === "b" ? "d" : pre) + i + "w" + j; w.theme = w.theme || d.theme; w.tag = w.tag || d.tag; out.push(w); }); });
     return out;
   }
-  function swapsOf(k) { try { return JSON.parse(Store.answer(k, "lang:swaps") || "[]"); } catch (e) { return []; } }
-  function buildLangDay(days, n, k) {
-    var pool = wordsPool(days), base = days[n];
+  function swapsOf(k, level) {
+    var all; try { all = JSON.parse(Store.answer(k, "lang:swaps") || "[]"); } catch (e) { all = []; }
+    return level ? all.filter(function (x) { return (x.level || "beginner") === level; }) : all;
+  }
+  /** What the three words share. Swapped words can come from other themes: then both are named. */
+  var KIND_PLURAL = { adverb: "adverbs", verb: "verbs", noun: "nouns", adjective: "adjectives", expression: "expressions", connector: "connectors", preposition: "prepositions" };
+  function themeOf(words, base) {
+    var themes = [], tags = [], kinds = [];
+    words.forEach(function (w) {
+      var t = w.theme || base.theme, tag = w.tag || (t || "").split(":")[0].toLowerCase();
+      if (t && themes.indexOf(t) < 0) themes.push(t);
+      if (tag && tags.indexOf(tag) < 0) tags.push(tag);
+      var kd = (w.kind || "").split(/[ ,(]/)[0];
+      if (kinds.indexOf(kd) < 0) kinds.push(kd);
+    });
+    if (themes.length <= 1) return themes[0] || "3 new words";
+    var list = tags.length > 1 ? tags.slice(0, -1).join(", ") + " & " + tags[tags.length - 1] : tags[0];
+    return kinds.length === 1 && KIND_PLURAL[kinds[0]] ? "Everyday " + KIND_PLURAL[kinds[0]] + ": " + list : "Words for " + list;
+  }
+  function buildLangDay(days, n, k, level) {
+    var pool = wordsPool(days, level), base = days[n];
     var words = base.words.slice();
-    swapsOf(k).forEach(function (sw) {
+    swapsOf(k, level).forEach(function (sw) {
       var w = pool.find(function (x) { return x.id === sw.to; });
       if (w && words[sw.slot]) words[sw.slot] = w;
     });
@@ -376,36 +397,45 @@
     if (words.every(function (w) { return w.practice; })) {
       exercises = words.map(function (w) { return Object.assign({ type: "blank", word: w.word }, w.practice.blank); })
         .concat(words.map(function (w) { return Object.assign({ type: "rewrite", word: w.word }, w.practice.rewrite); }));
-    } else exercises = base.exercises;
-    // A swapped word may break the day's theme: then it is simply a mix.
-    return { words: words, exercises: exercises, index: n, theme: swapsOf(k).length ? "A mix of useful words" : (base.theme || "3 new words") };
+    } else exercises = base.exercises || [];
+    return { words: words, exercises: exercises, index: n, theme: themeOf(words, base) };
   }
   /** Replace the word in `slot` with a new one the user has not met yet. */
   function swapWord(k, slot) {
     var L = languageFor(k);
-    if (!L.available || L.swapsLeft <= 0) return false;
-    var days = C.language[L.code].levels[L.level], pool = wordsPool(days);
+    if (!L.available || L.swapsLeftFor(slot) <= 0) return false;
+    var days = C.language[L.code].levels[L.level], pool = wordsPool(days, L.level);
     var seen = {};
     learnedWords().forEach(function (w) { seen[w.id] = 1; });
     L.day.words.forEach(function (w) { seen[w.id] = 1; });
     swapsOf(k).forEach(function (sw) { seen[sw.from] = 1; seen[sw.to] = 1; });
-    var start = ((L.day.index + 1) * 3 + slot * 7) % pool.length, next = null;
-    for (var i = 0; i < pool.length && !next; i++) { var c = pool[(start + i) % pool.length]; if (!seen[c.id]) next = c; }
+    // prefer a word with the same kind (an adverb for an adverb…), so the day keeps its shape
+    var cur = L.day.words[slot], start = ((L.day.index + 1) * 3 + slot * 7) % pool.length, next = null, fallback = null;
+    for (var i = 0; i < pool.length && !next; i++) {
+      var c = pool[(start + i) % pool.length];
+      if (seen[c.id]) continue;
+      if (c.kind === cur.kind) next = c; else if (!fallback) fallback = c;
+    }
+    next = next || fallback;
     if (!next) return false;
     var list = swapsOf(k);
-    list.push({ slot: slot, from: L.day.words[slot].id, to: next.id });
+    list.push({ level: L.level, slot: slot, from: cur.id, to: next.id });
     // answers of the swapped word's exercises start empty again
     Store.setAnswer(k, "lang:" + slot, ""); Store.setAnswer(k, "lang:" + (slot + 3), "");
     Store.setAnswer(k, "lang:swaps", JSON.stringify(list));
     return true;
   }
-  /** Every word from days the user marked as done: the personal vocabulary. */
+  /** Every word from days the user marked as done (at any level): the personal vocabulary. */
   function learnedWords() {
-    var out = [], seen = {};
+    var out = [], seen = {}, code = Store.settings().language;
+    if (!C.language[code]) return out;
     Store.allDates().slice().sort().forEach(function (k) {
-      var L = languageFor(k);
-      if (!L.available || !Store.isDone(k, "lang-" + L.code + "-" + L.level)) return;
-      L.day.words.forEach(function (w) { if (!seen[w.id]) { seen[w.id] = 1; out.push(w); } });
+      C.levelOptions.forEach(function (level) {
+        if (!Store.isDone(k, "lang-" + code + "-" + level)) return;
+        var L = languageFor(k, level);
+        if (!L.available) return;
+        L.day.words.forEach(function (w) { if (!seen[w.id]) { seen[w.id] = 1; out.push(w); } });
+      });
     });
     return out;
   }

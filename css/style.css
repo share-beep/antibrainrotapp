@@ -1341,3 +1341,24 @@ body:not([data-theme="light"]) .toast { color: #000; }
 .ig-visual > .v-orn { position: absolute; }
 .ig-visual > .v-orn { position: absolute !important; }
 .ig-visual.wide, .ex-card.post .ig-visual.wide { padding: 0 !important; }
+
+/* ---- Exercises: sentence, its words' meanings right under it, a thin line, the whole meaning ---- */
+.ex-help { background: none !important; padding: 0 !important; margin: -4px 0 14px !important; border-radius: 0; }
+.ex-help .gloss { gap: 6px 2px; }
+.ex-help .g-chunk { border-bottom: 0; padding: 0 5px 0 0; }
+.ex-help .g-fr { display: none; }
+.ex-help .g-chunk + .g-chunk { border-left: 1px solid var(--line); padding-left: 6px; }
+.ex-help .g-en { font-size: 12.5px; color: var(--muted); }
+.ex-help .g-tr { border-top: 1px solid var(--line); margin: 10px 0 0 !important; padding-top: 8px; font-size: 14.5px; color: #3d3d3b; }
+.ex-answer { background: #fff; }
+.ex-sentence { margin: 10px 0 0; }
+.ex-sentence .gloss { gap: 10px 4px; }
+.ex-sentence .g-chunk { border-bottom: 0; padding: 0 6px 0 0; }
+.ex-sentence .g-fr { font: 19px/1.3 var(--serif); }
+.ex-sentence .g-en { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.ex-sentence .g-gap .g-fr { color: var(--ink); letter-spacing: .05em; }
+.ex-meaning { margin: 12px 0 14px; padding-top: 8px; border-top: 1px solid var(--line); font: italic 15px/1.45 var(--serif); color: #3d3d3b; }
+.ex-help { margin: 0 !important; }
+.card-explore .ex-grid { align-items: start; }
+.card-explore .ig-cap { min-height: 52px; }
+.card-explore .ig-visual img { transform: scale(1.02); }

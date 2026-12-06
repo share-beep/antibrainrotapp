@@ -19,7 +19,7 @@
   function tedLink(slug) { return "https://www.ted.com/talks/" + slug; }
   function videoSource(d) { return d.ted ? d.by + " · TED" : d.by; }
   function ytThumb(id) {
-    var img = el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/hqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
+    var img = el("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(id) + "/mqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer" });
     img.addEventListener("error", function () { img.remove(); });
     return img;
   }
